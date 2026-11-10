@@ -27,7 +27,7 @@ const EXAMPLE_TEXTS = [
 ];
 
 function walk(dir, out) {
-  let entries = [];
+  let entries;
   try {
     entries = fs.readdirSync(dir, { withFileTypes: true });
   } catch {
