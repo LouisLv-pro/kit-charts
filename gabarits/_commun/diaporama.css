@@ -163,6 +163,7 @@
  * que des styles en ligne : ses parties sont visées par leur position, d'où les !important.
  * Ordre de lecture : libellé, chiffre et badge sur une ligne, comparaison, note. Tailles à
  * demi-taille (zoom x2) : chiffre 84 px (168 à l'écran), badge 20, libellés 15.
+ * Exception à la décision 0007 (tailles des graphiques inchangées), écrite dans la décision 0009.
  */
 .kc-slide--chiffre-cle .kit-charts-kpi-host[data-template-id='kpi-standard'] {
   height: 100%;

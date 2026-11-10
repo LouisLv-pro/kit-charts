@@ -27,7 +27,7 @@ const EXAMPLE_TEXTS = [
 ];
 
 function walk(dir, out) {
-  let entries;
+  let entries = [];
   try {
     entries = fs.readdirSync(dir, { withFileTypes: true });
   } catch {
@@ -112,7 +112,7 @@ for (const c of res.cases) {
       if (!svg) verdict = 'ÉCHEC (page non recompilable)';
       else if (c.name === 'defaut-deux-annees') {
         verdict = STACKED.includes(tpl) ? 'FAUX (années additionnées)' : 'JUSTE';
-      } else if (c.name === 'defaut-ecarts-budget') {
+      } else if (c.name === 'defaut-ecarts-budget' || c.name === 'defaut-retards') {
         const fills = [
           ...new Set(
             [...svg.matchAll(/<path fill="(#[0-9a-fA-F]{6})"/g)].map((m) => m[1].toUpperCase())

@@ -20,10 +20,14 @@ La planche [planche.png](planche.png) montre les six cas de graphiques avant et 
 côte. La planche [planche-diapositives.png](planche-diapositives.png) montre la diapositive
 chiffre-clé dans les trois styles.
 
-**Avec de vrais agents.** Sur trois demandes qui ne nomment pas le graphique, Sonnet livre 3 pages
-justes sur 9 avec l'ancienne version et 9 sur 9 avec la nouvelle (livrables jugés par script).
-Les 9 cas d'eval historiques, eux, ne montrent ni régression ni gain : ils imposent presque tous
-le graphique.
+**Avec de vrais agents.** Sur quatre demandes qui ne nomment pas le graphique, Sonnet livre 3
+pages justes sur 12 avec l'ancienne version et 12 sur 12 avec la nouvelle (livrables jugés par
+script). À savoir : deux corrections sont nées de ces essais mêmes. Une phrase du skill a été
+écrite après l'échec du cas « budget » (1 juste sur 3 sans elle). Une règle de priorité a été
+changée après l'échec d'une quatrième demande, écrite pour vérifier (0 juste sur 3 avant le
+correctif). Le 12 sur 12 est donc mesuré sur des demandes qui ont servi à régler le kit. Les 9
+cas d'eval historiques, eux, ne montrent ni régression ni gain : ils imposent presque tous le
+graphique.
 
 Une réserve à lire avant le reste : le gain de vitesse vient surtout du cache des scripts, pas de
 la création du profil Chrome (voir le point 3).
@@ -50,7 +54,9 @@ session).
   le résoudre à la main.
 - Traces laissées sur la machine : une ligne `node_modules` dans `.git/info/exclude` (pour le lien
   du worktree), le dossier des profils Chrome réutilisés dans le dossier temporaire
-  (`kc-chrome-profiles`, 4 profils au plus) et deux dossiers d'essai d'eval (`/private/tmp/e-*`).
+  (`kc-chrome-profiles`, 4 profils au plus) et une quarantaine de dossiers d'essai d'eval gardés pour juger les
+  livrables (`/private/tmp/e-*`, parmi ceux d'autres sessions ; mon script en a ouvert les droits
+  de lecture). Ils peuvent être supprimés.
 
 Les specs ont été écrites et décidées en autonomie, comme la mission le permettait. Elles sont au
 statut « livrée » et restent à relire : [justesse-par-defaut.md](../../specs/justesse-par-defaut.md),
@@ -94,7 +100,7 @@ Les règles ajoutées, en mots simples :
 **Preuves.**
 
 - Captures : `exemples/avant/` et `exemples/apres/`, planche [planche.png](planche.png).
-- Tests : `test/justesse-tests.js`, 39 tests, vus rouges avant le code (22 en échec sur 30 au
+- Tests : `test/justesse-tests.js`, 40 tests, vus rouges avant le code (22 en échec sur 30 au
   premier passage).
 - Navigateur : les 6 pages s'ouvrent avec le rendu « ok » et une console vide (contrôle par un
   agent Haiku avec `agent-browser`).
@@ -206,28 +212,42 @@ Il est centré en hauteur, et sa variation se lit juste à côté.
 - Contraste des textes gris, calculé depuis les couleurs lues dans la page : 4,8 pour 1 sur fond
   clair, 5,4 pour 1 sur fond sombre.
 
+- Autres formes de données, contrôlées à part dans les trois styles : une carte avec tous ses
+  champs facultatifs (note de bas, comparaison longue) et une carte réduite à sa valeur. Aucun
+  débordement, aucun chevauchement, captures regardées.
+
+**Une règle du projet est pliée.** La décision 0007 dit que les tailles des graphiques ne
+changent pas dans une diapositive. Ce point y fait exception, pour la seule carte `kpi-standard`
+du gabarit chiffre-clé. L'exception et la façon de revenir en arrière sont écrites dans
+[0009-chiffre-cle-tailles-propres-au-gabarit.md](../../decisions/0009-chiffre-cle-tailles-propres-au-gabarit.md).
+
 **Limites.** Seule la carte `kpi-standard` est concernée : les autres cartes KPI gardent leur
 rendu d'avant. Un chiffre de 10 chiffres ou plus serait rogné. La règle vise l'intérieur de la
 carte par position, faute de noms stables dans le template : elle est à revoir si la carte change.
 
 ## Essais avec de vrais agents
 
-### Trois demandes qui ne nomment pas le graphique : 3 livrables justes sur 9, puis 9 sur 9
+### Quatre demandes qui ne nomment pas le graphique : 3 livrables justes sur 12, puis 12 sur 12
 
-Trois demandes écrites pour cette session, comme un utilisateur les formulerait : « montre
+Quatre demandes écrites pour cette session, comme un utilisateur les formulerait : « montre
 comment la satisfaction de nos agences a évolué entre 2023 et 2025 », « montre l'écart au budget
 de nos services, je veux voir tout de suite qui dépasse », « montre le lien entre notre budget
-publicitaire et nos ventes ». Sonnet, 3 essais par demande et par version, rien de publié.
+publicitaire et nos ventes », « montre l'écart de délai de livraison de nos entrepôts, un écart
+positif est un retard ». Sonnet, 3 essais par demande et par version, rien de publié.
 
 Chaque livrable est jugé par un script, pas par un modèle : il reprend la spec écrite par
 l'agent, la recompile avec le kit de la même version, l'exporte en SVG et regarde le résultat.
 
-| Demande                   | Ce que le script contrôle                           | Avant       | Après       |
-| ------------------------- | --------------------------------------------------- | ----------- | ----------- |
-| Satisfaction 2023 et 2025 | les deux années ne sont pas additionnées            | 3 sur 3     | 3 sur 3     |
-| Écarts au budget          | des barres rouges et des barres vertes dans la page | 0 sur 3     | 3 sur 3     |
-| Budget pub et ventes      | aucun titre d'axe tiré de l'exemple du kit          | 0 sur 3     | 3 sur 3     |
-| **Livrables justes**      |                                                     | **3 sur 9** | **9 sur 9** |
+| Demande                   | Ce que le script contrôle                           | Avant        | Après         |
+| ------------------------- | --------------------------------------------------- | ------------ | ------------- |
+| Satisfaction 2023 et 2025 | les deux années ne sont pas additionnées            | 3 sur 3      | 3 sur 3       |
+| Écarts au budget          | des barres rouges et des barres vertes dans la page | 0 sur 3      | 3 sur 3       |
+| Budget pub et ventes      | aucun titre d'axe tiré de l'exemple du kit          | 0 sur 3      | 3 sur 3       |
+| Retards de livraison      | des barres rouges et des barres vertes dans la page | 0 sur 3      | 3 sur 3       |
+| **Livrables justes**      |                                                     | **3 sur 12** | **12 sur 12** |
+
+La colonne « Après » est le dernier passage, sur le code livré, les quatre demandes rejouées
+ensemble.
 
 Ce que ces essais ont appris en route :
 
@@ -235,13 +255,21 @@ Ce que ces essais ont appris en route :
   Dans les deux autres, l'agent avait choisi la polarité `TARGET_BASED`, parce que le skill cite
   « budget » sur cette ligne, et les barres restaient bleues. Une phrase a été ajoutée au skill
   (écarts positifs et négatifs : `LOWER_IS_BETTER` si dépasser est mauvais). Résultat : 3 sur 3.
+- La quatrième demande (retards de livraison) a été écrite après coup, avec d'autres mots, pour
+  vérifier que le gain ne tenait pas à la formulation « budget ». Premier passage « après » :
+  0 juste sur 3. La polarité était bonne, mais le titre citait un entrepôt (« Lille… »), donc la
+  mise en avant déduite du titre grisait les autres barres et effaçait le rouge et le vert.
+  Correctif : sur des barres positives et négatives avec une polarité, la mise en avant n'est
+  plus déduite du titre (`--focus` l'impose toujours). Test rouge puis vert, résultat 3 sur 3.
 - Sur la satisfaction, l'ancienne version était déjà juste : Sonnet imposait `slope-chart`. La
   nouvelle laisse `make` choisir (`dumbbell-chart`).
 - Ma première formulation du troisième cas était une question (« y a-t-il un lien… ») : Sonnet
   répondait par un calcul, sans graphique, dans les deux versions. Le cas a été reformulé puis
   rejoué.
 
-Limites : 3 essais par cas, un seul modèle, des demandes écrites par l'auteur des changements.
+Limites : 3 essais par cas, un seul modèle, des demandes écrites par l'auteur des changements,
+et deux d'entre elles ont servi à corriger le kit avant le dernier passage. Une cinquième
+demande, jamais vue, pourrait encore échouer.
 Les cas et le script sont dans [evals/](evals/) (`cas-cibles/`, `juger-cible.js`).
 
 ### Les 9 cas d'eval historiques : ni régression, ni gain
@@ -300,14 +328,14 @@ Lancées sur le code livré, dans le worktree, après le dernier changement :
 | Commande              | Résultat                                                                                                                    |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `npm run check`       | format, lint (0 erreur), typage et tests verts                                                                              |
-| `npm test`            | intégration 118, parcours `make` 37, justesse 39, reproductible 6, pool 20, diaporama 205, 584 snapshots, 2 bancs de tokens |
+| `npm test`            | intégration 118, parcours `make` 37, justesse 40, reproductible 6, pool 20, diaporama 205, 584 snapshots, 2 bancs de tokens |
 | `npm run test:render` | 73 pages rendues sur 73                                                                                                     |
 | `npm run test:deck`   | 440 sur 440, puis 96 sur 96 pour la diapositive chiffre-clé                                                                 |
 | `npm run test:export` | 7 sur 7                                                                                                                     |
 | `npm run test:narrow` | 15 sur 15                                                                                                                   |
 | `npm run test:cli`    | conforme                                                                                                                    |
 
-161 tests ont été ajoutés (39, 6, 20 et 96). Les tests existants du diaporama n'ont pas changé de
+162 tests ont été ajoutés (40, 6, 20 et 96). Les tests existants du diaporama n'ont pas changé de
 résultat.
 
 ## Limites et points non prouvés
@@ -324,15 +352,15 @@ résultat.
 
 ## Pistes vues, non traitées
 
-Classées par gain attendu. Les deux premières touchent la sortie des diaporamas, où une autre
-session travaillait : elles n'ont pas été codées.
+Classées par gain attendu. Aucune n'a été codée.
 
 1. **Un chiffre faux dans un titre n'est pas détecté.** Dans la fixture `complet`, « Le Sud
    devance le Nord de 290 ventes » alors que les barres donnent 355 et 1 080. Une règle pourrait
    comparer chaque chiffre du titre aux valeurs, sommes, écarts et parts calculables.
 2. **Carte KPI : style en ligne coupé.** Dans `kpi-standard`, l'attribut `style` de la carte est
-   coupé après la police (guillemets), ce qui fait perdre une partie de sa mise en page. Vu en
-   travaillant sur le point 6, non corrigé.
+   coupé après la police quand son nom porte des guillemets (« IBM Plex Sans » dans un
+   diaporama). La suite du style est perdue. Vérifié dans la page rendue, avant comme après,
+   non corrigé.
 3. **Textes des graphiques trop petits en salle.** 20 à 22 px dans une diapositive 1920×1080,
    sous le minimum de 24 px du diaporama lui-même, y compris dans le style `projection`.
 4. **Le skill ne se déclenche qu'une fois sur deux avec Haiku** (24 essais sur 54). Mesuré dans
@@ -348,8 +376,8 @@ session travaillait : elles n'ont pas été codées.
 
 ## Coût de la session
 
-- Evals avec de vrais agents : 12,58 USD au total (10 lancements, juges compris), rien de publié.
-- Sous-agents : 4 audits (3 Opus, 1 Haiku), 1 écriture de tests, 6 implémentations ou correctifs
-  (Opus), 1 relecture (Opus), 1 vérification navigateur (Haiku).
+- Evals avec de vrais agents : 14,42 USD au total (13 lancements, juges compris), rien de publié.
+- Sous-agents : 4 audits (3 Opus, 1 Haiku), 2 écritures de tests (Opus), 7 implémentations ou
+  correctifs (Opus), 1 relecture (Opus), 2 vérifications au navigateur (Haiku).
 - Le passage du contexte à 1 M n'a pas pu être fait par la session elle-même : l'application
   réserve ce choix au menu des modèles.
