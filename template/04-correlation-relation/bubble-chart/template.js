@@ -108,7 +108,8 @@ const DEFAULT_DATA = {
       { x: 62.4, y: 82.1, z: 38, label: 'Canada' },
       { x: 65.8, y: 83.3, z: 26, label: 'Australie' }
     ]
-  }]
+  }],
+  axes: { x: 'PIB par habitant (k$)', y: 'Espérance de vie (ans)', z: 'Population (M)' }
 };
 
 /**
@@ -223,9 +224,10 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
   });
 
   const chartData = { datasets };
-  const xTitle = (rawData.axes && rawData.axes.x) || 'PIB par habitant (k$)';
-  const yTitle = (rawData.axes && rawData.axes.y) || 'Espérance de vie (ans)';
-  const zTitle = (rawData.axes && rawData.axes.z) || 'Population (M)';
+  // Sans titre fourni, l'axe n'a pas de titre : aucun texte d'exemple sur d'autres données.
+  const xTitle = (rawData.axes && rawData.axes.x) || '';
+  const yTitle = (rawData.axes && rawData.axes.y) || '';
+  const zTitle = (rawData.axes && rawData.axes.z) || '';
   const allPts = datasets.flatMap(d => d.data);
   const maxZAll = Math.max(1, ...allPts.map(p => p.z || 0));
   const labelsOn = allPts.length <= 12;
@@ -386,7 +388,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
       scales: {
         x: {
           type: 'linear',
-          title: { display: true, text: xTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
+          title: { display: Boolean(xTitle), text: xTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
           grace: '8%',
           grid: {
             color: tokens.gridColor,
@@ -405,7 +407,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
         },
         y: {
           type: 'linear',
-          title: { display: true, text: yTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
+          title: { display: Boolean(yTitle), text: yTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
           grace: '12%',
           grid: {
             color: tokens.gridColor,

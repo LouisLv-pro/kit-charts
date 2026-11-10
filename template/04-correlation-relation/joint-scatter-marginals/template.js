@@ -30,6 +30,7 @@
   'use strict';
 
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
+  const formatDecimalFr = (KitChartsTheme && KitChartsTheme.formatDecimalFr) || (typeof window !== 'undefined' && window.formatDecimalFr) || function(v) { return String(v); };
   const checkRequiredArrays = (KitChartsTheme && KitChartsTheme.checkRequiredArrays) || (typeof window !== 'undefined' && window.checkRequiredArrays) || function() { return null; };
   const renderInvalidData = (KitChartsTheme && KitChartsTheme.renderInvalidData) || (typeof window !== 'undefined' && window.renderInvalidData) || function(t, r) { if (typeof console !== 'undefined') console.error('[kit-charts] Données invalides : ' + r); return null; };
   const getChartDefaultOptions = (KitChartsTheme && KitChartsTheme.getChartDefaultOptions) || (typeof window !== 'undefined' && window.getChartDefaultOptions) || function() { return {}; };
@@ -181,7 +182,8 @@
         { x: 29.8, y: 39 }, { x: 31.2, y: 46 }, { x: 32.5, y: 35 }, { x: 33.8, y: 41 }, { x: 35.0, y: 32 },
         { x: 11.2, y: 90 }, { x: 14.0, y: 65 }, { x: 18.0, y: 79 }, { x: 22.0, y: 47 }, { x: 27.0, y: 38 }
       ]
-    }]
+    }],
+    axes: { x: "Temps d'attente au support (min)", y: 'Score de satisfaction client CSAT (0-100)' }
   };
 
   function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME) {
@@ -206,6 +208,9 @@
     if (invalidReason) return renderInvalidData(canvas, invalidReason);
     const points = (rawData.datasets && rawData.datasets[0] && rawData.datasets[0].data);
     const seriesLabel = (rawData.datasets && rawData.datasets[0] && rawData.datasets[0].label) || 'Observations';
+    // Sans titre fourni, l'axe n'a pas de titre : aucun texte d'exemple sur d'autres données.
+    const xTitle = (rawData.axes && rawData.axes.x) || '';
+    const yTitle = (rawData.axes && rawData.axes.y) || '';
 
     const finitePts = points.filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y));
     const niceMax = (v, q) => Math.ceil(v / q) * q;
@@ -453,7 +458,7 @@
           },
           {
             type: 'line',
-            label: `Régression OLS (r = ${pearsonR}, R² = ${rSquared})`,
+            label: `Régression OLS (r = ${formatDecimalFr(pearsonR, 3, 0)}, R² = ${formatDecimalFr(rSquared, 3, 0)})`,
             data: regressionPoints,
             borderColor: hexToRgba(tokens.textSecondary || '#475569', 0.85),
             borderWidth: 2,
@@ -512,8 +517,8 @@
             max: axisX[1],
             grid: { color: tokens.gridColor },
             title: {
-              display: true,
-              text: "Temps d'attente au support (min)",
+              display: Boolean(xTitle),
+              text: xTitle,
               color: tokens.textSecondary,
               font: { family: tokens.fontFamily, size: 12, weight: '600' }
             }
@@ -530,8 +535,8 @@
             },
             grid: { color: tokens.gridColor },
             title: {
-              display: true,
-              text: 'Score de satisfaction client CSAT (0-100)',
+              display: Boolean(yTitle),
+              text: yTitle,
               color: tokens.textSecondary,
               font: { family: tokens.fontFamily, size: 12, weight: '600' }
             }

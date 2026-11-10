@@ -38,7 +38,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc -p jsconfig.json",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
-    "test": "node test/run-integration-tests.js && node test/workflow-tests.js && node test/deck-tests.js && node test/snapshot-configs.js --check && node test/token-benchmark.js --assert && node test/deck-benchmark.js --assert",
+    "test": "node test/run-integration-tests.js && node test/workflow-tests.js && node test/justesse-tests.js && node test/reproductible-tests.js && node test/render-pool-tests.js && node test/deck-tests.js && node test/snapshot-configs.js --check && node test/token-benchmark.js --assert && node test/deck-benchmark.js --assert",
     "snapshots": "node test/snapshot-configs.js",
     "test:render": "node .agents/skills/kit-charts/scripts/render-check.js --all-templates",
     "test:cli": "node test/cli-smoke.js",

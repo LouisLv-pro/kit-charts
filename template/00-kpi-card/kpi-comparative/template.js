@@ -22,6 +22,7 @@
 'use strict';
 
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
+  const formatDelta = (KitChartsTheme && KitChartsTheme.formatDelta) || (typeof window !== 'undefined' && window.formatDelta) || function(v) { return String(v); };
   const escapeHtml = (KitChartsTheme && KitChartsTheme.escapeHtml) || (typeof window !== 'undefined' && window.escapeHtml) || function(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
   const checkRequiredArrays = (KitChartsTheme && KitChartsTheme.checkRequiredArrays) || (typeof window !== 'undefined' && window.checkRequiredArrays) || function() { return null; };
   const renderInvalidData = (KitChartsTheme && KitChartsTheme.renderInvalidData) || (typeof window !== 'undefined' && window.renderInvalidData) || function(t, r) { if (typeof console !== 'undefined') console.error('[kit-charts] Données invalides : ' + r); return null; };
@@ -227,7 +228,7 @@
     }
 
     function formatDeltaPct(deltaPct) {
-      return isNum(deltaPct) ? ` (${deltaPct >= 0 ? '+' : ''}${deltaPct.toLocaleString('fr-FR', { maximumFractionDigits: 1 })}%)` : '';
+      return isNum(deltaPct) ? ` (${formatDelta(deltaPct, { maximumFractionDigits: 1 })})` : '';
     }
 
     function formatDeltaAbs(deltaAbs, unit) {

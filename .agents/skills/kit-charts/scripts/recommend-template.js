@@ -46,15 +46,28 @@ const MIN_SERIES = {
   'streamgraph': 2, 'dual-axis-controlled': 2
 };
 
-const MONTHS = /^(jan|fev|fév|feb|mar|avr|apr|mai|may|juin|jun|juil|jul|aou|aoû|aug|sep|oct|nov|dec|déc)[a-zéû]*\.?(\s*\d{2,4})?$/i;
+// Templates qui additionnent les séries (empilement) ou lisent la seconde comme une cible.
+const SUMMED_SERIES = ['stacked-bar-chart', 'stacked-bar-100', 'bullet-chart', 'bar-target-overlay'];
+const PERIOD_REASON = 'les séries sont des périodes : leur somme n\'a pas de sens';
+
+// Mois en mot entier ou en abréviation exacte (« Marseille », « Juniors » ne sont pas des mois).
+const MONTH_WORDS = [
+  'janvier', 'janv', 'jan', 'février', 'fevrier', 'févr', 'fevr', 'fév', 'fev', 'mars', 'avril', 'avr', 'mai',
+  'juin', 'juillet', 'juil', 'août', 'aout', 'septembre', 'sept', 'octobre', 'oct', 'novembre', 'nov',
+  'décembre', 'decembre', 'déc', 'dec',
+  'january', 'february', 'feb', 'march', 'mar', 'april', 'apr', 'may', 'june', 'jun', 'july', 'jul',
+  'august', 'aug', 'september', 'sep', 'october', 'november', 'december'
+];
+const MONTHS = new RegExp(`^(${MONTH_WORDS.join('|')})\\.?(\\s*\\d{2,4})?$`, 'i');
 const TEMPORAL = [
   /^\d{4}$/,                        // 2024
   /^\d{4}[-/]\d{1,2}([-/]\d{1,2})?/, // 2024-03, 2024-03-15
   /^\d{1,2}[-/]\d{1,2}[-/]\d{2,4}$/, // 15/03/2024
-  /^(t|q|s|h)[1-4](\s*\d{2,4})?$/i, // T1, Q3 2024, S2
-  /^(\d{4}\s*)?(t|q|s|h)[1-4]$/i,   // 2024 Q1
-  /^(w|s|sem\.?\s*)\d{1,2}$/i,      // W12, S12
-  /^m\s*-?\s*\d{1,2}$/i,            // M-1, M12
+  /^((t|q)[1-4]|(s|h)[12])(\s*\d{2,4})?$/i, // T1, Q3 2024, S2 (semestre)
+  /^(\d{4}\s*)?((t|q)[1-4]|(s|h)[12])$/i,   // 2024 Q1
+  /^(w|s|sem\.?\s*)\d{1,2}$/i,      // W12, S12, sem. 12 (semaine)
+  /^m\s*-\s*\d{1,2}$/i,             // M-1
+  /^m(0?[1-9]|1[0-2])$/i,           // M1 à M12
   MONTHS
 ];
 
@@ -101,8 +114,10 @@ function profileData(input) {
   }
 
   const hasTargetSeries = datasets.some(ds => /cible|target|objectif|budget|goal|quota/i.test(String(ds.label || '')));
+  // Séries nommées par des périodes (« 2023 », « T1 », « juin ») : les additionner n'a pas de sens.
+  const periodSeries = seriesCount >= 2 && datasets.every(ds => isTemporalLabel(ds.label === undefined ? '' : ds.label));
 
-  const profile = { categoryCount, seriesCount, maxLabelLength, labelsType, hasNegative, sumsTo100, minSharePct, hasTargetSeries };
+  const profile = { categoryCount, seriesCount, maxLabelLength, labelsType, hasNegative, sumsTo100, minSharePct, hasTargetSeries, periodSeries };
   // Observations brutes (un tableau de valeurs par groupe) : taille et forme des groupes.
   const groups = datasets.length === 1 && Array.isArray(datasets[0].data) && datasets[0].data.length > 0 && datasets[0].data.every(Array.isArray)
     ? datasets[0].data : null;
@@ -150,13 +165,19 @@ function recommendTemplates(profile, opts = {}) {
     const reasons = [];
     const blockers = [];
     let score = 100 - index * 5;
+    // slope-chart lit un tableau large transposé (une ligne par élément, deux dates en colonnes) :
+    // N et K sont jugés sur la forme qu'il recevra.
+    const swap = id === 'slope-chart' && profile.transposable && K === 2 && N > 2;
+    const [n, k] = swap ? [K, N] : [N, K];
+
+    if (profile.periodSeries && SUMMED_SERIES.includes(id)) blockers.push(PERIOD_REASON);
 
     // Contraintes de cardinalité du registre (N et K mesurables seulement).
-    if (N > 0 && typeof req.minCategories === 'number' && N < req.minCategories) blockers.push(`N=${N} < minimum ${req.minCategories}`);
-    if (N > 0 && typeof req.maxCategories === 'number' && N > req.maxCategories) blockers.push(`N=${N} > maximum ${req.maxCategories}`);
+    if (n > 0 && typeof req.minCategories === 'number' && n < req.minCategories) blockers.push(`N=${n} < minimum ${req.minCategories}`);
+    if (n > 0 && typeof req.maxCategories === 'number' && n > req.maxCategories) blockers.push(`N=${n} > maximum ${req.maxCategories}`);
     const seriesCap = id === 'multi-line-chart' ? MAX_LINE_SERIES : req.seriesCount;
-    if (K > 0 && typeof seriesCap === 'number' && K > seriesCap) blockers.push(`${K} séries > maximum ${seriesCap}`);
-    if (K > 0 && MIN_SERIES[id] && K < MIN_SERIES[id]) blockers.push(`${K} série(s) < minimum ${MIN_SERIES[id]} (cible, référence ou sous-groupes requis)`);
+    if (k > 0 && typeof seriesCap === 'number' && k > seriesCap) blockers.push(`${k} séries > maximum ${seriesCap}`);
+    if (k > 0 && MIN_SERIES[id] && k < MIN_SERIES[id]) blockers.push(`${k} série(s) < minimum ${MIN_SERIES[id]} (cible, référence ou sous-groupes requis)`);
 
     // Règles cognitives spécifiques.
     if (id === 'bar-chart-vertical') {

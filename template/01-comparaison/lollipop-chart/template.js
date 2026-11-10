@@ -38,6 +38,7 @@
   const getDataLabelOptions = (KitChartsTheme && KitChartsTheme.getDataLabelOptions) || (typeof window !== 'undefined' && window.getDataLabelOptions) || function(t, o) { return o || {}; };
   const kitChartsDataLabelsPlugin = (KitChartsTheme && KitChartsTheme.kitChartsDataLabelsPlugin) || (typeof window !== 'undefined' && window.kitChartsDataLabelsPlugin) || null;
   const formatLabelValue = (KitChartsTheme && KitChartsTheme.formatLabelValue) || (typeof window !== 'undefined' && window.formatLabelValue) || function(v) { return String(v); };
+  const formatSeriesLabel = (KitChartsTheme && KitChartsTheme.formatSeriesLabel) || (typeof window !== 'undefined' && window.formatSeriesLabel) || function(v) { return v; };
   const DEFAULT_THEME = (KitChartsTheme && KitChartsTheme.DEFAULT_THEME) || 'colorbrewer-accessible';
 
 /**
@@ -237,12 +238,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
         ...defaultOpts.plugins,
         datalabels: getDataLabelOptions(tokens, {
           display: showDataLabels,
-          formatter: (val) => {
-            if (typeof val === 'number' && Math.abs(val) >= 1000) {
-              return new Intl.NumberFormat('fr-FR', { notation: 'compact' }).format(val);
-            }
-            return val;
-          }
+          formatter: (val, ctx) => formatSeriesLabel(val, ctx, { compactFrom: 1000 })
         }),
         legend: {
           ...defaultOpts.plugins.legend,

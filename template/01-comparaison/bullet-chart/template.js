@@ -40,6 +40,7 @@
   const getDataLabelOptions = (KitChartsTheme && KitChartsTheme.getDataLabelOptions) || (typeof window !== 'undefined' && window.getDataLabelOptions) || function(t, o) { return o || {}; };
   const kitChartsDataLabelsPlugin = (KitChartsTheme && KitChartsTheme.kitChartsDataLabelsPlugin) || (typeof window !== 'undefined' && window.kitChartsDataLabelsPlugin) || null;
   const formatLabelValue = (KitChartsTheme && KitChartsTheme.formatLabelValue) || (typeof window !== 'undefined' && window.formatLabelValue) || function(v) { return String(v); };
+  const formatSeriesLabel = (KitChartsTheme && KitChartsTheme.formatSeriesLabel) || (typeof window !== 'undefined' && window.formatSeriesLabel) || function(v) { return v; };
   const getContrastingTextColor = (KitChartsTheme && KitChartsTheme.getContrastingTextColor) || (typeof window !== 'undefined' && window.getContrastingTextColor) || function() { return '#FFFFFF'; };
   const DEFAULT_THEME = (KitChartsTheme && KitChartsTheme.DEFAULT_THEME) || 'colorbrewer-accessible';
 
@@ -290,7 +291,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
             if (ctx && ctx.datasetIndex !== 0) return null;
             const rawVal = typeof val === 'object' && val !== null ? (val.x ?? val.value ?? 0) : val;
             if (typeof rawVal === 'number') {
-              return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(rawVal) ;
+              const series = ((ctx && ctx.dataset && ctx.dataset.data) || []).map(d => (typeof d === 'object' && d !== null ? (d.x ?? d.value) : d));
+              return formatSeriesLabel(rawVal, { dataset: { data: series } });
             }
             return String(rawVal || '');
           }

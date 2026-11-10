@@ -207,7 +207,7 @@
               }
             ],
             "fill": false,
-            "label": "Régression OLS (R² = 0.948, r = 0.974)",
+            "label": "Régression OLS (R² = 0,948, r = 0,974)",
             "order": 1,
             "pointRadius": 0,
             "pointStyle": "line",

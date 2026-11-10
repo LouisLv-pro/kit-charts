@@ -3641,6 +3641,72 @@ function formatLabelValue(val, options = {}) {
   return `${prefix}${formatted}${suffix}`;
 }
 
+// Écrits par leur code : invisibles ou ambigus dans le source.
+const FR_NBSP = String.fromCharCode(0xa0); // espace insécable
+const FR_MINUS = String.fromCharCode(0x2212); // signe moins typographique
+
+/**
+ * Étiquette de valeur d'une série, à la française : virgule décimale, signe moins typographique
+ * (« −12,5 ») et même nombre de décimales pour toute la série (« 4,0 » à côté de « 4,1 »).
+ * À passer comme `formatter` de datalabels : la série est lue dans `ctx.dataset.data`.
+ *
+ * @param {any} val - Valeur de l'étiquette
+ * @param {any} [ctx] - Contexte datalabels ({ dataset } ou { chart, datasetIndex })
+ * @param {{compactFrom?: number, compactDecimals?: number, maxDecimals?: number, unit?: string}} [options] -
+ *   compactFrom : seuil d'écriture compacte (« 1,3 k ») ; compactDecimals : décimales maximum en
+ *   écriture compacte ; unit : unité précédée d'une espace insécable (« 45,3 % »)
+ * @returns {any} Texte de l'étiquette ; une valeur non numérique est rendue telle quelle
+ */
+function formatSeriesLabel(val, ctx, options = {}) {
+  if (typeof val !== 'number' || !Number.isFinite(val)) return val;
+  const ds = ctx && (ctx.dataset || (ctx.chart && ctx.chart.data && ctx.chart.data.datasets && ctx.chart.data.datasets[ctx.datasetIndex]));
+  const series = ds && Array.isArray(ds.data) ? ds.data : [val];
+  let text;
+  if (options.compactFrom !== undefined && Math.abs(val) >= options.compactFrom) {
+    text = new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: options.compactDecimals }).format(val);
+  } else {
+    // Décimales écrites, plafonnées selon la plus grande valeur absolue : 1 dès 10, 2 de 1 à 10,
+    // 3 sous 1 (0,04 ne s'efface pas en « 0,0 »).
+    const values = series.concat([val]).filter(v => typeof v === 'number' && Number.isFinite(v));
+    const maxAbs = Math.max(...values.map(Math.abs));
+    const cap = options.maxDecimals ?? (maxAbs >= 10 ? 1 : (maxAbs >= 1 ? 2 : 3));
+    // Bruit du flottant retiré avant de compter (1.1 + 2.2 vaut 3.3000000000000003).
+    const d = decimalsOf(values.map(v => Number(v.toPrecision(12))), cap);
+    // Un zéro arrondi n'a pas de signe (« 0,0 », jamais « −0,0 »).
+    const shown = Math.round(Math.abs(val) * 10 ** d) === 0 ? 0 : val;
+    text = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).format(shown);
+  }
+  text = text.replace(/^-/, FR_MINUS);
+  return options.unit ? `${text}${FR_NBSP}${options.unit}` : text;
+}
+
+/**
+ * Delta signé à la française pour une carte KPI : « +12,4 % », « −2,1 % » (espace insécable).
+ *
+ * @param {number} value - Variation
+ * @param {{unit?: string, maximumFractionDigits?: number}} [options] - unit : '%' par défaut, '' pour aucune
+ * @returns {string} Texte du delta ; chaîne vide si la valeur n'est pas un nombre
+ */
+function formatDelta(value, options = {}) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '';
+  const unit = options.unit === undefined ? '%' : options.unit;
+  const digits = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: options.maximumFractionDigits ?? 2 }).format(Math.abs(value));
+  return `${value < 0 ? FR_MINUS : '+'}${digits}${unit ? FR_NBSP + unit : ''}`;
+}
+
+/**
+ * Nombre décimal à la française pour un texte calculé (légende R², coefficient r) : « 0,82 ».
+ *
+ * @param {number} value @param {number} [decimals=2] - décimales maximum
+ * @param {number} [minDecimals=decimals] - décimales minimum (0 : les zéros finaux tombent)
+ * @returns {string}
+ */
+function formatDecimalFr(value, decimals = 2, minDecimals = decimals) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return String(value);
+  return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: minDecimals, maximumFractionDigits: decimals, useGrouping: false })
+    .format(value).replace(/^-/, FR_MINUS);
+}
+
 /**
  * Computes high-contrast text color (black or white) based on background color luminance (WCAG 2.1 AA/AAA).
  *
@@ -3932,7 +3998,7 @@ const kitChartsDataLabelsPlugin = {
 
           // Skip if arc length is too small for text
           const arcLength = radius * arcSpan;
-          const percentText = `${Math.round(ratio * 100)}%`;
+          const percentText = `${Math.round(ratio * 100)}${FR_NBSP}%`;
           let labelText = '';
           try {
             if (typeof opts.formatter === 'function') {
@@ -4372,6 +4438,9 @@ const KitChartsTheme = {
   getExecutiveModeOptions,
   computeAntiOcclusionTooltipPosition,
   formatLabelValue,
+  formatSeriesLabel,
+  formatDelta,
+  formatDecimalFr,
   getContrastingTextColor,
   getDataLabelOptions,
   kitChartsDataLabelsPlugin,
@@ -4458,6 +4527,9 @@ if (typeof window !== 'undefined') {
   window.getExecutiveModeOptions = getExecutiveModeOptions;
   window.computeAntiOcclusionTooltipPosition = computeAntiOcclusionTooltipPosition;
   window.formatLabelValue = formatLabelValue;
+  window.formatSeriesLabel = formatSeriesLabel;
+  window.formatDelta = formatDelta;
+  window.formatDecimalFr = formatDecimalFr;
   window.getContrastingTextColor = getContrastingTextColor;
   window.getDataLabelOptions = getDataLabelOptions;
   window.kitChartsDataLabelsPlugin = kitChartsDataLabelsPlugin;
@@ -4548,6 +4620,9 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports.getExecutiveModeOptions = getExecutiveModeOptions;
   module.exports.computeAntiOcclusionTooltipPosition = computeAntiOcclusionTooltipPosition;
   module.exports.formatLabelValue = formatLabelValue;
+  module.exports.formatSeriesLabel = formatSeriesLabel;
+  module.exports.formatDelta = formatDelta;
+  module.exports.formatDecimalFr = formatDecimalFr;
   module.exports.getContrastingTextColor = getContrastingTextColor;
   module.exports.getDataLabelOptions = getDataLabelOptions;
   module.exports.kitChartsDataLabelsPlugin = kitChartsDataLabelsPlugin;

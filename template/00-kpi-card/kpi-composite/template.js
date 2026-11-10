@@ -22,6 +22,7 @@
 'use strict';
 
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
+  const formatDelta = (KitChartsTheme && KitChartsTheme.formatDelta) || (typeof window !== 'undefined' && window.formatDelta) || function(v) { return String(v); };
   const escapeHtml = (KitChartsTheme && KitChartsTheme.escapeHtml) || (typeof window !== 'undefined' && window.escapeHtml) || function(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
   const checkRequiredArrays = (KitChartsTheme && KitChartsTheme.checkRequiredArrays) || (typeof window !== 'undefined' && window.checkRequiredArrays) || function() { return null; };
   const renderInvalidData = (KitChartsTheme && KitChartsTheme.renderInvalidData) || (typeof window !== 'undefined' && window.renderInvalidData) || function(t, r) { if (typeof console !== 'undefined') console.error('[kit-charts] Données invalides : ' + r); return null; };
@@ -171,7 +172,6 @@
     const drivers = data.drivers;
     const isDark = Boolean(tokens.isDark);
 
-    const fmtDelta = (n) => Math.abs(n).toLocaleString('fr-FR', { maximumFractionDigits: 2 }).replace(/^/, n < 0 ? '-' : '');
     const hasDelta = isNum(data.delta);
     const isPositive = data.delta >= 0;
     const valence = isPositive ? 1 : -1;
@@ -193,7 +193,7 @@
             ${escapeHtml(valStr)} <span style="font-size: 0.75rem; font-weight: 500; color: ${tokens.textMuted};">${escapeHtml(drv.unit || '')}</span>
           </span>
           <span style="font-size: 0.7rem; font-weight: 700; color: ${drvColor}; font-variant-numeric: tabular-nums;">
-            ${drvPos ? '▲ +' : '▼ '}${fmtDelta(drv.delta)}${escapeHtml(drv.deltaUnit || '%')}
+            ${drvPos ? '▲' : '▼'} ${escapeHtml(formatDelta(drv.delta, { unit: drv.deltaUnit || '%' }))}
           </span>
         </div>
       `;
@@ -238,7 +238,7 @@
             border: 1px solid ${badgeBorder};
           ">
             <span>${isPositive ? '▲' : '▼'}</span>
-            <span>${isPositive ? '+' : ''}${fmtDelta(data.delta)}%</span>
+            <span>${formatDelta(data.delta)}</span>
           </span>` : ''}
         </div>
 

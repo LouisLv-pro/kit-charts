@@ -191,7 +191,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
             if (ctx && ctx.percentText) return ctx.percentText;
             const num = typeof val === 'object' && val !== null ? (val.value ?? val.v ?? 0) : (Number(val) || 0);
             const pct = total > 0 ? ((num / total) * 100).toFixed(0) : 0;
-            return `${pct}%`;
+            // Espace insécable avant « % » (écriture française)
+            return `${pct}${String.fromCharCode(0xa0)}%`;
           }
         }),
         legend: {

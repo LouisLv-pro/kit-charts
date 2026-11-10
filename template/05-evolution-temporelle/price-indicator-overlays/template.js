@@ -94,6 +94,8 @@
       ]
     }]
   };
+  // Titre d'axe de l'exemple seul (DEFAULT_DATA ou sa copie en galerie) : jamais sur d'autres données.
+  const EXAMPLE_AXIS_TITLE = 'Valeur (€)';
 
   function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME) {
     const canvas = typeof canvasTarget === 'string'
@@ -112,6 +114,7 @@
     const isDark = Boolean(tokens.isDark);
 
     const rawData = customData || DEFAULT_DATA;
+    const isExampleData = rawData === DEFAULT_DATA || rawData.datasets === DEFAULT_DATA.datasets;
     // Données fournies mais incomplètes : refus visible, jamais de repli sur l'exemple DEFAULT_DATA.
     const invalidReason = customData ? checkRequiredArrays(rawData, ['labels', 'datasets[0].data']) : null;
     if (invalidReason) return renderInvalidData(canvas, invalidReason);
@@ -221,8 +224,8 @@
             beginAtZero: false,
             grid: { color: tokens.gridColor },
             title: {
-              display: true,
-              text: 'Valeur (€)',
+              display: isExampleData,
+              text: isExampleData ? EXAMPLE_AXIS_TITLE : '',
               color: tokens.textSecondary,
               font: { family: tokens.fontFamily, size: 12, weight: '500' }
             }

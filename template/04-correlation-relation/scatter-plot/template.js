@@ -22,6 +22,7 @@
 'use strict';
 
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
+  const formatDecimalFr = (KitChartsTheme && KitChartsTheme.formatDecimalFr) || (typeof window !== 'undefined' && window.formatDecimalFr) || function(v) { return String(v); };
   const getChartDefaultOptions = (KitChartsTheme && KitChartsTheme.getChartDefaultOptions) || (typeof window !== 'undefined' && window.getChartDefaultOptions) || function() { return {}; };
   const getColor = (KitChartsTheme && KitChartsTheme.getColor) || (typeof window !== 'undefined' && window.getColor) || function(t, i) { return '#2B8CBE'; };
   const getSemanticColor = (KitChartsTheme && KitChartsTheme.getSemanticColor) || (typeof window !== 'undefined' && window.getSemanticColor) || function() { return '#999999'; };
@@ -117,7 +118,8 @@ const DEFAULT_DATA = {
       { x: 12.4, y: 21.0 }, { x: 13.5, y: 22.4 }, { x: 14.8, y: 25.1 }, { x: 16.0, y: 28.5 },
       { x: 17.2, y: 29.0 }, { x: 18.5, y: 33.2 }, { x: 19.8, y: 35.8 }, { x: 21.0, y: 39.0 }
     ]
-  }]
+  }],
+  axes: { x: 'Dépenses R&D (% du CA)', y: 'Croissance annuelle du CA (%)' }
 };
 
 /**
@@ -265,7 +267,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
         const trendColor = tokens.emphasis?.benchmark || getColor(tokens, idx + 1) || tokens.textSecondary;
         datasets.push({
           type: 'line',
-          label: isSmallN ? `Tendance (R² = ${reg.r2.toFixed(2)} — n < 10)` : `Tendance (R² = ${reg.r2.toFixed(2)})`,
+          label: isSmallN ? `Tendance (R² = ${formatDecimalFr(reg.r2, 2)}, moins de 10 points)` : `Tendance (R² = ${formatDecimalFr(reg.r2, 2)})`,
           data: reg.trendPoints,
           borderColor: trendColor,
           borderWidth: isTufte ? 1.5 : 2,
@@ -281,9 +283,10 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
   });
 
   const chartData = { datasets };
-  const xTitleText = (rawData.axes && rawData.axes.x) || 'Dépenses R&D (% du CA)';
-  const yTitleText = (rawData.axes && rawData.axes.y) || 'Croissance annuelle du CA (%)';
-  const axisTitle = (text) => ({ display: true, text, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } });
+  // Sans titre fourni, l'axe n'a pas de titre : aucun texte d'exemple sur d'autres données.
+  const xTitleText = (rawData.axes && rawData.axes.x) || '';
+  const yTitleText = (rawData.axes && rawData.axes.y) || '';
+  const axisTitle = (text) => ({ display: Boolean(text), text, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } });
   const defaultOpts = getChartDefaultOptions(tokens);
   const spatialOpts = getSpatialInteractionOptions(tokens, { mode: 'nearest', axis: 'xy', hitRadius: 14, hoverRadius: 7 });
   const animOpts = getAccessibleAnimationOptions(tokens, { duration: 400, easing: 'easeOutQuart' });

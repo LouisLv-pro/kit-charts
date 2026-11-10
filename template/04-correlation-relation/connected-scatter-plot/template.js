@@ -63,7 +63,8 @@ const DEFAULT_DATA = {
       { x: 7.2, y: 4.9, year: 2023 },
       { x: 7.4, y: 2.4, year: 2024 }
     ]
-  }]
+  }],
+  axes: { x: 'Chômage (%)', y: 'Inflation (%)' }
 };
 
 /**
@@ -204,8 +205,9 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
   });
 
   const chartData = { datasets };
-  const xTitle = (rawData.axes && rawData.axes.x) || 'Chômage (%)';
-  const yTitle = (rawData.axes && rawData.axes.y) || 'Inflation (%)';
+  // Sans titre fourni, l'axe n'a pas de titre : aucun texte d'exemple sur d'autres données.
+  const xTitle = (rawData.axes && rawData.axes.x) || '';
+  const yTitle = (rawData.axes && rawData.axes.y) || '';
   const trajectoryPlugin = {
     id: 'kitChartsTrajectoryMarks',
     afterDatasetsDraw(chart) {
@@ -345,8 +347,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
               const yVal = context.parsed.y;
               const fmt = (v) => typeof v === 'number' ? new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(v) : v;
               return [
-                ` Chômage (X): ${fmt(xVal)}%`,
-                ` Inflation (Y): ${fmt(yVal)}%`
+                ` ${xTitle || 'X'} : ${fmt(xVal)}`,
+                ` ${yTitle || 'Y'} : ${fmt(yVal)}`
               ];
             }
           }
@@ -355,7 +357,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
       scales: {
         x: {
           type: 'linear',
-          title: { display: true, text: xTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
+          title: { display: Boolean(xTitle), text: xTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
           grid: {
             color: tokens.gridColor,
             lineWidth: 1,
@@ -373,7 +375,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
         },
         y: {
           type: 'linear',
-          title: { display: true, text: yTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
+          title: { display: Boolean(yTitle), text: yTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
           grid: {
             color: tokens.gridColor,
             lineWidth: 1,

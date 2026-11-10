@@ -32,6 +32,7 @@
   const getAccessibleAnimationOptions = (KitChartsTheme && KitChartsTheme.getAccessibleAnimationOptions) || (typeof window !== 'undefined' && window.getAccessibleAnimationOptions) || function(t, o) { return o || {}; };
   const getDataLabelOptions = (KitChartsTheme && KitChartsTheme.getDataLabelOptions) || (typeof window !== 'undefined' && window.getDataLabelOptions) || function(t, o) { return o || {}; };
   const formatLabelValue = (KitChartsTheme && KitChartsTheme.formatLabelValue) || (typeof window !== 'undefined' && window.formatLabelValue) || function(v) { return String(v); };
+  const formatSeriesLabel = (KitChartsTheme && KitChartsTheme.formatSeriesLabel) || (typeof window !== 'undefined' && window.formatSeriesLabel) || function(v) { return v; };
   const getContrastingTextColor = (KitChartsTheme && KitChartsTheme.getContrastingTextColor) || (typeof window !== 'undefined' && window.getContrastingTextColor) || function() { return '#0F172A'; };
   const hexToRgba = (KitChartsTheme && KitChartsTheme.hexToRgba) || (typeof window !== 'undefined' && window.hexToRgba) || function(c, a) { return c; };
 
@@ -105,6 +106,8 @@
       data: [142, 89, 45, 23, 14, 8, 4]
     }]
   };
+  // Titre d'axe de l'exemple seul (DEFAULT_DATA ou sa copie en galerie) : jamais sur d'autres données.
+  const EXAMPLE_AXIS_TITLE = "Nombre d'occurrences";
 
   function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME, options = {}) {
     const canvas = typeof canvasTarget === 'string'
@@ -126,6 +129,7 @@
       : (options.showDataLabels !== undefined ? options.showDataLabels : true);
 
     const rawData = customData || DEFAULT_DATA;
+    const isExampleData = rawData === DEFAULT_DATA || rawData.datasets === DEFAULT_DATA.datasets;
     // Données fournies mais incomplètes : refus visible, jamais de repli sur l'exemple DEFAULT_DATA.
     const invalidReason = customData ? checkRequiredArrays(rawData, ['labels', 'datasets[0].data']) : null;
     if (invalidReason) return renderInvalidData(canvas, invalidReason);
@@ -234,9 +238,9 @@
           display: showDataLabels,
           formatter: (v, ctx) => {
             if (ctx && ctx.dataset && ctx.dataset.type === 'line') {
-              return `${v}%`;
+              return formatSeriesLabel(v, ctx, { unit: '%' });
             }
-            return formatLabelValue(v);
+            return formatSeriesLabel(v, ctx, { compactFrom: 10000, compactDecimals: 1 });
           }
         }),
         legend: {
@@ -293,8 +297,8 @@
             maxTicksLimit: narrow ? 4 : undefined
           },
           title: {
-            display: !narrow,
-            text: "Nombre d'occurrences",
+            display: !narrow && isExampleData,
+            text: isExampleData ? EXAMPLE_AXIS_TITLE : '',
             color: tokens.textSecondary,
             font: { family: tokens.fontFamily, size: 12, weight: '500' }
           }
@@ -361,7 +365,7 @@
               anchor: 'center',
               color: lineColor,
               font: { weight: '700', size: 10 },
-              formatter: (v) => `${v}%`
+              formatter: (v, ctx) => formatSeriesLabel(v, ctx, { unit: '%' })
             },
             order: 1
           }

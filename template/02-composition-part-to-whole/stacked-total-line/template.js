@@ -31,6 +31,7 @@
   const getAccessibleAnimationOptions = (KitChartsTheme && KitChartsTheme.getAccessibleAnimationOptions) || (typeof window !== 'undefined' && window.getAccessibleAnimationOptions) || function(t, o) { return o || {}; };
   const getDataLabelOptions = (KitChartsTheme && KitChartsTheme.getDataLabelOptions) || (typeof window !== 'undefined' && window.getDataLabelOptions) || function(t, o) { return o || {}; };
   const formatLabelValue = (KitChartsTheme && KitChartsTheme.formatLabelValue) || (typeof window !== 'undefined' && window.formatLabelValue) || function(v) { return String(v); };
+  const formatSeriesLabel = (KitChartsTheme && KitChartsTheme.formatSeriesLabel) || (typeof window !== 'undefined' && window.formatSeriesLabel) || function(v) { return v; };
   const hexToRgba = (KitChartsTheme && KitChartsTheme.hexToRgba) || (typeof window !== 'undefined' && window.hexToRgba) || function(c, a) { return c; };
 
   const DEFAULT_THEME = (KitChartsTheme && KitChartsTheme.DEFAULT_THEME) || 'colorbrewer-accessible';
@@ -73,6 +74,8 @@
       { label: 'Licences On-Prem', data: [110, 100, 90, 80, 70, 60, 50, 40] }
     ]
   };
+  // Titre d'axe de l'exemple seul (DEFAULT_DATA ou sa copie en galerie) : jamais sur d'autres données.
+  const EXAMPLE_AXIS_TITLE = 'Revenu (k€)';
 
   function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME, options = {}) {
     const canvas = typeof canvasTarget === 'string'
@@ -94,6 +97,7 @@
       : (options.showDataLabels !== undefined ? options.showDataLabels : true);
 
     const rawData = customData || DEFAULT_DATA;
+    const isExampleData = rawData === DEFAULT_DATA || rawData.datasets === DEFAULT_DATA.datasets;
     // Données fournies mais incomplètes : refus visible, jamais de repli sur l'exemple DEFAULT_DATA.
     const invalidReason = customData ? checkRequiredArrays(rawData, ['labels', 'datasets']) : null;
     if (invalidReason) return renderInvalidData(canvas, invalidReason);
@@ -182,7 +186,7 @@
         ...defaultOpts.plugins,
         datalabels: getDataLabelOptions(tokens, {
           display: showDataLabels && !narrow,
-          formatter: (v) => formatLabelValue(v)
+          formatter: (v, ctx) => formatSeriesLabel(v, ctx, { compactFrom: 10000, compactDecimals: 1 })
         }),
         legend: {
           display: true,
@@ -228,8 +232,8 @@
           grid: { color: tokens.gridColor },
           ticks: { ...(defaultOpts.scales.y && defaultOpts.scales.y.ticks), font: { family: tokens.fontMono || tokens.fontFamily, size: narrow ? 10 : 12 }, maxTicksLimit: narrow ? 5 : undefined },
           title: {
-            display: !narrow,
-            text: 'Revenu (k€)',
+            display: !narrow && isExampleData,
+            text: isExampleData ? EXAMPLE_AXIS_TITLE : '',
             color: tokens.textSecondary,
             font: { family: tokens.fontFamily, size: 12, weight: '500' }
           }

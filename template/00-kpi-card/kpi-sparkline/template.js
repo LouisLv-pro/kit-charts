@@ -22,6 +22,7 @@
 'use strict';
 
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
+  const formatDelta = (KitChartsTheme && KitChartsTheme.formatDelta) || (typeof window !== 'undefined' && window.formatDelta) || function(v) { return String(v); };
   const escapeHtml = (KitChartsTheme && KitChartsTheme.escapeHtml) || (typeof window !== 'undefined' && window.escapeHtml) || function(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
   const checkRequiredArrays = (KitChartsTheme && KitChartsTheme.checkRequiredArrays) || (typeof window !== 'undefined' && window.checkRequiredArrays) || function() { return null; };
   const renderInvalidData = (KitChartsTheme && KitChartsTheme.renderInvalidData) || (typeof window !== 'undefined' && window.renderInvalidData) || function(t, r) { if (typeof console !== 'undefined') console.error('[kit-charts] Données invalides : ' + r); return null; };
@@ -196,7 +197,6 @@
     const badgeBg = hexToRgba(valenceColor, tokens.isDark ? 0.18 : 0.10);
     const badgeBorder = hexToRgba(valenceColor, tokens.isDark ? 0.35 : 0.25);
     const arrowGlyph = isPositive ? '▲' : '▼';
-    const deltaSign = isPositive ? '+' : '';
 
     el.innerHTML = `
       <div class="kpi-card kpi-card--sparkline" style="
@@ -240,7 +240,7 @@
             border: 1px solid ${badgeBorder};
           ">
             <span>${arrowGlyph}</span>
-            <span>${deltaSign}${data.delta}%</span>
+            <span>${formatDelta(data.delta)}</span>
           </span>` : ''}
         </div>
 

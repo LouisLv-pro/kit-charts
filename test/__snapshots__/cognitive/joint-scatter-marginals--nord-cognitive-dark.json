@@ -179,7 +179,7 @@
               }
             ],
             "fill": false,
-            "label": "Régression OLS (r = -0.933, R² = 0.87)",
+            "label": "Régression OLS (r = −0,933, R² = 0,87)",
             "order": 3,
             "pointHoverRadius": 0,
             "pointRadius": 0,

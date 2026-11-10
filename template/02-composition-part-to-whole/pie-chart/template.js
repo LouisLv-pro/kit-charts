@@ -159,7 +159,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
           fontSize: 12,
           formatter: (val) => {
             const num = typeof val === 'object' && val !== null ? (val.value ?? val.v ?? 0) : (Number(val) || 0);
-            return total > 0 ? `${Math.round((num / total) * 100)}%` : '';
+            // Espace insécable avant « % » (écriture française)
+            return total > 0 ? `${Math.round((num / total) * 100)}${String.fromCharCode(0xa0)}%` : '';
           }
         }),
         legend: {

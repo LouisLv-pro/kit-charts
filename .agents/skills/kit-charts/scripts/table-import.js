@@ -138,7 +138,17 @@ function splitList(v) {
 
 // Templates dont chaque catégorie porte la liste brute de ses observations (data: [[...], [...]]).
 const SAMPLE_TEMPLATES = new Set(['box-strip-plot', 'raincloud-plot', 'violin-plot']);
-const XY_KEYS = new Set(['x', 'y', 'z', 'r', 'label']);
+// year, t : repère temporel d'un nuage relié (connected-scatter-plot lit aussi label).
+const XY_KEYS = new Set(['x', 'y', 'z', 'r', 'label', 'year', 't']);
+
+/**
+ * Colonnes d'un planning nommées sans ambiguïté (début, fin, avancement), toutes numériques.
+ * @returns {boolean}
+ */
+function hasPlanningColumns(table) {
+  const named = re => table.columns.some(c => re.test(String(c).trim()) && table.numeric.has(c));
+  return named(/^(d[ée]but|start)\b/i) && named(/^(fin|end)\b/i) && named(/^(avancement|progress)\b/i);
+}
 
 /**
  * Forme de formattedData qu'un template attend, lue sur son DEFAULT_DATA (les schema.json des
@@ -195,8 +205,11 @@ function tableToFormattedData(table, mapping = {}, shape = 'labels-datasets', si
       if (mapping.label && row[mapping.label] !== undefined) pt.label = String(row[mapping.label]);
       groups.get(key).push(pt);
     });
+    // Titres d'axe : les noms de colonnes, tels qu'écrits.
+    const axes = { x, y };
+    if (r) axes[sizeKey || 'r'] = r;
     return {
-      formattedData: { datasets: [...groups].map(([label, data]) => ({ label, data })) },
+      formattedData: { datasets: [...groups].map(([label, data]) => ({ label, data })), axes },
       mapping: { x, y, r: r || undefined, series: series || undefined, label: mapping.label || undefined }
     };
   }
@@ -342,4 +355,4 @@ function transpose(fd) {
   };
 }
 
-module.exports = { transpose, parseNumber, parseTable, loadTableFile, tableToFormattedData, shapeOfTemplate, splitCsvLine, detectDelimiter };
+module.exports = { transpose, parseNumber, parseTable, loadTableFile, tableToFormattedData, shapeOfTemplate, hasPlanningColumns, splitCsvLine, detectDelimiter };

@@ -39,6 +39,7 @@
   const isAxisTitleRedundant = (KitChartsTheme && KitChartsTheme.isAxisTitleRedundant) || (typeof window !== 'undefined' && window.isAxisTitleRedundant) || function() { return false; };
   const kitChartsDataLabelsPlugin = (KitChartsTheme && KitChartsTheme.kitChartsDataLabelsPlugin) || (typeof window !== 'undefined' && window.kitChartsDataLabelsPlugin) || null;
   const formatLabelValue = (KitChartsTheme && KitChartsTheme.formatLabelValue) || (typeof window !== 'undefined' && window.formatLabelValue) || function(v) { return String(v); };
+  const formatSeriesLabel = (KitChartsTheme && KitChartsTheme.formatSeriesLabel) || (typeof window !== 'undefined' && window.formatSeriesLabel) || function(v) { return v; };
   const DEFAULT_THEME = (KitChartsTheme && KitChartsTheme.DEFAULT_THEME) || 'colorbrewer-accessible';
 
 /**
@@ -231,10 +232,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
         ...defaultOpts.plugins,
         datalabels: getDataLabelOptions(tokens, {
           display: showDataLabels,
-          formatter: (val) => {
-            // Valeur exacte (milliers séparés), cohérente avec l'infobulle ; l'axe garde le format compact
-            return typeof val === 'number' ? new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(val) : val;
-          }
+          // Valeur exacte (milliers séparés), cohérente avec l'infobulle ; l'axe garde le format compact
+          formatter: (val, ctx) => formatSeriesLabel(val, ctx)
         }),
         legend: {
           ...defaultOpts.plugins?.legend,

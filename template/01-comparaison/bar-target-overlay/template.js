@@ -91,6 +91,8 @@
       }
     ]
   };
+  // Titre d'axe de l'exemple seul (DEFAULT_DATA ou sa copie en galerie) : jamais sur d'autres données.
+  const EXAMPLE_AXIS_TITLE = 'Montant (k€)';
 
   function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME, options = {}) {
     const canvas = typeof canvasTarget === 'string'
@@ -112,6 +114,7 @@
       : (options.showDataLabels !== undefined ? options.showDataLabels : true);
 
     const rawData = customData || DEFAULT_DATA;
+    const isExampleData = rawData === DEFAULT_DATA || rawData.datasets === DEFAULT_DATA.datasets;
     // Données fournies mais incomplètes : refus visible, jamais de repli sur l'exemple DEFAULT_DATA.
     const invalidReason = customData ? checkRequiredArrays(rawData, ['labels', 'datasets[0].data', 'datasets[1].data']) : null;
     if (invalidReason) return renderInvalidData(canvas, invalidReason);
@@ -250,8 +253,8 @@
           grid: { color: tokens.gridColor },
           ticks: { ...(defaultOpts.scales.x && defaultOpts.scales.x.ticks), maxTicksLimit: narrow ? 5 : 8, font: { family: tokens.fontMono || tokens.fontFamily, size: narrow ? 10 : 12 } },
           title: {
-            display: !narrow,
-            text: 'Montant (k€)',
+            display: !narrow && isExampleData,
+            text: isExampleData ? EXAMPLE_AXIS_TITLE : '',
             color: tokens.textSecondary,
             font: { family: tokens.fontFamily, size: 12, weight: '500' }
           }

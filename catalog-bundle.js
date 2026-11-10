@@ -3,7 +3,7 @@
  * @description All kit-charts template generators pre-bundled for instant zero-CORS execution.
  * Allows index.html and npm consumers to render every catalog chart immediately on file://, http://, and Node.js.
  * @version 1.0.0
- * @generated 2026-11-06T09:45:31.634Z
+ * @generated 2026-11-10T13:17:47.255Z
  */
 
 (function(global) {
@@ -389,6 +389,7 @@
 'use strict';
 
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
+  const formatDelta = (KitChartsTheme && KitChartsTheme.formatDelta) || (typeof window !== 'undefined' && window.formatDelta) || function(v) { return String(v); };
   const escapeHtml = (KitChartsTheme && KitChartsTheme.escapeHtml) || (typeof window !== 'undefined' && window.escapeHtml) || function(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
   const checkRequiredArrays = (KitChartsTheme && KitChartsTheme.checkRequiredArrays) || (typeof window !== 'undefined' && window.checkRequiredArrays) || function() { return null; };
   const renderInvalidData = (KitChartsTheme && KitChartsTheme.renderInvalidData) || (typeof window !== 'undefined' && window.renderInvalidData) || function(t, r) { if (typeof console !== 'undefined') console.error('[kit-charts] Données invalides : ' + r); return null; };
@@ -594,7 +595,7 @@
     }
 
     function formatDeltaPct(deltaPct) {
-      return isNum(deltaPct) ? ` (${deltaPct >= 0 ? '+' : ''}${deltaPct.toLocaleString('fr-FR', { maximumFractionDigits: 1 })}%)` : '';
+      return isNum(deltaPct) ? ` (${formatDelta(deltaPct, { maximumFractionDigits: 1 })})` : '';
     }
 
     function formatDeltaAbs(deltaAbs, unit) {
@@ -751,6 +752,7 @@
 'use strict';
 
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
+  const formatDelta = (KitChartsTheme && KitChartsTheme.formatDelta) || (typeof window !== 'undefined' && window.formatDelta) || function(v) { return String(v); };
   const escapeHtml = (KitChartsTheme && KitChartsTheme.escapeHtml) || (typeof window !== 'undefined' && window.escapeHtml) || function(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
   const checkRequiredArrays = (KitChartsTheme && KitChartsTheme.checkRequiredArrays) || (typeof window !== 'undefined' && window.checkRequiredArrays) || function() { return null; };
   const renderInvalidData = (KitChartsTheme && KitChartsTheme.renderInvalidData) || (typeof window !== 'undefined' && window.renderInvalidData) || function(t, r) { if (typeof console !== 'undefined') console.error('[kit-charts] Données invalides : ' + r); return null; };
@@ -900,7 +902,6 @@
     const drivers = data.drivers;
     const isDark = Boolean(tokens.isDark);
 
-    const fmtDelta = (n) => Math.abs(n).toLocaleString('fr-FR', { maximumFractionDigits: 2 }).replace(/^/, n < 0 ? '-' : '');
     const hasDelta = isNum(data.delta);
     const isPositive = data.delta >= 0;
     const valence = isPositive ? 1 : -1;
@@ -922,7 +923,7 @@
             ${escapeHtml(valStr)} <span style="font-size: 0.75rem; font-weight: 500; color: ${tokens.textMuted};">${escapeHtml(drv.unit || '')}</span>
           </span>
           <span style="font-size: 0.7rem; font-weight: 700; color: ${drvColor}; font-variant-numeric: tabular-nums;">
-            ${drvPos ? '▲ +' : '▼ '}${fmtDelta(drv.delta)}${escapeHtml(drv.deltaUnit || '%')}
+            ${drvPos ? '▲' : '▼'} ${escapeHtml(formatDelta(drv.delta, { unit: drv.deltaUnit || '%' }))}
           </span>
         </div>
       `;
@@ -967,7 +968,7 @@
             border: 1px solid ${badgeBorder};
           ">
             <span>${isPositive ? '▲' : '▼'}</span>
-            <span>${isPositive ? '+' : ''}${fmtDelta(data.delta)}%</span>
+            <span>${formatDelta(data.delta)}</span>
           </span>` : ''}
         </div>
 
@@ -1042,6 +1043,7 @@
 'use strict';
 
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
+  const formatDelta = (KitChartsTheme && KitChartsTheme.formatDelta) || (typeof window !== 'undefined' && window.formatDelta) || function(v) { return String(v); };
   const escapeHtml = (KitChartsTheme && KitChartsTheme.escapeHtml) || (typeof window !== 'undefined' && window.escapeHtml) || function(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
   const checkRequiredArrays = (KitChartsTheme && KitChartsTheme.checkRequiredArrays) || (typeof window !== 'undefined' && window.checkRequiredArrays) || function() { return null; };
   const renderInvalidData = (KitChartsTheme && KitChartsTheme.renderInvalidData) || (typeof window !== 'undefined' && window.renderInvalidData) || function(t, r) { if (typeof console !== 'undefined') console.error('[kit-charts] Données invalides : ' + r); return null; };
@@ -1249,7 +1251,7 @@
             border: 1px solid ${badgeBorder};
           ">
             <span>${isPositive ? '▲' : '▼'}</span>
-            <span>${isPositive ? '+' : ''}${data.delta}%</span>
+            <span>${formatDelta(data.delta)}</span>
           </span>` : ''}
         </div>
 
@@ -1328,6 +1330,7 @@
 'use strict';
 
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
+  const formatDelta = (KitChartsTheme && KitChartsTheme.formatDelta) || (typeof window !== 'undefined' && window.formatDelta) || function(v) { return String(v); };
   const escapeHtml = (KitChartsTheme && KitChartsTheme.escapeHtml) || (typeof window !== 'undefined' && window.escapeHtml) || function(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
   const checkRequiredArrays = (KitChartsTheme && KitChartsTheme.checkRequiredArrays) || (typeof window !== 'undefined' && window.checkRequiredArrays) || function() { return null; };
   const renderInvalidData = (KitChartsTheme && KitChartsTheme.renderInvalidData) || (typeof window !== 'undefined' && window.renderInvalidData) || function(t, r) { if (typeof console !== 'undefined') console.error('[kit-charts] Données invalides : ' + r); return null; };
@@ -1502,7 +1505,6 @@
     const badgeBg = hexToRgba(valenceColor, tokens.isDark ? 0.18 : 0.10);
     const badgeBorder = hexToRgba(valenceColor, tokens.isDark ? 0.35 : 0.25);
     const arrowGlyph = isPositive ? '▲' : '▼';
-    const deltaSign = isPositive ? '+' : '';
 
     el.innerHTML = `
       <div class="kpi-card kpi-card--sparkline" style="
@@ -1546,7 +1548,7 @@
             border: 1px solid ${badgeBorder};
           ">
             <span>${arrowGlyph}</span>
-            <span>${deltaSign}${data.delta}%</span>
+            <span>${formatDelta(data.delta)}</span>
           </span>` : ''}
         </div>
 
@@ -1611,6 +1613,7 @@
 'use strict';
 
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
+  const formatDelta = (KitChartsTheme && KitChartsTheme.formatDelta) || (typeof window !== 'undefined' && window.formatDelta) || function(v) { return String(v); };
   const escapeHtml = (KitChartsTheme && KitChartsTheme.escapeHtml) || (typeof window !== 'undefined' && window.escapeHtml) || function(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
   const checkRequiredArrays = (KitChartsTheme && KitChartsTheme.checkRequiredArrays) || (typeof window !== 'undefined' && window.checkRequiredArrays) || function() { return null; };
   const renderInvalidData = (KitChartsTheme && KitChartsTheme.renderInvalidData) || (typeof window !== 'undefined' && window.renderInvalidData) || function(t, r) { if (typeof console !== 'undefined') console.error('[kit-charts] Données invalides : ' + r); return null; };
@@ -1752,7 +1755,6 @@
     const badgeBg = hexToRgba(valenceColor, tokens.isDark ? 0.18 : 0.10);
     const badgeBorder = hexToRgba(valenceColor, tokens.isDark ? 0.35 : 0.25);
     const arrowGlyph = isPositive ? '▲' : '▼';
-    const deltaSign = isPositive ? '+' : '';
 
     el.innerHTML = `
       <div class="kpi-card" style="
@@ -1796,7 +1798,7 @@
             border: 1px solid ${badgeBorder};
           ">
             <span>${arrowGlyph}</span>
-            <span>${deltaSign}${data.delta}%</span>
+            <span>${formatDelta(data.delta)}</span>
           </span>` : ''}
         </div>
 
@@ -2278,6 +2280,7 @@
   const isAxisTitleRedundant = (KitChartsTheme && KitChartsTheme.isAxisTitleRedundant) || (typeof window !== 'undefined' && window.isAxisTitleRedundant) || function() { return false; };
   const kitChartsDataLabelsPlugin = (KitChartsTheme && KitChartsTheme.kitChartsDataLabelsPlugin) || (typeof window !== 'undefined' && window.kitChartsDataLabelsPlugin) || null;
   const formatLabelValue = (KitChartsTheme && KitChartsTheme.formatLabelValue) || (typeof window !== 'undefined' && window.formatLabelValue) || function(v) { return String(v); };
+  const formatSeriesLabel = (KitChartsTheme && KitChartsTheme.formatSeriesLabel) || (typeof window !== 'undefined' && window.formatSeriesLabel) || function(v) { return v; };
   const DEFAULT_THEME = (KitChartsTheme && KitChartsTheme.DEFAULT_THEME) || 'colorbrewer-accessible';
 
 /**
@@ -2445,12 +2448,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
         ...defaultOpts.plugins,
         datalabels: getDataLabelOptions(tokens, {
           display: showDataLabels,
-          formatter: (val) => {
-            if (typeof val === 'number' && Math.abs(val) >= 1000) {
-              return new Intl.NumberFormat('fr-FR', { notation: 'compact' }).format(val);
-            }
-            return val;
-          }
+          formatter: (val, ctx) => formatSeriesLabel(val, ctx, { compactFrom: 1000 })
         }),
         legend: {
           ...defaultOpts.plugins.legend,
@@ -2602,6 +2600,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
   const isAxisTitleRedundant = (KitChartsTheme && KitChartsTheme.isAxisTitleRedundant) || (typeof window !== 'undefined' && window.isAxisTitleRedundant) || function() { return false; };
   const kitChartsDataLabelsPlugin = (KitChartsTheme && KitChartsTheme.kitChartsDataLabelsPlugin) || (typeof window !== 'undefined' && window.kitChartsDataLabelsPlugin) || null;
   const formatLabelValue = (KitChartsTheme && KitChartsTheme.formatLabelValue) || (typeof window !== 'undefined' && window.formatLabelValue) || function(v) { return String(v); };
+  const formatSeriesLabel = (KitChartsTheme && KitChartsTheme.formatSeriesLabel) || (typeof window !== 'undefined' && window.formatSeriesLabel) || function(v) { return v; };
   const DEFAULT_THEME = (KitChartsTheme && KitChartsTheme.DEFAULT_THEME) || 'colorbrewer-accessible';
 
 /**
@@ -2794,10 +2793,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
         ...defaultOpts.plugins,
         datalabels: getDataLabelOptions(tokens, {
           display: showDataLabels,
-          formatter: (val) => {
-            // Valeur exacte (milliers séparés), cohérente avec l'infobulle ; l'axe garde le format compact
-            return typeof val === 'number' ? new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(val) : val;
-          }
+          // Valeur exacte (milliers séparés), cohérente avec l'infobulle ; l'axe garde le format compact
+          formatter: (val, ctx) => formatSeriesLabel(val, ctx)
         }),
         legend: {
           ...defaultOpts.plugins?.legend,
@@ -3007,6 +3004,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
       }
     ]
   };
+  // Titre d'axe de l'exemple seul (DEFAULT_DATA ou sa copie en galerie) : jamais sur d'autres données.
+  const EXAMPLE_AXIS_TITLE = 'Montant (k€)';
 
   function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME, options = {}) {
     const canvas = typeof canvasTarget === 'string'
@@ -3028,6 +3027,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
       : (options.showDataLabels !== undefined ? options.showDataLabels : true);
 
     const rawData = customData || DEFAULT_DATA;
+    const isExampleData = rawData === DEFAULT_DATA || rawData.datasets === DEFAULT_DATA.datasets;
     // Données fournies mais incomplètes : refus visible, jamais de repli sur l'exemple DEFAULT_DATA.
     const invalidReason = customData ? checkRequiredArrays(rawData, ['labels', 'datasets[0].data', 'datasets[1].data']) : null;
     if (invalidReason) return renderInvalidData(canvas, invalidReason);
@@ -3166,8 +3166,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
           grid: { color: tokens.gridColor },
           ticks: { ...(defaultOpts.scales.x && defaultOpts.scales.x.ticks), maxTicksLimit: narrow ? 5 : 8, font: { family: tokens.fontMono || tokens.fontFamily, size: narrow ? 10 : 12 } },
           title: {
-            display: !narrow,
-            text: 'Montant (k€)',
+            display: !narrow && isExampleData,
+            text: isExampleData ? EXAMPLE_AXIS_TITLE : '',
             color: tokens.textSecondary,
             font: { family: tokens.fontFamily, size: 12, weight: '500' }
           }
@@ -3275,6 +3275,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
   const getDataLabelOptions = (KitChartsTheme && KitChartsTheme.getDataLabelOptions) || (typeof window !== 'undefined' && window.getDataLabelOptions) || function(t, o) { return o || {}; };
   const kitChartsDataLabelsPlugin = (KitChartsTheme && KitChartsTheme.kitChartsDataLabelsPlugin) || (typeof window !== 'undefined' && window.kitChartsDataLabelsPlugin) || null;
   const formatLabelValue = (KitChartsTheme && KitChartsTheme.formatLabelValue) || (typeof window !== 'undefined' && window.formatLabelValue) || function(v) { return String(v); };
+  const formatSeriesLabel = (KitChartsTheme && KitChartsTheme.formatSeriesLabel) || (typeof window !== 'undefined' && window.formatSeriesLabel) || function(v) { return v; };
   const getContrastingTextColor = (KitChartsTheme && KitChartsTheme.getContrastingTextColor) || (typeof window !== 'undefined' && window.getContrastingTextColor) || function() { return '#FFFFFF'; };
   const DEFAULT_THEME = (KitChartsTheme && KitChartsTheme.DEFAULT_THEME) || 'colorbrewer-accessible';
 
@@ -3525,7 +3526,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
             if (ctx && ctx.datasetIndex !== 0) return null;
             const rawVal = typeof val === 'object' && val !== null ? (val.x ?? val.value ?? 0) : val;
             if (typeof rawVal === 'number') {
-              return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(rawVal) ;
+              const series = ((ctx && ctx.dataset && ctx.dataset.data) || []).map(d => (typeof d === 'object' && d !== null ? (d.x ?? d.value) : d));
+              return formatSeriesLabel(rawVal, { dataset: { data: series } });
             }
             return String(rawVal || '');
           }
@@ -4079,6 +4081,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
   const getDataLabelOptions = (KitChartsTheme && KitChartsTheme.getDataLabelOptions) || (typeof window !== 'undefined' && window.getDataLabelOptions) || function(t, o) { return o || {}; };
   const kitChartsDataLabelsPlugin = (KitChartsTheme && KitChartsTheme.kitChartsDataLabelsPlugin) || (typeof window !== 'undefined' && window.kitChartsDataLabelsPlugin) || null;
   const formatLabelValue = (KitChartsTheme && KitChartsTheme.formatLabelValue) || (typeof window !== 'undefined' && window.formatLabelValue) || function(v) { return String(v); };
+  const formatSeriesLabel = (KitChartsTheme && KitChartsTheme.formatSeriesLabel) || (typeof window !== 'undefined' && window.formatSeriesLabel) || function(v) { return v; };
   const DEFAULT_THEME = (KitChartsTheme && KitChartsTheme.DEFAULT_THEME) || 'colorbrewer-accessible';
 
 /**
@@ -4242,12 +4245,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
         ...defaultOpts.plugins,
         datalabels: getDataLabelOptions(tokens, {
           display: showDataLabels,
-          formatter: (val) => {
-            if (typeof val === 'number' && Math.abs(val) >= 1000) {
-              return new Intl.NumberFormat('fr-FR', { notation: 'compact' }).format(val);
-            }
-            return val;
-          }
+          formatter: (val, ctx) => formatSeriesLabel(val, ctx, { compactFrom: 1000 })
         }),
         legend: {
           ...defaultOpts.plugins?.legend,
@@ -4406,6 +4404,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
   const getDataLabelOptions = (KitChartsTheme && KitChartsTheme.getDataLabelOptions) || (typeof window !== 'undefined' && window.getDataLabelOptions) || function(t, o) { return o || {}; };
   const kitChartsDataLabelsPlugin = (KitChartsTheme && KitChartsTheme.kitChartsDataLabelsPlugin) || (typeof window !== 'undefined' && window.kitChartsDataLabelsPlugin) || null;
   const formatLabelValue = (KitChartsTheme && KitChartsTheme.formatLabelValue) || (typeof window !== 'undefined' && window.formatLabelValue) || function(v) { return String(v); };
+  const formatSeriesLabel = (KitChartsTheme && KitChartsTheme.formatSeriesLabel) || (typeof window !== 'undefined' && window.formatSeriesLabel) || function(v) { return v; };
   const DEFAULT_THEME = (KitChartsTheme && KitChartsTheme.DEFAULT_THEME) || 'colorbrewer-accessible';
 
 /**
@@ -4605,12 +4604,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
         ...defaultOpts.plugins,
         datalabels: getDataLabelOptions(tokens, {
           display: showDataLabels,
-          formatter: (val) => {
-            if (typeof val === 'number' && Math.abs(val) >= 1000) {
-              return new Intl.NumberFormat('fr-FR', { notation: 'compact' }).format(val);
-            }
-            return val;
-          }
+          formatter: (val, ctx) => formatSeriesLabel(val, ctx, { compactFrom: 1000 })
         }),
         legend: {
           ...defaultOpts.plugins.legend,
@@ -5770,6 +5764,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
   const getDataLabelOptions = (KitChartsTheme && KitChartsTheme.getDataLabelOptions) || (typeof window !== 'undefined' && window.getDataLabelOptions) || function(t, o) { return o || {}; };
   const kitChartsDataLabelsPlugin = (KitChartsTheme && KitChartsTheme.kitChartsDataLabelsPlugin) || (typeof window !== 'undefined' && window.kitChartsDataLabelsPlugin) || null;
   const formatLabelValue = (KitChartsTheme && KitChartsTheme.formatLabelValue) || (typeof window !== 'undefined' && window.formatLabelValue) || function(v) { return String(v); };
+  const formatSeriesLabel = (KitChartsTheme && KitChartsTheme.formatSeriesLabel) || (typeof window !== 'undefined' && window.formatSeriesLabel) || function(v) { return v; };
   const DEFAULT_THEME = (KitChartsTheme && KitChartsTheme.DEFAULT_THEME) || 'colorbrewer-accessible';
 
 /**
@@ -5928,12 +5923,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
         ...defaultOpts.plugins,
         datalabels: getDataLabelOptions(tokens, {
           display: showDataLabels,
-          formatter: (val) => {
-            if (typeof val === 'number' && Math.abs(val) >= 1000) {
-              return new Intl.NumberFormat('fr-FR', { notation: 'compact' }).format(val);
-            }
-            return val;
-          }
+          formatter: (val, ctx) => formatSeriesLabel(val, ctx, { compactFrom: 1000 })
         }),
         legend: {
           ...defaultOpts.plugins.legend,
@@ -6253,7 +6243,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
             if (ctx && ctx.percentText) return ctx.percentText;
             const num = typeof val === 'object' && val !== null ? (val.value ?? val.v ?? 0) : (Number(val) || 0);
             const pct = total > 0 ? ((num / total) * 100).toFixed(0) : 0;
-            return `${pct}%`;
+            // Espace insécable avant « % » (écriture française)
+            return `${pct}${String.fromCharCode(0xa0)}%`;
           }
         }),
         legend: {
@@ -6339,6 +6330,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
   const getAccessibleAnimationOptions = (KitChartsTheme && KitChartsTheme.getAccessibleAnimationOptions) || (typeof window !== 'undefined' && window.getAccessibleAnimationOptions) || function(t, o) { return o || {}; };
   const getDataLabelOptions = (KitChartsTheme && KitChartsTheme.getDataLabelOptions) || (typeof window !== 'undefined' && window.getDataLabelOptions) || function(t, o) { return o || {}; };
   const formatLabelValue = (KitChartsTheme && KitChartsTheme.formatLabelValue) || (typeof window !== 'undefined' && window.formatLabelValue) || function(v) { return String(v); };
+  const formatSeriesLabel = (KitChartsTheme && KitChartsTheme.formatSeriesLabel) || (typeof window !== 'undefined' && window.formatSeriesLabel) || function(v) { return v; };
   const getContrastingTextColor = (KitChartsTheme && KitChartsTheme.getContrastingTextColor) || (typeof window !== 'undefined' && window.getContrastingTextColor) || function() { return '#0F172A'; };
   const hexToRgba = (KitChartsTheme && KitChartsTheme.hexToRgba) || (typeof window !== 'undefined' && window.hexToRgba) || function(c, a) { return c; };
 
@@ -6412,6 +6404,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
       data: [142, 89, 45, 23, 14, 8, 4]
     }]
   };
+  // Titre d'axe de l'exemple seul (DEFAULT_DATA ou sa copie en galerie) : jamais sur d'autres données.
+  const EXAMPLE_AXIS_TITLE = "Nombre d'occurrences";
 
   function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME, options = {}) {
     const canvas = typeof canvasTarget === 'string'
@@ -6433,6 +6427,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
       : (options.showDataLabels !== undefined ? options.showDataLabels : true);
 
     const rawData = customData || DEFAULT_DATA;
+    const isExampleData = rawData === DEFAULT_DATA || rawData.datasets === DEFAULT_DATA.datasets;
     // Données fournies mais incomplètes : refus visible, jamais de repli sur l'exemple DEFAULT_DATA.
     const invalidReason = customData ? checkRequiredArrays(rawData, ['labels', 'datasets[0].data']) : null;
     if (invalidReason) return renderInvalidData(canvas, invalidReason);
@@ -6541,9 +6536,9 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
           display: showDataLabels,
           formatter: (v, ctx) => {
             if (ctx && ctx.dataset && ctx.dataset.type === 'line') {
-              return `${v}%`;
+              return formatSeriesLabel(v, ctx, { unit: '%' });
             }
-            return formatLabelValue(v);
+            return formatSeriesLabel(v, ctx, { compactFrom: 10000, compactDecimals: 1 });
           }
         }),
         legend: {
@@ -6600,8 +6595,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
             maxTicksLimit: narrow ? 4 : undefined
           },
           title: {
-            display: !narrow,
-            text: "Nombre d'occurrences",
+            display: !narrow && isExampleData,
+            text: isExampleData ? EXAMPLE_AXIS_TITLE : '',
             color: tokens.textSecondary,
             font: { family: tokens.fontFamily, size: 12, weight: '500' }
           }
@@ -6668,7 +6663,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
               anchor: 'center',
               color: lineColor,
               font: { weight: '700', size: 10 },
-              formatter: (v) => `${v}%`
+              formatter: (v, ctx) => formatSeriesLabel(v, ctx, { unit: '%' })
             },
             order: 1
           }
@@ -6870,7 +6865,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
           fontSize: 12,
           formatter: (val) => {
             const num = typeof val === 'object' && val !== null ? (val.value ?? val.v ?? 0) : (Number(val) || 0);
-            return total > 0 ? `${Math.round((num / total) * 100)}%` : '';
+            // Espace insécable avant « % » (écriture française)
+            return total > 0 ? `${Math.round((num / total) * 100)}${String.fromCharCode(0xa0)}%` : '';
           }
         }),
         legend: {
@@ -6947,6 +6943,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
 
 'use strict';
 
+  // Espace insécable avant « % » (écriture française), écrite par son code : invisible dans le source.
+  const NBSP = String.fromCharCode(0xa0);
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
   const getChartDefaultOptions = (KitChartsTheme && KitChartsTheme.getChartDefaultOptions) || (typeof window !== 'undefined' && window.getChartDefaultOptions) || function() { return {}; };
   const getColor = (KitChartsTheme && KitChartsTheme.getColor) || (typeof window !== 'undefined' && window.getColor) || function(t, i) { return '#2B8CBE'; };
@@ -7098,11 +7096,11 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
             ctx.font = `600 9px ${tokens.fontMono || 'monospace'}`;
             ctx.textAlign = 'center';
             ctx.fillStyle = contrast;
-            ctx.fillText(`${Math.round(v)}%`, p.x, (p.y + p.base) / 2);
+            ctx.fillText(`${Math.round(v)}${NBSP}%`, p.x, (p.y + p.base) / 2);
             ctx.restore();
             return;
           }
-          items.push({ y: (p.y + p.base) / 2, text: `${Math.round(v)}%`, color: color, x: p.x, w: p.width || 0, el: ref.data[i] });
+          items.push({ y: (p.y + p.base) / 2, text: `${Math.round(v)}${NBSP}%`, color: color, x: p.x, w: p.width || 0, el: ref.data[i] });
         });
         if (!items.length) continue;
         items.sort((a, b) => a.y - b.y);
@@ -7154,7 +7152,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
           isPercent: true, // lu par le plugin de labels (les fonctions d'options sont résolues comme scriptables par Chart.js)
           formatter: (val) => {
             const num = typeof val === 'object' && val !== null ? (val.value ?? val.y ?? val.v ?? 0) : Number(val);
-            return `${Math.round(num)}%`;
+            return `${Math.round(num)}${NBSP}%`;
           }
         }),
         legend: {
@@ -7302,6 +7300,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
   const getAccessibleAnimationOptions = (KitChartsTheme && KitChartsTheme.getAccessibleAnimationOptions) || (typeof window !== 'undefined' && window.getAccessibleAnimationOptions) || function(t, o) { return o || {}; };
   const getDataLabelOptions = (KitChartsTheme && KitChartsTheme.getDataLabelOptions) || (typeof window !== 'undefined' && window.getDataLabelOptions) || function(t, o) { return o || {}; };
   const formatLabelValue = (KitChartsTheme && KitChartsTheme.formatLabelValue) || (typeof window !== 'undefined' && window.formatLabelValue) || function(v) { return String(v); };
+  const formatSeriesLabel = (KitChartsTheme && KitChartsTheme.formatSeriesLabel) || (typeof window !== 'undefined' && window.formatSeriesLabel) || function(v) { return v; };
   const hexToRgba = (KitChartsTheme && KitChartsTheme.hexToRgba) || (typeof window !== 'undefined' && window.hexToRgba) || function(c, a) { return c; };
 
   const DEFAULT_THEME = (KitChartsTheme && KitChartsTheme.DEFAULT_THEME) || 'colorbrewer-accessible';
@@ -7344,6 +7343,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
       { label: 'Licences On-Prem', data: [110, 100, 90, 80, 70, 60, 50, 40] }
     ]
   };
+  // Titre d'axe de l'exemple seul (DEFAULT_DATA ou sa copie en galerie) : jamais sur d'autres données.
+  const EXAMPLE_AXIS_TITLE = 'Revenu (k€)';
 
   function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME, options = {}) {
     const canvas = typeof canvasTarget === 'string'
@@ -7365,6 +7366,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
       : (options.showDataLabels !== undefined ? options.showDataLabels : true);
 
     const rawData = customData || DEFAULT_DATA;
+    const isExampleData = rawData === DEFAULT_DATA || rawData.datasets === DEFAULT_DATA.datasets;
     // Données fournies mais incomplètes : refus visible, jamais de repli sur l'exemple DEFAULT_DATA.
     const invalidReason = customData ? checkRequiredArrays(rawData, ['labels', 'datasets']) : null;
     if (invalidReason) return renderInvalidData(canvas, invalidReason);
@@ -7453,7 +7455,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
         ...defaultOpts.plugins,
         datalabels: getDataLabelOptions(tokens, {
           display: showDataLabels && !narrow,
-          formatter: (v) => formatLabelValue(v)
+          formatter: (v, ctx) => formatSeriesLabel(v, ctx, { compactFrom: 10000, compactDecimals: 1 })
         }),
         legend: {
           display: true,
@@ -7499,8 +7501,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
           grid: { color: tokens.gridColor },
           ticks: { ...(defaultOpts.scales.y && defaultOpts.scales.y.ticks), font: { family: tokens.fontMono || tokens.fontFamily, size: narrow ? 10 : 12 }, maxTicksLimit: narrow ? 5 : undefined },
           title: {
-            display: !narrow,
-            text: 'Revenu (k€)',
+            display: !narrow && isExampleData,
+            text: isExampleData ? EXAMPLE_AXIS_TITLE : '',
             color: tokens.textSecondary,
             font: { family: tokens.fontFamily, size: 12, weight: '500' }
           }
@@ -12357,7 +12359,8 @@ const DEFAULT_DATA = {
       { x: 62.4, y: 82.1, z: 38, label: 'Canada' },
       { x: 65.8, y: 83.3, z: 26, label: 'Australie' }
     ]
-  }]
+  }],
+  axes: { x: 'PIB par habitant (k$)', y: 'Espérance de vie (ans)', z: 'Population (M)' }
 };
 
 /**
@@ -12472,9 +12475,10 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
   });
 
   const chartData = { datasets };
-  const xTitle = (rawData.axes && rawData.axes.x) || 'PIB par habitant (k$)';
-  const yTitle = (rawData.axes && rawData.axes.y) || 'Espérance de vie (ans)';
-  const zTitle = (rawData.axes && rawData.axes.z) || 'Population (M)';
+  // Sans titre fourni, l'axe n'a pas de titre : aucun texte d'exemple sur d'autres données.
+  const xTitle = (rawData.axes && rawData.axes.x) || '';
+  const yTitle = (rawData.axes && rawData.axes.y) || '';
+  const zTitle = (rawData.axes && rawData.axes.z) || '';
   const allPts = datasets.flatMap(d => d.data);
   const maxZAll = Math.max(1, ...allPts.map(p => p.z || 0));
   const labelsOn = allPts.length <= 12;
@@ -12635,7 +12639,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
       scales: {
         x: {
           type: 'linear',
-          title: { display: true, text: xTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
+          title: { display: Boolean(xTitle), text: xTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
           grace: '8%',
           grid: {
             color: tokens.gridColor,
@@ -12654,7 +12658,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
         },
         y: {
           type: 'linear',
-          title: { display: true, text: yTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
+          title: { display: Boolean(yTitle), text: yTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
           grace: '12%',
           grid: {
             color: tokens.gridColor,
@@ -12763,7 +12767,8 @@ const DEFAULT_DATA = {
       { x: 7.2, y: 4.9, year: 2023 },
       { x: 7.4, y: 2.4, year: 2024 }
     ]
-  }]
+  }],
+  axes: { x: 'Chômage (%)', y: 'Inflation (%)' }
 };
 
 /**
@@ -12904,8 +12909,9 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
   });
 
   const chartData = { datasets };
-  const xTitle = (rawData.axes && rawData.axes.x) || 'Chômage (%)';
-  const yTitle = (rawData.axes && rawData.axes.y) || 'Inflation (%)';
+  // Sans titre fourni, l'axe n'a pas de titre : aucun texte d'exemple sur d'autres données.
+  const xTitle = (rawData.axes && rawData.axes.x) || '';
+  const yTitle = (rawData.axes && rawData.axes.y) || '';
   const trajectoryPlugin = {
     id: 'kitChartsTrajectoryMarks',
     afterDatasetsDraw(chart) {
@@ -13045,8 +13051,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
               const yVal = context.parsed.y;
               const fmt = (v) => typeof v === 'number' ? new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(v) : v;
               return [
-                ` Chômage (X): ${fmt(xVal)}%`,
-                ` Inflation (Y): ${fmt(yVal)}%`
+                ` ${xTitle || 'X'} : ${fmt(xVal)}`,
+                ` ${yTitle || 'Y'} : ${fmt(yVal)}`
               ];
             }
           }
@@ -13055,7 +13061,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
       scales: {
         x: {
           type: 'linear',
-          title: { display: true, text: xTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
+          title: { display: Boolean(xTitle), text: xTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
           grid: {
             color: tokens.gridColor,
             lineWidth: 1,
@@ -13073,7 +13079,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
         },
         y: {
           type: 'linear',
-          title: { display: true, text: yTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
+          title: { display: Boolean(yTitle), text: yTitle, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } },
           grid: {
             color: tokens.gridColor,
             lineWidth: 1,
@@ -13598,6 +13604,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
   'use strict';
 
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
+  const formatDecimalFr = (KitChartsTheme && KitChartsTheme.formatDecimalFr) || (typeof window !== 'undefined' && window.formatDecimalFr) || function(v) { return String(v); };
   const checkRequiredArrays = (KitChartsTheme && KitChartsTheme.checkRequiredArrays) || (typeof window !== 'undefined' && window.checkRequiredArrays) || function() { return null; };
   const renderInvalidData = (KitChartsTheme && KitChartsTheme.renderInvalidData) || (typeof window !== 'undefined' && window.renderInvalidData) || function(t, r) { if (typeof console !== 'undefined') console.error('[kit-charts] Données invalides : ' + r); return null; };
   const getChartDefaultOptions = (KitChartsTheme && KitChartsTheme.getChartDefaultOptions) || (typeof window !== 'undefined' && window.getChartDefaultOptions) || function() { return {}; };
@@ -13749,7 +13756,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
         { x: 29.8, y: 39 }, { x: 31.2, y: 46 }, { x: 32.5, y: 35 }, { x: 33.8, y: 41 }, { x: 35.0, y: 32 },
         { x: 11.2, y: 90 }, { x: 14.0, y: 65 }, { x: 18.0, y: 79 }, { x: 22.0, y: 47 }, { x: 27.0, y: 38 }
       ]
-    }]
+    }],
+    axes: { x: "Temps d'attente au support (min)", y: 'Score de satisfaction client CSAT (0-100)' }
   };
 
   function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME) {
@@ -13774,6 +13782,9 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
     if (invalidReason) return renderInvalidData(canvas, invalidReason);
     const points = (rawData.datasets && rawData.datasets[0] && rawData.datasets[0].data);
     const seriesLabel = (rawData.datasets && rawData.datasets[0] && rawData.datasets[0].label) || 'Observations';
+    // Sans titre fourni, l'axe n'a pas de titre : aucun texte d'exemple sur d'autres données.
+    const xTitle = (rawData.axes && rawData.axes.x) || '';
+    const yTitle = (rawData.axes && rawData.axes.y) || '';
 
     const finitePts = points.filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y));
     const niceMax = (v, q) => Math.ceil(v / q) * q;
@@ -14021,7 +14032,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
           },
           {
             type: 'line',
-            label: `Régression OLS (r = ${pearsonR}, R² = ${rSquared})`,
+            label: `Régression OLS (r = ${formatDecimalFr(pearsonR, 3, 0)}, R² = ${formatDecimalFr(rSquared, 3, 0)})`,
             data: regressionPoints,
             borderColor: hexToRgba(tokens.textSecondary || '#475569', 0.85),
             borderWidth: 2,
@@ -14080,8 +14091,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
             max: axisX[1],
             grid: { color: tokens.gridColor },
             title: {
-              display: true,
-              text: "Temps d'attente au support (min)",
+              display: Boolean(xTitle),
+              text: xTitle,
               color: tokens.textSecondary,
               font: { family: tokens.fontFamily, size: 12, weight: '600' }
             }
@@ -14098,8 +14109,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
             },
             grid: { color: tokens.gridColor },
             title: {
-              display: true,
-              text: 'Score de satisfaction client CSAT (0-100)',
+              display: Boolean(yTitle),
+              text: yTitle,
               color: tokens.textSecondary,
               font: { family: tokens.fontFamily, size: 12, weight: '600' }
             }
@@ -14542,6 +14553,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
 'use strict';
 
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
+  const formatDecimalFr = (KitChartsTheme && KitChartsTheme.formatDecimalFr) || (typeof window !== 'undefined' && window.formatDecimalFr) || function(v) { return String(v); };
   const getChartDefaultOptions = (KitChartsTheme && KitChartsTheme.getChartDefaultOptions) || (typeof window !== 'undefined' && window.getChartDefaultOptions) || function() { return {}; };
   const getColor = (KitChartsTheme && KitChartsTheme.getColor) || (typeof window !== 'undefined' && window.getColor) || function(t, i) { return '#2B8CBE'; };
   const getSemanticColor = (KitChartsTheme && KitChartsTheme.getSemanticColor) || (typeof window !== 'undefined' && window.getSemanticColor) || function() { return '#999999'; };
@@ -14637,7 +14649,8 @@ const DEFAULT_DATA = {
       { x: 12.4, y: 21.0 }, { x: 13.5, y: 22.4 }, { x: 14.8, y: 25.1 }, { x: 16.0, y: 28.5 },
       { x: 17.2, y: 29.0 }, { x: 18.5, y: 33.2 }, { x: 19.8, y: 35.8 }, { x: 21.0, y: 39.0 }
     ]
-  }]
+  }],
+  axes: { x: 'Dépenses R&D (% du CA)', y: 'Croissance annuelle du CA (%)' }
 };
 
 /**
@@ -14785,7 +14798,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
         const trendColor = tokens.emphasis?.benchmark || getColor(tokens, idx + 1) || tokens.textSecondary;
         datasets.push({
           type: 'line',
-          label: isSmallN ? `Tendance (R² = ${reg.r2.toFixed(2)} — n < 10)` : `Tendance (R² = ${reg.r2.toFixed(2)})`,
+          label: isSmallN ? `Tendance (R² = ${formatDecimalFr(reg.r2, 2)}, moins de 10 points)` : `Tendance (R² = ${formatDecimalFr(reg.r2, 2)})`,
           data: reg.trendPoints,
           borderColor: trendColor,
           borderWidth: isTufte ? 1.5 : 2,
@@ -14801,9 +14814,10 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
   });
 
   const chartData = { datasets };
-  const xTitleText = (rawData.axes && rawData.axes.x) || 'Dépenses R&D (% du CA)';
-  const yTitleText = (rawData.axes && rawData.axes.y) || 'Croissance annuelle du CA (%)';
-  const axisTitle = (text) => ({ display: true, text, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } });
+  // Sans titre fourni, l'axe n'a pas de titre : aucun texte d'exemple sur d'autres données.
+  const xTitleText = (rawData.axes && rawData.axes.x) || '';
+  const yTitleText = (rawData.axes && rawData.axes.y) || '';
+  const axisTitle = (text) => ({ display: Boolean(text), text, color: tokens.textSecondary, font: { family: tokens.fontFamily, size: 12, weight: '600' } });
   const defaultOpts = getChartDefaultOptions(tokens);
   const spatialOpts = getSpatialInteractionOptions(tokens, { mode: 'nearest', axis: 'xy', hitRadius: 14, hoverRadius: 7 });
   const animOpts = getAccessibleAnimationOptions(tokens, { duration: 400, easing: 'easeOutQuart' });
@@ -14960,6 +14974,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
   'use strict';
 
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
+  const formatDecimalFr = (KitChartsTheme && KitChartsTheme.formatDecimalFr) || (typeof window !== 'undefined' && window.formatDecimalFr) || function(v) { return String(v); };
   const checkRequiredArrays = (KitChartsTheme && KitChartsTheme.checkRequiredArrays) || (typeof window !== 'undefined' && window.checkRequiredArrays) || function() { return null; };
   const renderInvalidData = (KitChartsTheme && KitChartsTheme.renderInvalidData) || (typeof window !== 'undefined' && window.renderInvalidData) || function(t, r) { if (typeof console !== 'undefined') console.error('[kit-charts] Données invalides : ' + r); return null; };
   const getChartDefaultOptions = (KitChartsTheme && KitChartsTheme.getChartDefaultOptions) || (typeof window !== 'undefined' && window.getChartDefaultOptions) || function() { return {}; };
@@ -15084,7 +15099,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
         { x: 5.0, y: 40.0 }, { x: 5.5, y: 52.2 }, { x: 6.0, y: 49.5 },
         { x: 6.5, y: 60.8 }, { x: 7.0, y: 56.0 }, { x: 7.5, y: 66.5 }
       ]
-    }]
+    }],
+    axes: { x: 'Investissement R&D (M€)', y: 'Chiffre d\'affaires (M€)' }
   };
 
   function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME) {
@@ -15109,8 +15125,12 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
     if (invalidReason) return renderInvalidData(canvas, invalidReason);
     const points = (rawData.datasets && rawData.datasets[0] && rawData.datasets[0].data);
     const seriesLabel = (rawData.datasets && rawData.datasets[0] && rawData.datasets[0].label) || 'Observations';
+    // Sans titre fourni, l'axe n'a pas de titre : aucun texte d'exemple sur d'autres données.
+    const xTitle = (rawData.axes && rawData.axes.x) || '';
+    const yTitle = (rawData.axes && rawData.axes.y) || '';
 
     const reg = computeLinearRegression(points);
+    const r2Text = formatDecimalFr(reg.r2, 3, 0);
     const bands = computeConfidenceBand(points, reg);
 
     const pointColor = getColor(tokens, 0);
@@ -15134,7 +15154,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
           },
           {
             type: 'line',
-            label: `Régression OLS (R² = ${reg.r2}, r = ${reg.r})`,
+            label: `Régression OLS (R² = ${r2Text}, r = ${formatDecimalFr(reg.r, 3, 0)})`,
             data: bands.line,
             borderColor: regColor,
             borderWidth: 2.5,
@@ -15203,7 +15223,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
                   return `Observation : X = ${ctx.parsed.x}, Y = ${ctx.parsed.y}`;
                 }
                 if (ctx.dataset.label.includes('Régression')) {
-                  return `Prédiction ŷ = ${ctx.parsed.y} (R² = ${reg.r2})`;
+                  return `Prédiction ŷ = ${ctx.parsed.y} (R² = ${r2Text})`;
                 }
                 return `Borne IC 95% : ${ctx.parsed.y}`;
               }
@@ -15216,8 +15236,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
             ...defaultOpts.scales.x,
             grid: { color: tokens.gridColor },
             title: {
-              display: true,
-              text: 'Investissement R&D (M€)',
+              display: Boolean(xTitle),
+              text: xTitle,
               color: tokens.textSecondary,
               font: { family: tokens.fontFamily, size: 12, weight: '500' }
             }
@@ -15227,8 +15247,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
             ...defaultOpts.scales.y,
             grid: { color: tokens.gridColor },
             title: {
-              display: true,
-              text: 'Chiffre d\'affaires (M€)',
+              display: Boolean(yTitle),
+              text: yTitle,
               color: tokens.textSecondary,
               font: { family: tokens.fontFamily, size: 12, weight: '500' }
             }
@@ -17236,6 +17256,8 @@ function legibleOn(color, surface) {
       ]
     }]
   };
+  // Titre d'axe de l'exemple seul (DEFAULT_DATA ou sa copie en galerie) : jamais sur d'autres données.
+  const EXAMPLE_AXIS_TITLE = 'Valeur (€)';
 
   function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME) {
     const canvas = typeof canvasTarget === 'string'
@@ -17254,6 +17276,7 @@ function legibleOn(color, surface) {
     const isDark = Boolean(tokens.isDark);
 
     const rawData = customData || DEFAULT_DATA;
+    const isExampleData = rawData === DEFAULT_DATA || rawData.datasets === DEFAULT_DATA.datasets;
     // Données fournies mais incomplètes : refus visible, jamais de repli sur l'exemple DEFAULT_DATA.
     const invalidReason = customData ? checkRequiredArrays(rawData, ['labels', 'datasets[0].data']) : null;
     if (invalidReason) return renderInvalidData(canvas, invalidReason);
@@ -17363,8 +17386,8 @@ function legibleOn(color, surface) {
             beginAtZero: false,
             grid: { color: tokens.gridColor },
             title: {
-              display: true,
-              text: 'Valeur (€)',
+              display: isExampleData,
+              text: isExampleData ? EXAMPLE_AXIS_TITLE : '',
               color: tokens.textSecondary,
               font: { family: tokens.fontFamily, size: 12, weight: '500' }
             }

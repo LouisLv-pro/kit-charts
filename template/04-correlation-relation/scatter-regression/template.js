@@ -25,6 +25,7 @@
   'use strict';
 
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
+  const formatDecimalFr = (KitChartsTheme && KitChartsTheme.formatDecimalFr) || (typeof window !== 'undefined' && window.formatDecimalFr) || function(v) { return String(v); };
   const checkRequiredArrays = (KitChartsTheme && KitChartsTheme.checkRequiredArrays) || (typeof window !== 'undefined' && window.checkRequiredArrays) || function() { return null; };
   const renderInvalidData = (KitChartsTheme && KitChartsTheme.renderInvalidData) || (typeof window !== 'undefined' && window.renderInvalidData) || function(t, r) { if (typeof console !== 'undefined') console.error('[kit-charts] Données invalides : ' + r); return null; };
   const getChartDefaultOptions = (KitChartsTheme && KitChartsTheme.getChartDefaultOptions) || (typeof window !== 'undefined' && window.getChartDefaultOptions) || function() { return {}; };
@@ -149,7 +150,8 @@
         { x: 5.0, y: 40.0 }, { x: 5.5, y: 52.2 }, { x: 6.0, y: 49.5 },
         { x: 6.5, y: 60.8 }, { x: 7.0, y: 56.0 }, { x: 7.5, y: 66.5 }
       ]
-    }]
+    }],
+    axes: { x: 'Investissement R&D (M€)', y: 'Chiffre d\'affaires (M€)' }
   };
 
   function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME) {
@@ -174,8 +176,12 @@
     if (invalidReason) return renderInvalidData(canvas, invalidReason);
     const points = (rawData.datasets && rawData.datasets[0] && rawData.datasets[0].data);
     const seriesLabel = (rawData.datasets && rawData.datasets[0] && rawData.datasets[0].label) || 'Observations';
+    // Sans titre fourni, l'axe n'a pas de titre : aucun texte d'exemple sur d'autres données.
+    const xTitle = (rawData.axes && rawData.axes.x) || '';
+    const yTitle = (rawData.axes && rawData.axes.y) || '';
 
     const reg = computeLinearRegression(points);
+    const r2Text = formatDecimalFr(reg.r2, 3, 0);
     const bands = computeConfidenceBand(points, reg);
 
     const pointColor = getColor(tokens, 0);
@@ -199,7 +205,7 @@
           },
           {
             type: 'line',
-            label: `Régression OLS (R² = ${reg.r2}, r = ${reg.r})`,
+            label: `Régression OLS (R² = ${r2Text}, r = ${formatDecimalFr(reg.r, 3, 0)})`,
             data: bands.line,
             borderColor: regColor,
             borderWidth: 2.5,
@@ -268,7 +274,7 @@
                   return `Observation : X = ${ctx.parsed.x}, Y = ${ctx.parsed.y}`;
                 }
                 if (ctx.dataset.label.includes('Régression')) {
-                  return `Prédiction ŷ = ${ctx.parsed.y} (R² = ${reg.r2})`;
+                  return `Prédiction ŷ = ${ctx.parsed.y} (R² = ${r2Text})`;
                 }
                 return `Borne IC 95% : ${ctx.parsed.y}`;
               }
@@ -281,8 +287,8 @@
             ...defaultOpts.scales.x,
             grid: { color: tokens.gridColor },
             title: {
-              display: true,
-              text: 'Investissement R&D (M€)',
+              display: Boolean(xTitle),
+              text: xTitle,
               color: tokens.textSecondary,
               font: { family: tokens.fontFamily, size: 12, weight: '500' }
             }
@@ -292,8 +298,8 @@
             ...defaultOpts.scales.y,
             grid: { color: tokens.gridColor },
             title: {
-              display: true,
-              text: 'Chiffre d\'affaires (M€)',
+              display: Boolean(yTitle),
+              text: yTitle,
               color: tokens.textSecondary,
               font: { family: tokens.fontFamily, size: 12, weight: '500' }
             }

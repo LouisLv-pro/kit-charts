@@ -20,8 +20,8 @@ const SCRIPTS = __dirname;
 const ROOT_DIR = path.resolve(SCRIPTS, '../../../..');
 const { compileChart, loadRegistry } = require('./compile-chart.js');
 const { validateChartSpec, isOrdinalLabel } = require('./validate-chart.js');
-const { profileData, recommendTemplates, INTENTS } = require('./recommend-template.js');
-const { loadTableFile, parseTable, tableToFormattedData, shapeOfTemplate } = require('./table-import.js');
+const { profileData, recommendTemplates, isTemporalLabel, INTENTS } = require('./recommend-template.js');
+const { loadTableFile, parseTable, tableToFormattedData, shapeOfTemplate, hasPlanningColumns } = require('./table-import.js');
 const { focusFromTitle, focusMode, isNoFocus } = require('./focus.js');
 
 const POLARITIES = ['HIGHER_IS_BETTER', 'LOWER_IS_BETTER', 'TARGET_BASED', 'NEUTRAL_CATEGORICAL'];
@@ -96,7 +96,9 @@ function profileSource(loaded, mapping, intent) {
   if (loaded.formattedData) return profileData(loaded.formattedData);
   const wantsXY = mapping.x || mapping.y || intent === 'correlation';
   try {
-    return profileData(tableToFormattedData(loaded.table, mapping, wantsXY ? 'xy' : 'labels-datasets').formattedData);
+    // Tableau large : slope-chart le recevra transposé (voir dataFor), il est jugé sur cette forme.
+    return Object.assign(profileData(tableToFormattedData(loaded.table, mapping, wantsXY ? 'xy' : 'labels-datasets').formattedData),
+      { transposable: !wantsXY && mapping.transpose === undefined });
   } catch (err) {
     // Catégories répétées sans --series : des observations brutes (distribution).
     if (/en double/.test(err.message)) {
@@ -115,12 +117,74 @@ function dataKind(loaded, mapping, profile) {
   return 'labels-datasets';
 }
 
-function compatible(id, kind, mapping) {
+/**
+ * Colonne de temps d'un nuage : colonne `year` ou `t`, ou colonne de libellés faite de périodes.
+ * Sans elle, relier les points (connected-scatter-plot) suggérerait une trajectoire inventée.
+ */
+function hasTimeColumn(table, mapping) {
+  if (!table) return false;
+  if (table.columns.some(c => /^(year|t)$/i.test(String(c).trim()))) return true;
+  const label = mapping.label || table.columns.find(c => !table.numeric.has(c));
+  return Boolean(label) && table.rows.length > 0 && table.rows.every(r => isTemporalLabel(r[label] === undefined ? '' : r[label]));
+}
+
+function compatible(id, kind, mapping, table) {
   if (kind === 'formatted') return true;
   const { shape, sizeKey } = templateShape(id);
+  if (kind === 'xy' && id === 'connected-scatter-plot' && !hasTimeColumn(table, mapping)) return false;
   if (kind === 'xy') return shape === 'xy' && (!mapping.r || Boolean(sizeKey));
   if (kind === 'samples') return shape === 'samples' || shape === 'box-stats';
   return shape === 'labels-datasets' || shape === 'waterfall' || shape === 'gantt';
+}
+
+/** Nombre de décimales écrites d'un nombre (10.25 -> 2). */
+function decimalsOf(v) {
+  const s = String(v);
+  return s.includes('e') ? 0 : (s.split('.')[1] || '').length;
+}
+
+/**
+ * Pont : une série d'au moins 4 lignes où la dernière vaut la première plus les variations, à
+ * l'arrondi des décimales écrites, avec une variation négative ou des totaux positifs.
+ * Reconnu par l'arithmétique seule, jamais par les libellés.
+ */
+function isBridge(table, mapping) {
+  if (mapping.series || mapping.x || mapping.y) return false;
+  let fd;
+  try {
+    fd = tableToFormattedData(table, mapping, 'labels-datasets').formattedData;
+  } catch (err) {
+    return false;
+  }
+  if (fd.datasets.length !== 1) return false;
+  const v = fd.datasets[0].data;
+  if (v.length < 4 || !v.every(x => typeof x === 'number' && Number.isFinite(x))) return false;
+  // Lignes toutes des périodes (Janvier, Février…) : une série dans le temps, pas un pont.
+  if (fd.labels.every(isTemporalLabel)) return false;
+  const middle = v.slice(1, -1);
+  const scale = 10 ** Math.max(...v.map(decimalsOf));
+  const expected = v[0] + middle.reduce((a, b) => a + b, 0);
+  if (Math.round(expected * scale) !== Math.round(v[v.length - 1] * scale)) return false;
+  // Sans variation négative, rien ne distingue un pont d'un tableau qui finit par son total
+  // (A 10, B 20, C 30, Total 60) : on ne tranche pas, --template waterfall-chart reste possible.
+  return middle.some(x => x < 0);
+}
+
+/** Forme reconnue sans --template ni --intent : planning ou pont (tableaux seulement). */
+function detectedShape(loaded, mapping) {
+  if (!loaded.table) return null;
+  const asked = ['today', 'start', 'end', 'progress'].filter(k => mapping[k] !== undefined);
+  const planning = asked.length > 0 || hasPlanningColumns(loaded.table);
+  const cols = loaded.table.columns;
+  const hasCol = (role, re) => (mapping[role] !== undefined ? cols.includes(mapping[role]) : cols.some(c => re.test(c)));
+  if (asked.length && !(hasCol('start', /d[ée]but|start/i) && hasCol('end', /fin|end/i))) {
+    throw new MakeError(`--${asked[0]} sert à un planning : il faut une colonne de début et une colonne de fin (et, si possible, une colonne d'avancement). Colonnes trouvées : ${cols.join(', ')}.`, {
+      hint: 'Exemple : tache,debut,fin,avancement. Sinon retirer --today, --start, --end et --progress.'
+    });
+  }
+  if (planning) return { id: 'gantt-progress', source: 'planning repéré' };
+  if (isBridge(loaded.table, mapping)) return { id: 'waterfall-chart', source: 'pont repéré : total, variations, total' };
+  return null;
 }
 
 function chooseTemplate(loaded, opts) {
@@ -132,6 +196,8 @@ function chooseTemplate(loaded, opts) {
     throw new MakeError(`Intention inconnue "${opts.intent}". Valeurs : ${INTENTS.join(', ')}.`);
   }
   const mapping = opts.mapping || {};
+  const detected = opts.intent ? null : detectedShape(loaded, mapping);
+  if (detected) return Object.assign(detected, { alternatives: [], rejected: [], warnings: [] });
   const profile = profileSource(loaded, mapping, opts.intent);
   const kind = dataKind(loaded, mapping, profile);
   const explicit = opts.intent || (profile.rawSamples ? 'distribution' : (kind === 'xy' ? 'correlation' : undefined));
@@ -143,8 +209,8 @@ function chooseTemplate(loaded, opts) {
   for (const intent of attempts) {
     rec = recommendTemplates(profile, { intent });
     const ranked = [rec.recommended, ...rec.eligible].filter(Boolean);
-    pick = ranked.find(c => compatible(c.id, kind, mapping)) || null;
-    ranked.filter(c => c !== pick && !compatible(c.id, kind, mapping)).forEach(c => shapeRejected.push(`${c.id} (forme de données différente)`));
+    pick = ranked.find(c => compatible(c.id, kind, mapping, loaded.table)) || null;
+    ranked.filter(c => c !== pick && !compatible(c.id, kind, mapping, loaded.table)).forEach(c => shapeRejected.push(`${c.id} (forme de données différente)`));
     if (pick) break;
   }
   if (!pick) {
@@ -164,7 +230,7 @@ function chooseTemplate(loaded, opts) {
     id: pick.id,
     source: `recommandé, intention ${rec.intent}${rec.intentSource === 'inferred' ? ' déduite' : ''}`,
     reasons: pick.reasons,
-    alternatives: ranked.filter(c => c !== pick && compatible(c.id, kind, mapping)).slice(0, 3).map(c => c.id),
+    alternatives: ranked.filter(c => c !== pick && compatible(c.id, kind, mapping, loaded.table)).slice(0, 3).map(c => c.id),
     // Sortie courte : la première raison suffit à l'agent pour ne pas reprendre le template.
     rejected: rec.rejected.map(r => `${r.id} (${String(r.reasons[0] || '').split(' (')[0]})`),
     warnings: rec.warnings

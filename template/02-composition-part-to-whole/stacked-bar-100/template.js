@@ -21,6 +21,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : typeof self !== 'undefined' ? self : this, function(KitChartsTheme) {
 'use strict';
 
+  // Espace insécable avant « % » (écriture française), écrite par son code : invisible dans le source.
+  const NBSP = String.fromCharCode(0xa0);
   const getThemeTokens = (KitChartsTheme && KitChartsTheme.getThemeTokens) || (typeof window !== 'undefined' && window.getThemeTokens) || function(t) { return {}; };
   const getChartDefaultOptions = (KitChartsTheme && KitChartsTheme.getChartDefaultOptions) || (typeof window !== 'undefined' && window.getChartDefaultOptions) || function() { return {}; };
   const getColor = (KitChartsTheme && KitChartsTheme.getColor) || (typeof window !== 'undefined' && window.getColor) || function(t, i) { return '#2B8CBE'; };
@@ -172,11 +174,11 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
             ctx.font = `600 9px ${tokens.fontMono || 'monospace'}`;
             ctx.textAlign = 'center';
             ctx.fillStyle = contrast;
-            ctx.fillText(`${Math.round(v)}%`, p.x, (p.y + p.base) / 2);
+            ctx.fillText(`${Math.round(v)}${NBSP}%`, p.x, (p.y + p.base) / 2);
             ctx.restore();
             return;
           }
-          items.push({ y: (p.y + p.base) / 2, text: `${Math.round(v)}%`, color: color, x: p.x, w: p.width || 0, el: ref.data[i] });
+          items.push({ y: (p.y + p.base) / 2, text: `${Math.round(v)}${NBSP}%`, color: color, x: p.x, w: p.width || 0, el: ref.data[i] });
         });
         if (!items.length) continue;
         items.sort((a, b) => a.y - b.y);
@@ -228,7 +230,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
           isPercent: true, // lu par le plugin de labels (les fonctions d'options sont résolues comme scriptables par Chart.js)
           formatter: (val) => {
             const num = typeof val === 'object' && val !== null ? (val.value ?? val.y ?? val.v ?? 0) : Number(val);
-            return `${Math.round(num)}%`;
+            return `${Math.round(num)}${NBSP}%`;
           }
         }),
         legend: {

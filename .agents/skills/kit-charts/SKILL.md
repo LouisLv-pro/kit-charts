@@ -47,12 +47,13 @@ numériques = séries. Préciser au besoin :
 | Catégories × séries | `--label C --value C1,C2` | `region;CA 2025;CA 2026` |
 | Format long | `--series C` | `mois,agence,ventes` |
 | Observations brutes | (automatique : catégories répétées) | `entrepot,delai` |
-| Nuage, bulles | `--x C --y C [--r C] [--label C]` | `pays,pib,vie,pop` |
+| Nuage, bulles (le nom des colonnes titre les axes) | `--x C --y C [--r C] [--label C]` | `pays,PIB (k€),Vie (ans),pop` |
 | Pont `waterfall-chart` | total de départ, variations signées, total d'arrivée | `poste;M€` |
 | Planning `gantt-progress` | `--today 7` (colonnes début, fin, avancement repérées) | `chantier,debut,fin,avancement` |
 | Avant / après `slope-chart` | transposé automatiquement | `agence,2023,2025` |
 
 Ce que `make` fait seul :
+- repère un planning et un pont (avec au moins une baisse), n'empile jamais des périodes ;
 - calcule les paires chaînées du waterfall ;
 - calcule les quartiles d'un `box-plot`, ou prend un `violin-plot` si un groupe a deux pics ;
 - garde l'ordre des tranches d'âge et des échelles sur `bar-chart-horizontal` ;
@@ -67,8 +68,8 @@ Autres formes : `kit-charts describe <id>` donne le contrat et un exemple. Écri
 les reprends pas). Oriente avec `--intent` : `kpi`, `comparison`, `composition`,
 `distribution`, `correlation`, `evolution`, `flow`, `hierarchy`, `geo`, `table`. Impose
 avec `--template` quand la question métier tranche. Exemple : deux années sur 7 agences
-donnent des barres groupées, mais si le message est le changement de rang, `slope-chart`
-le montre mieux. Arbre complet : [decision-matrix.md](references/decision-matrix.md).
+donnent un `dumbbell-chart` (l'écart de chaque agence), mais si le message est le changement
+de rang, `slope-chart` le montre mieux. Arbre complet : [decision-matrix.md](references/decision-matrix.md).
 
 ## Polarité métier
 
