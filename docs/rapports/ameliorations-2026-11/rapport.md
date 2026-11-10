@@ -31,8 +31,7 @@ session).
 - Base : le commit `3c36b51`, un instantané de l'arbre de travail tel qu'il était à 12 h 55
   (fichiers suivis et non suivis, sans `.env`). Il n'est sur aucune autre branche.
 - Voir les changements : `git diff 3c36b51..ameliorations-kit`.
-- Les reprendre : une fois `feat/diaporamas` commité, `git cherry-pick 3c36b51..ameliorations-kit`
-  (6 commits). Ne pas fusionner ni pousser la branche : elle porte l'instantané, donc le travail
+- Les reprendre : une fois `feat/diaporamas` commité, `git cherry-pick 3c36b51..ameliorations-kit`. Ne pas fusionner ni pousser la branche : elle porte l'instantané, donc le travail
   non commité des diaporamas.
 - Conflits : aucun à ce jour. À la fin de la session, aucun fichier du dossier principal n'avait
   changé depuis l'instantané (comparaison des deux arbres). Si le travail sur les diaporamas
