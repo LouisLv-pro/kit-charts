@@ -3,7 +3,7 @@
 ## En une minute
 
 Quatre audits ont cherché ce qui gêne le plus la transmission du message : graphiques, diapositives,
-outillage pour les agents (CLI et skill), exploration à l'écran. Cinq améliorations ont été
+outillage pour les agents (CLI et skill), exploration à l'écran. Six améliorations ont été
 retenues, codées et prouvées. Tout est sur une branche à part, rien n'a été poussé.
 
 | Amélioration                        | Nature                | Avant                                                  | Après                                      |
@@ -14,7 +14,11 @@ retenues, codées et prouvées. Tout est sur une branche à part, rien n'a été
 | 4. Un skill plus léger              | coût en tokens        | 2 445 tokens, 69 659 lus sur 9 cas                     | 2 303 tokens, 65 825 lus (5,5 % de moins)  |
 | 5. Un test d'export réparé          | fiabilité des preuves | `test:export` 6 sur 7                                  | 7 sur 7                                    |
 
-La planche [planche.png](planche.png) montre les six cas avant et après, côte à côte.
+| 6. Une diapositive chiffre-clé lisible | esthétique, cognitif | chiffre de 67 px dans une carte bordée | chiffre de 168 px, sans carte, 3 styles |
+
+La planche [planche.png](planche.png) montre les six cas de graphiques avant et après, côte à
+côte. La planche [planche-diapositives.png](planche-diapositives.png) montre la diapositive
+chiffre-clé dans les trois styles.
 
 **Avec de vrais agents.** Sur trois demandes qui ne nomment pas le graphique, Sonnet livre 3 pages
 justes sur 9 avec l'ancienne version et 9 sur 9 avec la nouvelle (livrables jugés par script).
@@ -40,7 +44,8 @@ session).
 - Conflits : aucun à ce jour. À la fin de la session, aucun fichier du dossier principal n'avait
   changé depuis l'instantané (comparaison des deux arbres). Si le travail sur les diaporamas
   reprend avant le cherry-pick, les fichiers à surveiller sont `SKILL.md`, `compile-chart.js`,
-  `make-chart.js`, `render-check.js`, `package.json` et `themes/theme-tokens.js`.
+  `make-chart.js`, `render-check.js`, `package.json`, `themes/theme-tokens.js` et
+  `gabarits/_commun/diaporama.css` (seul fichier des diaporamas touché, pour le point 6).
 - `catalog-bundle.js` est généré : en cas de conflit, le refaire avec `npm run build` plutôt que
   le résoudre à la main.
 - Traces laissées sur la machine : une ligne `node_modules` dans `.git/info/exclude` (pour le lien
@@ -170,6 +175,41 @@ alors que les lignes sont droites depuis la revue visuelle (pas d'interpolation 
 produit avait raison, le test était périmé. Il passe (7 sur 7) et rougit toujours si le tracé
 de la ligne disparaît de l'export SVG (vérifié en cassant le code, puis en le rétablissant).
 
+## 6. Une diapositive chiffre-clé lisible du fond de la salle
+
+**Le problème.** Sur la diapositive faite pour montrer un seul chiffre, ce chiffre mesurait 67 px,
+à peine plus que le titre (64 px). Il était enfermé dans une carte bordée, et la moitié basse de
+la diapositive restait vide. Exemple : « 148 500 € » de revenu récurrent ne ressortait pas plus
+que le texte autour.
+
+**Ce qui change.** Dans une diapositive chiffre-clé, le chiffre est posé sur la page, sans carte.
+Il est centré en hauteur, et sa variation se lit juste à côté.
+
+**Preuves.** Mesures dans la page, en mode présentation 1920×1080 :
+
+| Mesure                          | Avant                          | Après                     |
+| ------------------------------- | ------------------------------ | ------------------------- |
+| Taille du chiffre               | 67 px                          | 168 px                    |
+| Taille du titre (pour comparer) | 64, 58 ou 80 px selon le style | inchangée                 |
+| Carte bordée autour du chiffre  | oui                            | non                       |
+| Centre du chiffre, en hauteur   | 40 à 44 % de la page           | 50 à 54 %                 |
+| Variation (« +12,4 % »)         | 24 px, à 600 px du chiffre     | 40 px, à 32 px du chiffre |
+| Libellé et texte de comparaison | 26 px                          | 30 px                     |
+
+- Captures : [planche-diapositives.png](planche-diapositives.png), détail dans `diapositives/`
+  (3 styles, plus un chiffre long « 1 248 500 € » avec un commentaire de trois lignes).
+- Tests : `test/chiffre-cle-tests-chrome.js`, 96 mesures dans Chrome, 24 vues rouges avant le
+  code. Lancé par `npm run test:deck`.
+- Rien d'autre ne bouge : la diapositive « graphique » donne la même capture, octet pour octet,
+  avant et après. Les 440 tests existants du diaporama restent verts. Hors diaporama, la carte
+  KPI garde sa bordure et ses tailles (584 snapshots identiques).
+- Contraste des textes gris, calculé depuis les couleurs lues dans la page : 4,8 pour 1 sur fond
+  clair, 5,4 pour 1 sur fond sombre.
+
+**Limites.** Seule la carte `kpi-standard` est concernée : les autres cartes KPI gardent leur
+rendu d'avant. Un chiffre de 10 chiffres ou plus serait rogné. La règle vise l'intérieur de la
+carte par position, faute de noms stables dans le template : elle est à revoir si la carte change.
+
 ## Essais avec de vrais agents
 
 ### Trois demandes qui ne nomment pas le graphique : 3 livrables justes sur 9, puis 9 sur 9
@@ -255,19 +295,20 @@ utilisé. Non vérifié sur un Linux à plusieurs comptes ni sous Windows.
 
 ## Vérifications finales
 
-Lancées sur le code livré (commit `c0563a6`), dans le worktree :
+Lancées sur le code livré, dans le worktree, après le dernier changement :
 
 | Commande              | Résultat                                                                                                                    |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `npm run check`       | format, lint (0 erreur), typage et tests verts                                                                              |
 | `npm test`            | intégration 118, parcours `make` 37, justesse 39, reproductible 6, pool 20, diaporama 205, 584 snapshots, 2 bancs de tokens |
 | `npm run test:render` | 73 pages rendues sur 73                                                                                                     |
-| `npm run test:deck`   | 440 sur 440                                                                                                                 |
+| `npm run test:deck`   | 440 sur 440, puis 96 sur 96 pour la diapositive chiffre-clé                                                                 |
 | `npm run test:export` | 7 sur 7                                                                                                                     |
 | `npm run test:narrow` | 15 sur 15                                                                                                                   |
 | `npm run test:cli`    | conforme                                                                                                                    |
 
-65 tests ont été ajoutés (39, 6 et 20). Les tests du diaporama n'ont pas changé de résultat.
+161 tests ont été ajoutés (39, 6, 20 et 96). Les tests existants du diaporama n'ont pas changé de
+résultat.
 
 ## Limites et points non prouvés
 
@@ -283,14 +324,15 @@ Lancées sur le code livré (commit `c0563a6`), dans le worktree :
 
 ## Pistes vues, non traitées
 
-Classées par gain attendu. Les trois premières touchent les diaporamas, où l'autre session
-travaille : elles n'ont pas été codées.
+Classées par gain attendu. Les deux premières touchent la sortie des diaporamas, où une autre
+session travaillait : elles n'ont pas été codées.
 
 1. **Un chiffre faux dans un titre n'est pas détecté.** Dans la fixture `complet`, « Le Sud
    devance le Nord de 290 ventes » alors que les barres donnent 355 et 1 080. Une règle pourrait
    comparer chaque chiffre du titre aux valeurs, sommes, écarts et parts calculables.
-2. **Diapositive chiffre-clé.** Le chiffre fait 68 px, presque la taille du titre (64 px), et la
-   moitié basse est vide.
+2. **Carte KPI : style en ligne coupé.** Dans `kpi-standard`, l'attribut `style` de la carte est
+   coupé après la police (guillemets), ce qui fait perdre une partie de sa mise en page. Vu en
+   travaillant sur le point 6, non corrigé.
 3. **Textes des graphiques trop petits en salle.** 20 à 22 px dans une diapositive 1920×1080,
    sous le minimum de 24 px du diaporama lui-même, y compris dans le style `projection`.
 4. **Le skill ne se déclenche qu'une fois sur deux avec Haiku** (24 essais sur 54). Mesuré dans
