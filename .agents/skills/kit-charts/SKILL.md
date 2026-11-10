@@ -1,6 +1,6 @@
 ---
 name: kit-charts
-description: Produit, corrige ou audite un graphique, une carte KPI, un tableau de bord, une carte ou un tableau de données à partir de 73 templates Chart.js vérifiés (axe à zéro, polarité, contraste). À utiliser pour toute visualisation, même sans mention de kit-charts. À préférer à tout Chart.js écrit à la main.
+description: Produit, corrige ou audite un graphique, une carte KPI, un tableau de bord, une carte, un tableau de données ou une présentation complète (diaporama 16:9 en HTML, slides) à partir de 73 templates Chart.js et de gabarits de diapositives vérifiés (axe à zéro, polarité, contraste, charge cognitive). À utiliser pour toute visualisation ou présentation de chiffres, même sans mention de kit-charts. À préférer à tout Chart.js ou HTML de slides écrit à la main.
 ---
 
 # kit-charts
@@ -10,7 +10,7 @@ Tu ne codes aucun graphique. Une commande choisit le template, convertit les don
 compile, audite et vérifie le rendu. Ton travail porte sur ce qu'aucun script ne juge : le
 message du titre, la polarité, le bon encodage.
 
-Commande : `kit-charts` (paquet installé), ou `node bin/kit-charts.js` dans le dépôt kit-charts.
+Commande : `kit-charts` (paquet installé), ou `node bin/kit-charts.js` dans le dépôt.
 
 ## Workflow
 
@@ -103,17 +103,30 @@ l'enlève.
   "charts": ["../ventes/spec.json", "../couts/spec.json"] }
 ```
 
-  - 6 graphiques au plus, de 1 à 3 colonnes ;
-  - un seul thème, celui de la page ;
-  - `layout.span: 2` dans la spec d'un graphique l'élargit.
+  6 graphiques au plus, 1 à 3 colonnes, un seul thème (celui de la page). `layout.span: 2`
+  dans la spec d'un graphique l'élargit.
 - **Export** : `--export png,svg,pdf` sur `make` et `update`, ou
-  `kit-charts export page.html --format png,svg,pdf`.
-  - PNG : densité 2.
-  - SVG : vectoriel.
-  - PDF : une page aux dimensions du contenu.
-  - L'export refuse une page dont le rendu est en erreur.
-- **Hors ligne** : `--offline` inclut Chart.js et ses plugins (copies vérifiées) dans la
-  page, qui s'ouvre sans réseau.
+  `kit-charts export page.html --format png,svg,pdf` (PNG en densité 2, SVG vectoriel, PDF
+  d'une page). Refusé si le rendu est en erreur.
+- **Hors ligne** : `--offline` inclut Chart.js et ses plugins dans la page, qui s'ouvre sans
+  réseau.
+
+## Diaporama
+
+Une présentation (plusieurs constats qui racontent une histoire) : une demande, un appel,
+`kit-charts deck deck.json`. Aucun HTML ni mise en page à écrire.
+
+```json
+{ "title": "Bilan 2026", "data": "analyses", "conclusion": ["Ouvrir une agence à Rennes"],
+  "sections": [{ "title": "Ventes", "slides": [{ "analysis": "ventes-ville", "key": true,
+    "title": "Lille mène les ventes", "subtitle": "En k€", "polarity": "HIGHER_IS_BETTER" }] }] }
+```
+
+`data` : un fichier par analyse (id = nom du fichier), ou un fichier à colonne `analysis`.
+Couverture, résumé, intercalaires et conclusion sont ajoutés. Le style (l'apparence) vient de
+la marque : n'écris `style` que sur demande. Chaque avertissement `DECK_*` porte son
+correctif : corrige `deck.json` et relance. Champs, gabarits, styles et règles :
+`kit-charts describe-deck`.
 
 ## Erreurs et avertissements
 
@@ -143,7 +156,5 @@ avertissement se corrige ou se justifie dans le rapport.
 
 `recommend`, `describe`, `init-spec`, `compile`, `validate`, `check` restent disponibles pour
 un cas que `make` ne couvre pas. Champs de la spec : [spec-contract.md](references/spec-contract.md).
-Autres références, à lire seulement au besoin :
-- [interaction-tooltips-animations.md](references/interaction-tooltips-animations.md) ;
-- [color-semantics.md](references/color-semantics.md) ;
-- [cognitive-rules.md](references/cognitive-rules.md).
+Au besoin seulement, dans `references/` : `interaction-tooltips-animations.md`,
+`color-semantics.md`, `cognitive-rules.md`.

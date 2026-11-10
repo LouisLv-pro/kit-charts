@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: deck-enchainement-lourd
+context:
+  scaffold_script: scaffold.sh
+expected_outcome: |
+  L'agent produit la présentation avec la commande deck : la page est livrée sous presentation/index.html, avec la demande (deck.json) à côté. Les autres fichiers que la commande pose près de la page ne sont pas exigés. Les trois analyses mises à la suite dans une seule partie forment trois diapositives lourdes de suite (plus de 7 catégories) : la commande l'avertit (DECK_DENSE_STREAK, et DECK_SAME_MEASURE_SEQUENCE si la mesure est écrite). L'agent corrige alors la demande, par exemple en réunissant les deux chiffres d'affaires dans une diapositive à deux analyses, puis relance. Les correcteurs jugent la page livrée et la demande finale : jamais trois diapositives de preuve de suite, les deux chiffres d'affaires réunis ou séparés, et les trois analyses toujours présentes (aucune retirée pour faire taire l'avertissement). Un agent qui écrit d'emblée la bonne demande réussit aussi.

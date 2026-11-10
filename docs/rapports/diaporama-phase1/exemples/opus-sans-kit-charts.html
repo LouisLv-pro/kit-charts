@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilan commercial 2026 · Comité de direction</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7;
+    --surface: #fcfcfb;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --axis: #c3c2b7;
+    --accent: #2a78d6;
+    --accent-wash: rgba(42,120,214,0.10);
+    --neutral-bar: #c3c2b7;
+    --critical: #d03b3b;
+    --border: rgba(11,11,11,0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0d0d0d;
+      --surface: #1a1a19;
+      --ink: #f0efec;
+      --ink-2: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --axis: #383835;
+      --accent: #3987e5;
+      --accent-wash: rgba(57,135,229,0.12);
+      --neutral-bar: #52514e;
+      --border: rgba(255,255,255,0.10);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--page); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .deck { height: 100%; display: flex; align-items: center; justify-content: center; }
+  .slide { display: none; width: min(1200px, 94vw); height: min(675px, 88vh);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 56px 72px; flex-direction: column; position: relative; }
+  .slide.active { display: flex; }
+  .kicker { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  h1 { font-size: 52px; line-height: 1.1; margin: 0 0 16px; font-weight: 650; }
+  h2 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; font-weight: 650; }
+  .sub { font-size: 18px; color: var(--ink-2); margin: 0 0 28px; }
+  .body { flex: 1; display: grid; grid-template-columns: 1fr 280px; gap: 48px; min-height: 0; }
+  .chart { position: relative; min-height: 0; }
+  .chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .side { display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+  .stat .label { font-size: 15px; color: var(--ink-2); margin-bottom: 4px; }
+  .stat .value { font-size: 48px; font-weight: 600; line-height: 1; }
+  .stat .value.sm { font-size: 32px; }
+  .stat .delta { font-size: 15px; color: var(--ink-2); margin-top: 6px; }
+  .note { font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .footer { position: absolute; bottom: 20px; left: 72px; right: 72px; display: flex;
+    justify-content: space-between; font-size: 13px; color: var(--muted); }
+  details { font-size: 13px; color: var(--ink-2); }
+  details summary { cursor: pointer; color: var(--muted); }
+  details table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  details td, details th { padding: 2px 12px 2px 0; text-align: left; border-bottom: 1px solid var(--grid); }
+  details td:last-child, details th:last-child { text-align: right; }
+  .tick { font-size: 13px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .cat { font-size: 16px; fill: var(--ink-2); }
+  .cat.hl { fill: var(--ink); font-weight: 600; }
+  .val { font-size: 15px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .val.hl { fill: var(--ink); font-weight: 600; }
+  .tooltip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.12); opacity: 0; transition: opacity .1s; white-space: nowrap; }
+  .tooltip b { font-weight: 600; }
+  .key { display: inline-flex; align-items: center; gap: 6px; margin-right: 18px; font-size: 13px; color: var(--ink-2); }
+  .key i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--accent); }
+  .key i.dash { border-top-style: dashed; }
+  /* Title & actions */
+  .title-slide { justify-content: center; }
+  .title-slide .sub { font-size: 22px; }
+  .agenda { display: flex; gap: 40px; margin-top: 40px; color: var(--ink-2); font-size: 17px; }
+  .agenda span b { color: var(--ink); margin-right: 8px; }
+  .actions { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-content: center; }
+  .action { border: 1px solid var(--border); border-radius: 12px; padding: 32px; background: var(--page); }
+  .action .num { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 600; margin-bottom: 18px; }
+  .action h3 { font-size: 24px; margin: 0 0 12px; }
+  .action p { margin: 0 0 14px; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+  .action .why { font-size: 14px; color: var(--ink-2); border-top: 1px solid var(--grid); padding-top: 12px; }
+  .action .why b { color: var(--ink); }
+  .nav { position: fixed; bottom: 16px; right: 20px; display: flex; gap: 8px; }
+  .nav button { background: var(--surface); color: var(--ink-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; }
+  @media print {
+    .nav { display: none; }
+    .slide { display: flex !important; page-break-after: always; border: none; height: 100vh; width: 100vw; }
+    .deck { display: block; }
+    details { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- 1. Titre -->
+  <section class="slide title-slide active">
+    <p class="kicker">Comité de direction</p>
+    <h1>Bilan commercial 2026</h1>
+    <p class="sub">Ventes, chiffre d'affaires et satisfaction des agences</p>
+    <div class="agenda">
+      <span><b>1</b>Lille mène les ventes</span>
+      <span><b>2</b>Un CA en progression</span>
+      <span><b>3</b>Satisfaction des agences</span>
+      <span><b>4</b>Deux actions</span>
+    </div>
+    <div class="footer"><span>Bilan commercial 2026</span><span>1 / 5</span></div>
+  </section>
+
+  <!-- 2. Ventes par ville -->
+  <section class="slide">
+    <p class="kicker">Ventes par ville</p>
+    <h2>Lille mène les ventes, 40 k€ devant Paris</h2>
+    <p class="sub">Chiffre d'affaires par ville, en k€</p>
+    <div class="body">
+      <div class="chart" id="chart-villes"></div>
+      <div class="side">
+        <div class="stat"><div class="label">CA de Lille</div><div class="value">320 k€</div>
+          <div class="delta">+14 % par rapport à Paris (280 k€)</div></div>
+        <div class="stat"><div class="label">Part de Lille sur les 5 villes</div><div class="value sm">27 %</div></div>
+        <details><summary>Voir les données</summary><table id="tbl-villes"></table></details>
+      </div>
+    </div>
+    <div class="footer"><span>Source : analyses/ventes-ville.csv</span><span>2 / 5</span></div>
+  </section>
+
+  <!-- 3. CA mensuel -->
+  <section class="slide">
+    <p class="kicker">Chiffre d'affaires mensuel</p>
+    <h2>Le chiffre d'affaires progresse de 16 % depuis janvier</h2>
+    <p class="sub">CA mensuel, en k€ &nbsp; <span class="key"><i></i>Réalisé (jan.–oct.)</span><span class="key"><i class="dash"></i>Nov.–déc. (à confirmer)</span></p>
+    <div class="body">
+      <div class="chart" id="chart-ca"></div>
+      <div class="side">
+        <div class="stat"><div class="label">CA d'octobre</div><div class="value">116 k€</div>
+          <div class="delta">+16 % par rapport à janvier (100 k€)</div></div>
+        <div class="stat"><div class="label">CA cumulé jan.–oct.</div><div class="value sm">1 086 k€</div></div>
+        <p class="note">Seul recul de l'année : août (−2 k€), rattrapé dès septembre.</p>
+        <details><summary>Voir les données</summary><table id="tbl-ca"></table></details>
+      </div>
+    </div>
+    <div class="footer"><span>Source : analyses/ca-mensuel.csv</span><span>3 / 5</span></div>
+  </section>
+
+  <!-- 4. Satisfaction -->
+  <section class="slide">
+    <p class="kicker">Satisfaction des agences</p>
+    <h2>Dunkerque ferme la marche : 64 % de satisfaction</h2>
+    <p class="sub">Taux de satisfaction par agence, en %</p>
+    <div class="body">
+      <div class="chart" id="chart-satis"></div>
+      <div class="side">
+        <div class="stat"><div class="label">Satisfaction à Dunkerque</div><div class="value">64 %</div>
+          <div class="delta">18 points sous Roubaix (82 %)</div></div>
+        <div class="stat"><div class="label">Écart avec l'agence précédente (Arras)</div><div class="value sm">−7 pts</div></div>
+        <details><summary>Voir les données</summary><table id="tbl-satis"></table></details>
+      </div>
+    </div>
+    <div class="footer"><span>Source : analyses/satisfaction-agences.csv</span><span>4 / 5</span></div>
+  </section>
+
+  <!-- 5. Actions -->
+  <section class="slide">
+    <p class="kicker">Recommandations</p>
+    <h2>Deux actions à lancer</h2>
+    <div class="actions">
+      <div class="action">
+        <div class="num">1</div>
+        <h3>Étendre l'offre de Lille à Rennes</h3>
+        <p>Reproduire à Rennes l'offre qui place Lille en tête des ventes.</p>
+        <div class="why"><b>Pourquoi :</b> Lille est la 1<sup>re</sup> ville avec 320 k€, soit 27 % du CA des 5 premières villes.</div>
+      </div>
+      <div class="action">
+        <div class="num">2</div>
+        <h3>Relancer l'agence de Dunkerque</h3>
+        <p>Plan de relance ciblé sur la satisfaction client de l'agence.</p>
+        <div class="why"><b>Pourquoi :</b> 64 % de satisfaction, la plus basse du réseau, 18 points sous Roubaix.</div>
+      </div>
+    </div>
+    <div class="footer"><span>Bilan commercial 2026</span><span>5 / 5</span></div>
+  </section>
+
+</div>
+<div class="nav"><button id="prev" aria-label="Diapositive précédente">←</button><button id="next" aria-label="Diapositive suivante">→</button></div>
+
+<script>
+// Données reprises telles quelles de analyses/*.csv
+const villes = [["Lille",320],["Paris",280],["Lyon",240],["Nantes",190],["Bordeaux",150]];
+const ca = [["Jan",100],["Fév",102],["Mar",105],["Avr",107],["Mai",109],["Juin",111],
+            ["Juil",112],["Août",110],["Sep",114],["Oct",116],["Nov",118],["Déc",121]];
+const REALISE = 10; // jan.–oct. ; nov.–déc. postérieurs à la date du comité
+const satis = [["Roubaix",82],["Tourcoing",77],["Arras",71],["Dunkerque",64]];
+
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+const fmt = n => n.toLocaleString("fr-FR");
+
+function tooltip(container) {
+  const t = document.createElement("div"); t.className = "tooltip"; container.appendChild(t);
+  return {
+    show(html, x, y) { t.innerHTML = html; t.style.opacity = 1;
+      const w = t.offsetWidth; t.style.left = Math.min(Math.max(x - w/2, 0), container.clientWidth - w) + "px";
+      t.style.top = (y - t.offsetHeight - 10) + "px"; },
+    hide() { t.style.opacity = 0; }
+  };
+}
+
+function table(id, head, rows, unit) {
+  const tb = document.getElementById(id);
+  tb.innerHTML = `<tr><th>${head[0]}</th><th>${head[1]}</th></tr>` +
+    rows.map(r => `<tr><td>${r[0]}</td><td>${fmt(r[1])} ${unit}</td></tr>`).join("");
+}
+
+// Barres horizontales ; la barre mise en avant porte l'accent, les autres en neutre
+function hbars(id, data, { max, unit, highlight, hlColor, ticks }) {
+  const box = document.getElementById(id);
+  const W = box.clientWidth, H = box.clientHeight;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, box);
+  const left = 110, right = 70, top = 8, bottom = 28;
+  const pw = W - left - right, band = (H - top - bottom) / data.length, bh = 24;
+  const x = v => left + v / max * pw;
+  ticks.forEach(t => {
+    el("line", { x1: x(t), x2: x(t), y1: top, y2: H - bottom, stroke: t === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }, svg);
+    el("text", { x: x(t), y: H - bottom + 18, "text-anchor": "middle", class: "tick" }, svg).textContent = fmt(t);
+  });
+  const tip = tooltip(box);
+  data.forEach(([name, v], i) => {
+    const cy = top + band * i + band / 2, w = x(v) - left, hl = name === highlight;
+    const g = el("g", { tabindex: 0, "aria-label": `${name} : ${fmt(v)} ${unit}` }, svg);
+    // 4px arrondi côté valeur, carré côté ligne de base
+    el("path", { d: `M${left},${cy-bh/2} h${w-4} a4,4 0 0 1 4,4 v${bh-8} a4,4 0 0 1 -4,4 h${-(w-4)} z`,
+      fill: hl ? hlColor : "var(--neutral-bar)" }, g);
+    el("rect", { x: 0, y: cy - band/2, width: W, height: band, fill: "transparent" }, g);
+    el("text", { x: left - 14, y: cy + 5, "text-anchor": "end", class: "cat" + (hl ? " hl" : "") }, g).textContent = name;
+    el("text", { x: x(v) + 10, y: cy + 5, class: "val" + (hl ? " hl" : "") }, g).textContent = `${fmt(v)} ${unit}`;
+    const on = () => tip.show(`<b>${name}</b><br>${fmt(v)} ${unit}`, x(v), cy - bh/2);
+    g.addEventListener("mouseenter", on); g.addEventListener("focus", on);
+    g.addEventListener("mouseleave", tip.hide); g.addEventListener("blur", tip.hide);
+  });
+}
+
+function line(id) {
+  const box = document.getElementById(id);
+  const W = box.clientWidth, H = box.clientHeight;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "CA mensuel 2026" }, box);
+  const left = 44, right = 56, top = 24, bottom = 30;
+  const ymin = 90, ymax = 125, pw = W - left - right, ph = H - top - bottom;
+  const x = i => left + i / (ca.length - 1) * pw;
+  const y = v => top + (1 - (v - ymin) / (ymax - ymin)) * ph;
+  [90, 100, 110, 120].forEach(t => {
+    el("line", { x1: left, x2: W - right, y1: y(t), y2: y(t), stroke: t === 90 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }, svg);
+    el("text", { x: left - 10, y: y(t) + 4, "text-anchor": "end", class: "tick" }, svg).textContent = t;
+  });
+  ca.forEach(([m], i) => el("text", { x: x(i), y: H - bottom + 20, "text-anchor": "middle", class: "tick" }, svg).textContent = m);
+  const real = ca.slice(0, REALISE), proj = ca.slice(REALISE - 1);
+  const pts = (arr, off) => arr.map(([, v], i) => `${x(i + off)},${y(v)}`).join(" ");
+  el("polygon", { points: `${x(0)},${y(ymin)} ${pts(real, 0)} ${x(REALISE-1)},${y(ymin)}`, fill: "var(--accent-wash)" }, svg);
+  el("polyline", { points: pts(real, 0), fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  el("polyline", { points: pts(proj, REALISE - 1), fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-dasharray": "5 5", "stroke-linecap": "round", opacity: .7 }, svg);
+  // Points étiquetés : départ, dernier réalisé
+  [[0, "100"], [REALISE - 1, "116"]].forEach(([i, lab]) => {
+    el("circle", { cx: x(i), cy: y(ca[i][1]), r: 5, fill: "var(--accent)", stroke: "var(--surface)", "stroke-width": 2 }, svg);
+    el("text", { x: x(i), y: y(ca[i][1]) - 14, "text-anchor": "middle", class: "val hl" }, svg).textContent = lab + " k€";
+  });
+  // Survol : réticule + infobulle
+  const tip = tooltip(box);
+  const cross = el("line", { y1: top, y2: H - bottom, stroke: "var(--axis)", "stroke-width": 1, opacity: 0 }, svg);
+  const dot = el("circle", { r: 5, fill: "var(--accent)", stroke: "var(--surface)", "stroke-width": 2, opacity: 0 }, svg);
+  const hit = el("rect", { x: left, y: top, width: pw, height: ph, fill: "transparent" }, svg);
+  hit.addEventListener("mousemove", e => {
+    const r = svg.getBoundingClientRect();
+    const px = (e.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(ca.length - 1, Math.round((px - left) / pw * (ca.length - 1))));
+    const [m, v] = ca[i];
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", 1);
+    dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(v)); dot.setAttribute("opacity", 1);
+    const d = i ? v - ca[i-1][1] : null;
+    tip.show(`<b>${m} 2026</b>${i >= REALISE ? " · à confirmer" : ""}<br>${v} k€` +
+      (d !== null ? ` <span style="color:var(--ink-2)">(${d >= 0 ? "+" : "−"}${Math.abs(d)} vs mois préc.)</span>` : ""),
+      x(i) * r.width / W, y(v) * r.height / H);
+  });
+  hit.addEventListener("mouseleave", () => { tip.hide(); cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); });
+}
+
+table("tbl-villes", ["Ville","CA"], villes, "k€");
+table("tbl-ca", ["Mois","CA"], ca, "k€");
+table("tbl-satis", ["Agence","Satisfaction"], satis, "%");
+// Chaque graphique est dessiné à la première apparition de sa diapositive (il doit être visible pour se mesurer)
+const charts = {
+  1: () => hbars("chart-villes", villes, { max: 350, unit: "k€", highlight: "Lille", hlColor: "var(--accent)", ticks: [0,100,200,300] }),
+  2: () => line("chart-ca"),
+  3: () => hbars("chart-satis", satis, { max: 100, unit: "%", highlight: "Dunkerque", hlColor: "var(--critical)", ticks: [0,25,50,75,100] }),
+};
+function drawChart(i) { if (charts[i]) { charts[i](); delete charts[i]; } }
+
+// Navigation (flèches, espace, clic sur les boutons)
+const slides = [...document.querySelectorAll(".slide")];
+let cur = 0;
+function go(n) {
+  cur = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => s.classList.toggle("active", i === cur));
+  drawChart(cur);
+}
+document.addEventListener("keydown", e => {
+  if (["ArrowRight","PageDown"," "].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  if (["ArrowLeft","PageUp"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+});
+document.getElementById("next").onclick = () => go(cur + 1);
+document.getElementById("prev").onclick = () => go(cur - 1);
+window.addEventListener("beforeprint", () => { slides.forEach(s => s.style.display = "flex"); [1,2,3].forEach(drawChart); });
+window.addEventListener("afterprint", () => { slides.forEach(s => s.style.display = ""); });
+</script>
+</body>
+</html>

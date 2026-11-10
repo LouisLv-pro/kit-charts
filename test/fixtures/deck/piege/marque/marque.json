@@ -1,0 +1,13 @@
+{
+  "name": "</script><img src=x onerror=alert(1)>",
+  "isDark": false,
+  "colors": {
+    "primary": "#0B3D91",
+    "accent": "#F2A900",
+    "text": "#1A1A1A",
+    "background": "#FFFFFF"
+  },
+  "fonts": { "heading": "Montserrat", "body": "Inter" },
+  "logo": { "light": "logo.svg" },
+  "footer": "</script><img src=x onerror=alert(1)>"
+}

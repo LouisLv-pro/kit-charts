@@ -1,0 +1,63 @@
+{
+  "title": "Bilan commercial annuel de l'ensemble des agences et des grands comptes pour l'année 2026",
+  "subtitle": "Ventes, clients, agences et perspectives pour les douze prochains mois, avec les décisions attendues",
+  "author": "Direction commerciale et direction financière",
+  "date": "Novembre 2026, version de travail",
+  "data": "../complet/analyses",
+  "sections": [
+    {
+      "title": "Les ventes de l'année, ville par ville et agence par agence",
+      "slides": [
+        {
+          "analysis": "ventes-ville",
+          "title": "Le chiffre d'affaires de Lille dépasse celui de Paris, Lyon, Nantes et de Bordeaux réunis.",
+          "subtitle": "Chiffre d'affaires par ville, en k€, du 1er janvier au 31 décembre 2026",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "comment": "Cette progression vient surtout des grands comptes signés au printemps, tandis que les petits clients restent stables, et le mois d'août recule à cause des congés annuels habituels ici aussi",
+          "notes": "Notes de l'orateur : une phrase complète pour vérifier que les notes ne débordent pas non plus de leur cadre.",
+          "key": true
+        },
+        {
+          "analysis": "ca-mensuel",
+          "title": "Le chiffre d'affaires de Brest dépasse celui de Paris, Lyon, Nantes et de Bordeaux réunis.",
+          "subtitle": "Chiffre d'affaires par mois, en k€, du 1er janvier au 31 décembre 2026",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "line-chart",
+          "comment": "Cette progression vient surtout des grands comptes signés au printemps, tandis que les petits clients restent stables, et le mois d'août recule à cause des congés annuels habituels ici aussi",
+          "key": true
+        },
+        {
+          "analysis": "region-nord",
+          "title": "Le chiffre d'affaires de Tours dépasse celui de Paris, Lyon, Nantes et de Bordeaux réunis.",
+          "subtitle": "Agences du Nord, chiffre d'affaires en k€, du 1er janvier au 31 décembre 2026",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "comment": "Cette progression vient surtout des grands comptes signés au printemps, tandis que les petits clients restent stables, et le mois d'août recule à cause des congés annuels habituels ici aussi",
+          "key": true
+        },
+        {
+          "analysis": "region-sud",
+          "title": "Le chiffre d'affaires de Rouen dépasse celui de Paris, Lyon, Nantes et de Bordeaux réunis.",
+          "subtitle": "Agences du Sud, chiffre d'affaires en k€, du 1er janvier au 31 décembre 2026",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "comment": "Cette progression vient surtout des grands comptes signés au printemps, tandis que les petits clients restent stables, et le mois d'août recule à cause des congés annuels habituels ici aussi"
+        },
+        {
+          "analysis": "detail-clients",
+          "title": "Le chiffre d'affaires de Dijon dépasse celui de Paris, Lyon, Nantes et de Bordeaux réunis.",
+          "subtitle": "Chiffre d'affaires par client, en k€, du 1er janvier au 31 décembre 2026",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-horizontal",
+          "comment": "Cette progression vient surtout des grands comptes signés au printemps, tandis que les petits clients restent stables, et le mois d'août recule à cause des congés annuels habituels ici aussi"
+        }
+      ]
+    }
+  ],
+  "conclusion": [
+    "Étendre aux agences voisines le dispositif de suivi des grands comptes testé à Lille récemment",
+    "Étendre aux agences voisines le dispositif de suivi des grands comptes testé à Brest récemment",
+    "Étendre aux agences voisines le dispositif de suivi des grands comptes testé à Tours récemment"
+  ]
+}

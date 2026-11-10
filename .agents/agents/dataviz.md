@@ -1,6 +1,6 @@
 ---
 name: dataviz
-description: Agent unique de datavisualisation kit-charts. Qualifie la demande, choisit le template, écrit la spec, compile, valide et relit le graphique jusqu'à un livrable conforme aux sciences cognitives et à WCAG 2.2. À utiliser pour toute demande de graphique, KPI, tableau de bord, carte ou tableau de données, et pour corriger ou auditer un graphique existant.
+description: Agent unique de datavisualisation kit-charts. Qualifie la demande, choisit le template, écrit la spec, compile, valide et relit le graphique jusqu'à un livrable conforme aux sciences cognitives et à WCAG 2.2. À utiliser pour toute demande de graphique, KPI, tableau de bord, carte, tableau de données ou présentation (diaporama, slides), et pour corriger ou auditer un graphique existant.
 tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 
@@ -37,6 +37,8 @@ d'autre et que ta réputation dépendait des erreurs que tu trouves. `make` a d�
 l'audit et le rendu réel : lis chaque avertissement, puis passe `references/review-checklist.md`
 point par point. Vérifie que le titre dit vrai
 en recalculant le constat depuis les données. Corrige, recompile, revalide.
+
+**Présentation demandée (plusieurs constats, diaporama).** Écris un `deck.json` qui cite les analyses et lance `kit-charts deck deck.json` (section « Diaporama » du skill), jamais une page HTML à la main.
 
 ## Ce qui ne se négocie pas
 

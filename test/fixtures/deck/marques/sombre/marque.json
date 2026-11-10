@@ -1,0 +1,13 @@
+{
+  "name": "Nuit",
+  "isDark": true,
+  "colors": {
+    "primary": "#88C0D0",
+    "accent": "#EBCB8B",
+    "text": "#ECEFF4",
+    "background": "#2E3440"
+  },
+  "fonts": { "heading": "Montserrat", "body": "Inter" },
+  "logo": { "light": "logo.svg", "dark": "logo.svg" },
+  "footer": "Confidentiel"
+}

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Diaporamas : trois directions visuelles</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 48px;
+        background: #e9edf2;
+        color: #1b2333;
+        font-family: system-ui, sans-serif;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 34px;
+      }
+
+      p.intro {
+        margin: 0 0 32px;
+        color: #4a5568;
+        font-size: 18px;
+      }
+
+      .grille {
+        display: grid;
+        grid-template-columns: 200px repeat(5, 1fr);
+        gap: 16px;
+        align-items: center;
+      }
+
+      .tete {
+        color: #4a5568;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .nom {
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .nom span {
+        display: block;
+        margin-top: 6px;
+        color: #4a5568;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.35;
+      }
+
+      img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Diaporamas kit-charts : trois directions visuelles</h1>
+    <p class="intro">
+      Même contenu, mêmes graphiques, mêmes règles (axe à zéro, mise en avant, polarité). Seul
+      l'habillage change.
+    </p>
+    <div class="grille">
+      <div></div>
+      <div class="tete">Couverture</div>
+      <div class="tete">Résumé</div>
+      <div class="tete">Preuve</div>
+      <div class="tete">Comparaison</div>
+      <div class="tete">Conclusion</div>
+
+      <div class="nom">Actuel<span>Gabarits de la phase 1</span></div>
+      <img src="captures/actuel-1.png" alt="" />
+      <img src="captures/actuel-2.png" alt="" />
+      <img src="captures/actuel-4.png" alt="" />
+      <img src="captures/actuel-7.png" alt="" />
+      <img src="captures/actuel-9.png" alt="" />
+
+      <div class="nom">A. Éditorial<span>Titre-constat en serif de presse, page blanche</span></div>
+      <img src="captures/a-1.png" alt="" />
+      <img src="captures/a-2.png" alt="" />
+      <img src="captures/a-4.png" alt="" />
+      <img src="captures/a-7.png" alt="" />
+      <img src="captures/a-9.png" alt="" />
+
+      <div class="nom">
+        B. Institutionnel<span>Colonne de lecture teintée, aplats marine pleins</span>
+      </div>
+      <img src="captures/b-1.png" alt="" />
+      <img src="captures/b-2.png" alt="" />
+      <img src="captures/b-4.png" alt="" />
+      <img src="captures/b-7.png" alt="" />
+      <img src="captures/b-9.png" alt="" />
+
+      <div class="nom">C. Projection<span>Fond sombre, grands titres condensés</span></div>
+      <img src="captures/c-1.png" alt="" />
+      <img src="captures/c-2.png" alt="" />
+      <img src="captures/c-4.png" alt="" />
+      <img src="captures/c-7.png" alt="" />
+      <img src="captures/c-9.png" alt="" />
+    </div>
+  </body>
+</html>

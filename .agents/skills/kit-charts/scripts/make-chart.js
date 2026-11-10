@@ -35,11 +35,12 @@ class MakeError extends Error {
   }
 }
 
-function slugify(text) {
-  return String(text || 'graphique')
+/** Nom de dossier lisible tiré d'un titre ; `fallback` quand le titre n'a ni lettre ni chiffre. */
+function slugify(text, fallback = 'graphique') {
+  return String(text || fallback)
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
-    .split('-').slice(0, 6).join('-').slice(0, 48) || 'graphique';
+    .split('-').slice(0, 6).join('-').slice(0, 48) || fallback;
 }
 
 /**
@@ -299,19 +300,21 @@ function resolveFocus(spec, choice, requested, previousSource) {
 }
 
 /**
- * kit-charts make <données> --title "..." --polarity X [options]
- * @param {Object} opts - { data, title, subtitle, footnote, polarity, theme, intent, template,
- *   mapping: {label, value, series, x, y, r}, out, exports, offline, check, height, dataLabels }
+ * Spec d'un graphique, sans rien écrire ni lancer Chrome : chargement, choix du template,
+ * conversion des colonnes, ordre des libellés ordonnés, mise en avant, textes des cartes KPI.
+ * Partagée par make (qui écrit ensuite) et deck (une fois par analyse).
+ * @param {Object} opts - mêmes champs que make, plus `loaded` (source déjà chargée :
+ *   { table } ou { formattedData }) à la place de `data`, et `containerId`, `canvasId`.
+ * @returns {{spec: Object, choice: Object, mapping: Object|null, focusSource: string|null}}
  */
-async function make(opts) {
+function buildSpec(opts) {
   const missing = [];
   if (!opts.title || !String(opts.title).trim()) missing.push('--title "le constat en une phrase"');
   if (!opts.polarity) missing.push(`--polarity ${POLARITIES.join('|')}`);
   if (missing.length) throw new MakeError(`Paramètre(s) requis : ${missing.join(', ')}.`);
   if (!POLARITIES.includes(opts.polarity)) throw new MakeError(`Polarité inconnue "${opts.polarity}". Valeurs : ${POLARITIES.join(', ')}.`);
-  const exportsList = parseExports(opts.exports);
 
-  const loaded = loadSource(opts.data);
+  const loaded = opts.loaded || loadSource(opts.data);
   const base = loaded.spec || null;
   if (base) loaded.formattedData = base.formattedData;
   const choice = chooseTemplate(loaded, Object.assign({}, opts, { template: opts.template || (base && base.targetTemplateId) }));
@@ -332,12 +335,25 @@ async function make(opts) {
     formattedData
   };
   if (opts.height) spec.layout.height = Number(opts.height);
+  if (opts.containerId) spec.layout.containerId = String(opts.containerId);
+  if (opts.canvasId) spec.layout.canvasId = String(opts.canvasId);
   if (opts.dataLabels !== undefined) spec.cognitiveFeatures.showDataLabels = opts.dataLabels;
   keepOrdinalOrder(spec, choice);
   const focusSource = resolveFocus(spec, choice, opts.focus, undefined);
   fillRequiredTexts(spec);
   if (!spec.layout.footnote) delete spec.layout.footnote;
   if (!spec.layout.subtitle) delete spec.layout.subtitle;
+  return { spec, choice, mapping: mapping || null, focusSource };
+}
+
+/**
+ * kit-charts make <données> --title "..." --polarity X [options]
+ * @param {Object} opts - { data, title, subtitle, footnote, polarity, theme, intent, template,
+ *   mapping: {label, value, series, x, y, r}, out, exports, offline, check, height, dataLabels }
+ */
+async function make(opts) {
+  const exportsList = parseExports(opts.exports);
+  const { spec, choice, mapping, focusSource } = buildSpec(opts);
 
   const outDir = resolveOutDir(opts.out, opts.title);
   const meta = {
@@ -441,4 +457,4 @@ function formatResult(r, cwd = process.cwd()) {
   return lines.join('\n');
 }
 
-module.exports = { make, update, formatResult, slugify, loadSource, MakeError, POLARITIES, EXPORT_FORMATS };
+module.exports = { make, update, buildSpec, formatResult, slugify, loadSource, templateMeta, MakeError, POLARITIES, EXPORT_FORMATS };

@@ -1,0 +1,214 @@
+/* Moteur du diaporama : cadre de la page, diapositive courante, mode présentation.
+   Lit les variables du thème (--kc-*), n'en écrit aucune : ses propres variables sont en
+   --deck-*. Aucune animation ni transition. */
+
+.kc-deck {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(150px, 18vw) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: var(--kc-bg, #fff);
+  color: var(--kc-text-primary, #1a202c);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+.kc-deck-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--kc-border, #e2e8f0);
+}
+
+.kc-deck-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.kc-deck-counter {
+  font-variant-numeric: tabular-nums;
+  color: var(--kc-text-muted, #64748b);
+}
+
+.kc-deck-present {
+  font: inherit;
+  padding: 6px 14px;
+  border: 1px solid var(--kc-border-strong, #94a3b8);
+  border-radius: 6px;
+  background: var(--kc-bg-card, #fff);
+  color: inherit;
+  cursor: pointer;
+}
+
+.kc-deck-list {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  overflow-y: auto;
+  border-right: 1px solid var(--kc-border, #e2e8f0);
+}
+
+.kc-deck-list ol {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+}
+
+.kc-deck-list button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kc-deck-list button[aria-current='true'] {
+  background: var(--kc-bg-card, #f1f5f9);
+  box-shadow: inset 3px 0 0 var(--kc-text-primary, #1a202c);
+  font-weight: 600;
+}
+
+.kc-deck-stage {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  container-type: size;
+}
+
+/*
+ * Échelle calculée par le CSS (tan(atan2(a, b)) = a / b, sans unité) : elle suit la taille de la
+ * zone dès la mise en page, sans attendre l'événement resize. Le moteur la lit pour la netteté
+ * des graphiques ; sans ce calcul CSS, il pose lui-même transform (repli).
+ */
+.kc-deck-scaler {
+  --deck-pad: 16px;
+  --deck-scale: min(
+    tan(atan2(100cqw - 2 * var(--deck-pad), 1920px)),
+    tan(atan2(100cqh - 2 * var(--deck-pad), 1080px))
+  );
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+  transform: translate(
+      calc((100cqw - 1920px * var(--deck-scale)) / 2),
+      calc((100cqh - 1080px * var(--deck-scale)) / 2)
+    )
+    scale(var(--deck-scale));
+}
+
+body[data-kc-mode='presentation'] .kc-deck-scaler {
+  --deck-pad: 0px;
+}
+
+.kc-deck-scaler > .kc-slide {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.kc-deck-scaler > .kc-slide[aria-current='true'] {
+  visibility: visible;
+}
+
+.kc-deck-notes {
+  grid-column: 2;
+  grid-row: 3;
+  display: flex;
+  height: clamp(72px, 16vh, 180px);
+  overflow: hidden;
+  border-top: 1px solid var(--kc-border, #e2e8f0);
+}
+
+.kc-deck-notes[hidden] {
+  display: none;
+}
+
+.kc-deck-notes-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 8px 16px;
+  font-size: 18px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.kc-deck-notes-text:empty::before {
+  content: 'Pas de notes pour cette diapositive.';
+  color: var(--kc-text-muted, #64748b);
+}
+
+/* Annonce pour les lecteurs d'écran : présente dans l'arbre, invisible à l'écran. */
+.kc-deck-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Contour de focus visible, au moins 3:1 sur tous les thèmes : couleur du texte du thème, posée
+   sur le fond du thème ou d'une carte (liste, barre). */
+.kc-deck :focus-visible {
+  outline: 3px solid var(--kc-text-primary, #1a202c);
+  outline-offset: 2px;
+}
+
+/* Diapositive : couleur de son propre texte, sur son propre fond (marque ou thème), à l'intérieur
+   et sous le bandeau de 16 px des diapositives de structure. */
+.kc-deck .kc-slide:focus-visible {
+  outline-color: currentcolor;
+  outline-offset: -24px;
+}
+
+.kc-deck .kc-slide:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Mode présentation : une diapositive à la fois, fond noir autour. */
+body[data-kc-mode='presentation'] .kc-deck {
+  display: block;
+  background: #000;
+}
+
+body[data-kc-mode='presentation'] .kc-deck-bar,
+body[data-kc-mode='presentation'] .kc-deck-list,
+body[data-kc-mode='presentation'] .kc-deck-notes {
+  display: none;
+}
+
+body[data-kc-mode='presentation'] .kc-deck-stage {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  cursor: pointer;
+}

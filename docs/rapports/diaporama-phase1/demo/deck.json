@@ -1,0 +1,63 @@
+{
+  "title": "Bilan commercial 2026",
+  "subtitle": "Comité de direction",
+  "author": "Direction commerciale",
+  "date": "Novembre 2026",
+  "data": "analyses/",
+  "sections": [
+    {
+      "title": "Ventes",
+      "slides": [
+        {
+          "analysis": "ventes-ville",
+          "title": "Lille mène les ventes 2026 avec 4,8 M€",
+          "subtitle": "CA 2026 par ville, en M€",
+          "polarity": "HIGHER_IS_BETTER",
+          "measure": "CA",
+          "key": true
+        },
+        {
+          "analysis": "ca-mensuel",
+          "title": "Le CA progresse de 18 % sur l'année",
+          "subtitle": "CA mensuel 2026, en M€",
+          "polarity": "HIGHER_IS_BETTER",
+          "intent": "evolution",
+          "comment": "Le creux d'août est saisonnier. La reprise de septembre tient jusqu'en décembre.",
+          "notes": "Rappeler que la cible annuelle était de +12 %."
+        }
+      ]
+    },
+    {
+      "title": "Clients",
+      "slides": [
+        {
+          "analysis": "churn-mensuel",
+          "title": "Le churn baisse depuis mars",
+          "subtitle": "Taux de churn mensuel 2026, en %",
+          "polarity": "LOWER_IS_BETTER",
+          "intent": "evolution",
+          "key": true
+        },
+        {
+          "analysis": "satisfaction-agences",
+          "title": "Lille passe de la 5e à la 1re place",
+          "subtitle": "Clients satisfaits, en %, 2025 et 2026",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "slope-chart"
+        },
+        {
+          "analysis": "delais-entrepot",
+          "title": "Saint-Priest livre à deux vitesses",
+          "subtitle": "Délai commande-remise, en heures, 15 colis par entrepôt",
+          "polarity": "LOWER_IS_BETTER",
+          "intent": "distribution",
+          "appendix": true
+        }
+      ]
+    }
+  ],
+  "conclusion": [
+    "Ouvrir une deuxième agence dans le Nord",
+    "Doubler l'équipe logistique de Saint-Priest"
+  ]
+}

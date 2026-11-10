@@ -87,11 +87,19 @@ function checkPage(chrome, htmlPath) {
   return new Promise(resolve => {
     const child = spawn(chrome, args, { stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
-    const timer = setTimeout(() => child.kill('SIGKILL'), PROCESS_TIMEOUT_MS);
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, PROCESS_TIMEOUT_MS);
     child.stdout.on('data', d => { out += d; });
-    child.on('close', () => {
+    child.on('error', () => {}); // lancement impossible : traité par 'close' (code non nul, aucune sortie)
+    child.on('close', code => {
       clearTimeout(timer);
       fs.rmSync(profile, { recursive: true, force: true });
+      // Chrome qui ne démarre pas (bac à sable, droits) : la page n'a pas pu être vérifiée, ce n'est
+      // pas un défaut de la page. Statut distinct, que l'appelant peut traiter en « non vérifié ».
+      if (!out && !timedOut && code !== 0) {
+        resolve({ file: abs, status: 'unavailable', reason: `Chrome n'a pas pu démarrer (code ${code})` });
+        return;
+      }
       const parsed = out ? parseRenderStatus(out) : { status: 'error', reason: 'Chrome n\'a rien renvoyé (délai dépassé ?)' };
       resolve(Object.assign({ file: abs }, parsed));
     });

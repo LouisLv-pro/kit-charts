@@ -1,0 +1,10 @@
+{
+  "id": "chiffre-cle",
+  "name": "Chiffre clé",
+  "charts": 1,
+  "comment": "permis",
+  "families": ["00-kpi-card"],
+  "usage": "Un seul chiffre à retenir, en grand, avec son commentaire dessous",
+  "sources": ["saillance (Kosslyn)"],
+  "fondement": "modéré"
+}

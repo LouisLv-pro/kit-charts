@@ -1,0 +1,300 @@
+/*
+ * Style Projection : une salle obscure ou un grand écran. Fond sombre, titres condensés très
+ * grands (Barlow Semi Condensed), texte en Barlow, intercalaires en aplat de couleur.
+ * Couleurs : variables du thème (kc) et du diaporama (ds) seulement, jamais en dur.
+ * Tailles : trois paliers selon la densité de la diapositive (data-kc-density 1, 2, 3).
+ * Position des graphiques : style.json (zones).
+ * Ordre du fichier : base, puis règles par gabarit, puis paliers de densité.
+ */
+
+/* === Base ============================================================================== */
+
+/* Le logo garde la même boîte partout : sur un aplat, elle devient une pastille */
+.kc-slide .kc-logo {
+  left: 1612px;
+  top: 44px;
+  box-sizing: border-box;
+  width: 188px;
+  height: 84px;
+  padding: 10px 14px;
+  object-position: right center;
+}
+
+.kc-slide .kc-footer {
+  left: 120px;
+  top: 1004px;
+  max-width: 1300px;
+}
+
+.kc-slide .kc-number {
+  right: 120px;
+  top: 1004px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Preuves : titre-constat et sous-titre */
+.kc-slide .kc-head {
+  left: 120px;
+  top: 64px;
+  width: 1440px;
+}
+
+.kc-slide .kc-head [data-kc-role='title'] {
+  padding-bottom: 0.14em;
+  font-size: 80px;
+  font-weight: 700;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.kc-slide .kc-head [data-kc-role='note'] {
+  margin-top: 8px;
+  font-size: 26px;
+}
+
+/* Commentaire : colonne à droite du graphique */
+.kc-slide .kc-comment {
+  left: 1360px;
+  top: 300px;
+  width: 440px;
+  padding-left: 28px;
+  border-left: 4px solid var(--ds-accent);
+  box-sizing: border-box;
+  font-size: 32px;
+  line-height: 1.35;
+}
+
+/* Comparaison : une légende au-dessus de chaque graphique */
+.kc-slide .kc-compare-caption {
+  bottom: 652px;
+  width: 810px;
+  font-family: var(--ds-font-heading);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.kc-slide .kc-compare-caption--1 {
+  left: 120px;
+}
+
+.kc-slide .kc-compare-caption--2 {
+  left: 990px;
+}
+
+/* Structure */
+.kc-slide .kc-struct {
+  left: 120px;
+  top: 150px;
+  width: 1640px;
+}
+
+.kc-slide .kc-struct [data-kc-role='title'] {
+  padding-bottom: 0.14em;
+  color: var(--ds-ink);
+  font-size: 88px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.kc-slide .kc-cover-subtitle {
+  max-width: 1200px;
+  margin-top: 32px;
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.kc-slide .kc-cover-byline {
+  margin-top: 16px;
+  color: var(--ds-ink-soft);
+  font-size: 28px;
+}
+
+.kc-slide .kc-struct-list {
+  margin-top: 40px;
+  padding-left: 1.3em;
+  font-size: 68px;
+}
+
+.kc-slide .kc-struct-list li {
+  margin-bottom: 0.34em;
+  padding-bottom: 0.1em;
+  padding-left: 0.2em;
+  font-family: var(--ds-font-heading);
+  font-size: inherit;
+  font-weight: 600;
+  line-height: 1.08;
+}
+
+.kc-slide .kc-struct-list li::marker {
+  color: var(--ds-accent-text);
+  font-weight: 700;
+}
+
+.kc-slide .kc-struct-sub {
+  position: absolute;
+  left: 0;
+  top: -76px;
+  color: var(--ds-accent-text);
+  font-family: var(--ds-font-heading);
+  font-size: 40px;
+  font-weight: 600;
+}
+
+/* === Par gabarit ======================================================================= */
+
+/* Comparaison : le commentaire passe en bande sous les deux graphiques */
+.kc-slide.kc-slide--comparaison .kc-comment {
+  left: 120px;
+  top: 880px;
+  width: 1680px;
+  padding-left: 0;
+  border-left: 0;
+  font-size: 28px;
+}
+
+/* Couverture : sur le fond sombre, une barre d'accent au-dessus du titre */
+.kc-slide.kc-slide--couverture .kc-struct {
+  top: 300px;
+}
+
+.kc-slide.kc-slide--couverture .kc-struct::before {
+  content: '';
+  display: block;
+  width: 120px;
+  height: 12px;
+  margin-bottom: 44px;
+  background-color: var(--ds-accent);
+}
+
+.kc-slide.kc-slide--couverture .kc-struct [data-kc-role='title'] {
+  max-width: 1500px;
+  font-size: 168px;
+  line-height: 0.96;
+}
+
+/* Intercalaire : aplat de couleur, tout le texte dans la couleur lisible dessus */
+.kc-slide.kc-slide--intercalaire {
+  background-color: var(--ds-solid);
+  color: var(--ds-on-solid);
+}
+
+.kc-slide.kc-slide--intercalaire .kc-logo {
+  background-color: var(--ds-paper);
+}
+
+.kc-slide.kc-slide--intercalaire .kc-footer,
+.kc-slide.kc-slide--intercalaire .kc-number {
+  color: var(--ds-on-solid);
+}
+
+.kc-slide.kc-slide--intercalaire .kc-struct {
+  top: 360px;
+}
+
+.kc-slide.kc-slide--intercalaire .kc-struct [data-kc-role='text'] {
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.kc-slide.kc-slide--intercalaire .kc-struct [data-kc-role='title'] {
+  margin-top: 16px;
+  color: var(--ds-on-solid);
+  font-size: 180px;
+  line-height: 0.96;
+}
+
+/* Résumé : peu de lignes, très grandes */
+.kc-slide.kc-slide--resume .kc-struct-list {
+  margin-top: 80px;
+  margin-left: 120px;
+  font-size: 84px;
+}
+
+/* Conclusion : deux colonnes sous un filet */
+.kc-slide.kc-slide--conclusion .kc-struct-cols {
+  gap: 96px;
+  margin-top: 120px;
+}
+
+.kc-slide.kc-slide--conclusion .kc-struct-col {
+  position: relative;
+  border-top: 4px solid var(--ds-ink);
+}
+
+.kc-slide.kc-slide--conclusion .kc-struct-col:last-child {
+  border-top-color: var(--ds-accent);
+}
+
+.kc-slide.kc-slide--conclusion .kc-struct-list {
+  margin-top: 36px;
+  font-size: 56px;
+}
+
+/* === Densité =========================================================================== */
+.kc-slide[data-kc-density='2'] .kc-head [data-kc-role='title'] {
+  font-size: 64px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-head [data-kc-role='title'] {
+  font-size: 52px;
+}
+
+.kc-slide[data-kc-density='2'] .kc-head [data-kc-role='note'] {
+  font-size: 24px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-head [data-kc-role='note'] {
+  font-size: 22px;
+}
+
+.kc-slide[data-kc-density='2'] .kc-comment {
+  font-size: 28px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-comment {
+  font-size: 24px;
+}
+
+.kc-slide[data-kc-density='2'] .kc-struct-list {
+  font-size: 48px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-struct-list {
+  font-size: 36px;
+}
+
+.kc-slide.kc-slide--couverture[data-kc-density='2'] .kc-struct [data-kc-role='title'] {
+  font-size: 120px;
+}
+
+.kc-slide.kc-slide--couverture[data-kc-density='3'] .kc-struct [data-kc-role='title'] {
+  font-size: 84px;
+}
+
+.kc-slide.kc-slide--intercalaire[data-kc-density='2'] .kc-struct [data-kc-role='title'] {
+  font-size: 128px;
+}
+
+.kc-slide.kc-slide--intercalaire[data-kc-density='3'] .kc-struct [data-kc-role='title'] {
+  font-size: 88px;
+}
+
+.kc-slide.kc-slide--resume[data-kc-density='2'] .kc-struct-list {
+  font-size: 60px;
+}
+
+.kc-slide.kc-slide--resume[data-kc-density='3'] .kc-struct-list {
+  font-size: 46px;
+}
+
+.kc-slide.kc-slide--conclusion[data-kc-density='2'] .kc-struct-list {
+  font-size: 44px;
+}
+
+.kc-slide.kc-slide--conclusion[data-kc-density='3'] .kc-struct-list {
+  font-size: 36px;
+}

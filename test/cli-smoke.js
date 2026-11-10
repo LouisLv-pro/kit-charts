@@ -84,6 +84,13 @@ check(made.status === 0 && fs.existsSync(madePage) && !/<script src="https:/.tes
   `make --offline depuis le paquet installé : page sans dépendance réseau (exit ${made.status}${made.status ? ' : ' + made.stdout.trim() : ''})`);
 if (findChrome()) check(fs.existsSync(path.join(project, 'output/ventes/index.png')), 'make --export png depuis le paquet installé');
 
+// Diaporama depuis le paquet installé : prouve que gabarits/ est publié (spec diaporama, § Autres).
+const deckFixture = path.join(ROOT, 'test/fixtures/deck/complet/deck.json');
+const decked = run(bin, ['deck', deckFixture, '-o', 'output/diaporama', '--no-check'], project);
+const deckPage = path.join(project, 'output/diaporama/index.html');
+check(decked.status === 0 && fs.existsSync(deckPage) && fs.readFileSync(deckPage, 'utf8').includes('data-kc-deck'),
+  `deck depuis le paquet installé : diaporama écrit (exit ${decked.status}${decked.status ? ' : ' + (decked.stdout + decked.stderr).trim().split('\n').slice(0, 3).join(' | ') : ''})`);
+
 const skill = run(bin, ['install-skill'], project);
 check(skill.status === 0 && fs.existsSync(path.join(project, '.claude/skills/kit-charts/SKILL.md')) && fs.existsSync(path.join(project, '.claude/agents/dataviz.md')),
   'install-skill copie le skill et l\'agent dans .claude/ du projet');

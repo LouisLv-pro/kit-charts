@@ -1,0 +1,39 @@
+{
+  "id": "projection",
+  "name": "Projection",
+  "usage": "Une salle obscure ou un grand écran : fond sombre, titres condensés très grands, intercalaires en aplat",
+  "mode": "sombre",
+  "solid": "accent",
+  "fonts": {
+    "heading": {
+      "family": "Barlow Semi Condensed",
+      "fallback": "'Arial Narrow', system-ui, sans-serif"
+    },
+    "body": { "family": "Barlow", "fallback": "system-ui, -apple-system, 'Segoe UI', sans-serif" },
+    "files": [
+      {
+        "family": "Barlow Semi Condensed",
+        "file": "polices/barlow-semi-condensed-latin-600-normal.woff2",
+        "weight": 600
+      },
+      {
+        "family": "Barlow Semi Condensed",
+        "file": "polices/barlow-semi-condensed-latin-700-normal.woff2",
+        "weight": 700
+      },
+      { "family": "Barlow", "file": "polices/barlow-latin-400-normal.woff2", "weight": 400 },
+      { "family": "Barlow", "file": "polices/barlow-latin-500-normal.woff2", "weight": 500 },
+      { "family": "Barlow", "file": "polices/barlow-latin-600-normal.woff2", "weight": 600 }
+    ]
+  },
+  "commentBand": 120,
+  "zones": {
+    "graphique": [{ "x": 120, "y": 290, "w": 1680, "h": 660 }],
+    "graphique-commentaire": [{ "x": 120, "y": 290, "w": 1160, "h": 660 }],
+    "comparaison": [
+      { "x": 120, "y": 440, "w": 810, "h": 540 },
+      { "x": 990, "y": 440, "w": 810, "h": 540 }
+    ],
+    "chiffre-cle": [{ "x": 120, "y": 320, "w": 1160, "h": 520 }]
+  }
+}

@@ -1,0 +1,244 @@
+/*
+ * Direction C, salle de projection (thème des graphiques : nord-cognitive-dark).
+ * Fond #1F2430, texte #ECEFF4 (14:1), gris #A3AEC2 (8:1), accent #88C0D0 (mise en avant des
+ * graphiques, 9:1 sur le fond). Titres : Barlow Semi Condensed. Texte et chiffres : Barlow.
+ * Principe : en salle obscure, un fond sombre fatigue moins et la donnée claire ressort. Le
+ * titre-constat est grand et condensé ; l'intercalaire est le seul aplat de couleur.
+ */
+.kc-deck {
+  --chart-font-sans: 'Barlow', system-ui, sans-serif;
+  --chart-font-mono: 'Barlow', system-ui, sans-serif;
+}
+
+.kc-slide {
+  background: #1f2430 !important;
+  color: #eceff4 !important;
+  font-family: Barlow, system-ui, sans-serif;
+}
+
+.kc-slide::before {
+  display: none !important;
+}
+
+.kc-slide-chart .kit-charts-card {
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.kc-slide-chart .kit-charts-body {
+  height: calc(var(--zh) / 2) !important;
+}
+
+.kc-head {
+  left: 120px;
+  top: 64px;
+  width: 1560px;
+}
+
+.kc-head [data-kc-role='title'] {
+  max-width: 1500px;
+  color: #eceff4 !important;
+  font-family: 'Barlow Semi Condensed', system-ui, sans-serif;
+  font-size: 80px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.kc-head [data-kc-role='note'] {
+  margin-top: 20px;
+  color: #a3aec2;
+  font-size: 26px;
+}
+
+.kc-slide--graphique .kc-slide-chart {
+  --zw: 1680px;
+  --zh: 660px;
+
+  left: 120px;
+  top: 290px;
+}
+
+.kc-slide--graphique-commentaire .kc-slide-chart {
+  --zw: 1160px;
+  --zh: 660px;
+
+  left: 120px;
+  top: 290px;
+}
+
+.kc-slide--graphique-commentaire .kc-comment {
+  left: 1360px;
+  top: 300px;
+  width: 440px;
+  color: #eceff4;
+  font-size: 32px;
+  line-height: 1.4;
+}
+
+.kc-compare-caption {
+  top: 380px;
+  color: #88c0d0;
+  font-family: 'Barlow Semi Condensed', system-ui, sans-serif;
+  font-size: 34px;
+  font-weight: 600;
+}
+
+.kc-compare-caption--1,
+.kc-slide--comparaison .kc-slide-chart--1 {
+  left: 120px;
+}
+
+.kc-compare-caption--2,
+.kc-slide--comparaison .kc-slide-chart--2 {
+  left: 990px;
+}
+
+.kc-slide--comparaison .kc-slide-chart {
+  --zw: 810px;
+  --zh: 540px;
+
+  top: 440px;
+}
+
+.kc-number,
+.kc-footer {
+  top: 1004px;
+  color: #a3aec2 !important;
+  font-size: 18px;
+}
+
+.kc-footer {
+  left: 120px;
+}
+
+.kc-number {
+  left: auto;
+  right: 120px;
+}
+
+/* Structure */
+.kc-struct {
+  left: 120px;
+  top: 150px;
+  width: 1640px;
+  padding-left: 0;
+  border-left: 0;
+}
+
+.kc-struct [data-kc-role='title'] {
+  font-family: 'Barlow Semi Condensed', system-ui, sans-serif;
+  font-size: 88px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.kc-slide--couverture .kc-struct {
+  top: 330px;
+}
+
+.kc-slide--couverture [data-kc-role='title'] {
+  font-size: 168px;
+  line-height: 0.92;
+}
+
+.kc-slide--couverture .kc-cover-subtitle {
+  margin-top: 48px;
+  color: #88c0d0;
+  font-size: 40px;
+  font-weight: 500;
+}
+
+.kc-slide--couverture .kc-cover-byline {
+  margin-top: 8px;
+  color: #a3aec2;
+  font-size: 28px;
+}
+
+.kc-slide--intercalaire {
+  background: #88c0d0 !important;
+  color: #1f2430 !important;
+}
+
+.kc-slide--intercalaire .kc-number {
+  color: #1f2430 !important;
+}
+
+.kc-slide--intercalaire .kc-struct {
+  top: 380px;
+}
+
+.kc-slide--intercalaire [data-kc-role='text'] {
+  font-size: 34px;
+  font-weight: 500;
+}
+
+.kc-slide--intercalaire [data-kc-role='title'] {
+  font-size: 220px;
+  line-height: 0.9;
+}
+
+.kc-struct-list {
+  margin-top: 56px;
+  padding-left: 1.3em;
+}
+
+.kc-struct-list li[data-kc-role] {
+  margin-bottom: 32px;
+  font-family: 'Barlow Semi Condensed', system-ui, sans-serif;
+  font-size: 68px;
+  font-weight: 600;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.kc-struct-list li::marker {
+  color: #88c0d0;
+}
+
+/* « Actions » au-dessus du filet : les deux listes partent à la même hauteur */
+.kc-struct-sub {
+  position: absolute;
+  top: -76px;
+  color: #88c0d0;
+  font-family: 'Barlow Semi Condensed', system-ui, sans-serif;
+  font-size: 40px !important;
+  font-weight: 600;
+}
+
+.kc-slide--conclusion .kc-struct-cols {
+  gap: 96px;
+  margin-top: 150px;
+}
+
+.kc-slide--conclusion .kc-struct-col {
+  position: relative;
+  border-top: 4px solid #eceff4;
+}
+
+.kc-slide--conclusion .kc-struct-col:last-child {
+  border-top-color: #88c0d0;
+}
+
+.kc-slide--conclusion .kc-struct-list {
+  margin-top: 36px;
+}
+
+.kc-slide--conclusion .kc-struct-list li {
+  font-size: 56px;
+}
+
+/* Résumé : 2 ou 3 messages, très grands, numéros dans la marge de la grille */
+.kc-slide--resume .kc-struct-list {
+  margin-top: 120px;
+  padding-left: 120px;
+}
+
+.kc-slide--resume .kc-struct-list li[data-kc-role] {
+  margin-bottom: 52px;
+  font-size: 96px;
+  line-height: 1;
+}

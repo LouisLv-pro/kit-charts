@@ -1,0 +1,33 @@
+{
+  "id": "institutionnel",
+  "name": "Institutionnel",
+  "usage": "Un comité de direction ou un conseil : colonne de lecture à gauche, preuve à droite, aplats de couleur",
+  "mode": "clair",
+  "solid": "#0E2A47",
+  "fonts": {
+    "heading": {
+      "family": "Hanken Grotesk",
+      "fallback": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    },
+    "body": {
+      "family": "Hanken Grotesk",
+      "fallback": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    },
+    "files": [
+      {
+        "family": "Hanken Grotesk",
+        "file": "polices/hanken-grotesk-latin-wght-normal.woff2",
+        "weight": "100 900"
+      }
+    ]
+  },
+  "zones": {
+    "graphique": [{ "x": 760, "y": 112, "w": 1120, "h": 820 }],
+    "graphique-commentaire": [{ "x": 760, "y": 112, "w": 1120, "h": 820 }],
+    "comparaison": [
+      { "x": 760, "y": 148, "w": 1120, "h": 380 },
+      { "x": 760, "y": 592, "w": 1120, "h": 380 }
+    ],
+    "chiffre-cle": [{ "x": 760, "y": 280, "w": 1120, "h": 520 }]
+  }
+}

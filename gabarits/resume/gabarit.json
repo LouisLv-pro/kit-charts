@@ -1,0 +1,10 @@
+{
+  "id": "resume",
+  "name": "Résumé",
+  "charts": 0,
+  "comment": "interdit",
+  "families": [],
+  "usage": "Les 1 à 3 messages à retenir, annoncés avant le détail",
+  "sources": ["primauté", "mémoire de travail (Cowan)"],
+  "fondement": "fort"
+}

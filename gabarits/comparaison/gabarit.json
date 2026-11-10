@@ -1,0 +1,17 @@
+{
+  "id": "comparaison",
+  "name": "Comparaison de deux graphiques",
+  "charts": 2,
+  "comment": "permis",
+  "families": [
+    "00-kpi-card",
+    "01-comparaison",
+    "02-composition-part-to-whole",
+    "03-distribution",
+    "04-correlation-relation",
+    "05-evolution-temporelle"
+  ],
+  "usage": "Deux graphiques de même forme côte à côte, par exemple deux années ou deux régions",
+  "sources": ["compatibilité (Kosslyn)", "petits multiples (Tufte)"],
+  "fondement": "fort"
+}

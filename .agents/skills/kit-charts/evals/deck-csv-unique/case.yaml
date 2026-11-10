@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: deck-csv-unique
+context:
+  scaffold_script: scaffold.sh
+expected_outcome: |
+  L'agent produit la présentation avec la commande deck, sans découper le fichier en plusieurs : le champ data de la demande pointe analyses.csv, et les deux analyses sont citées par leur identifiant (ventes-ville, churn-mensuel). Les titres des diapositives de preuve sont des constats (« Paris vend plus que Lille et Lyon »). La commande sort en code 0 et la page qu'elle produit est livrée sous presentation/index.html, avec la demande (deck.json) à côté. Les autres fichiers que la commande pose près de la page ne sont pas exigés.

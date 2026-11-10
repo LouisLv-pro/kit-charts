@@ -1,0 +1,27 @@
+{
+  "title": "Clients et ventes",
+  "data": "donnees.csv",
+  "sections": [
+    {
+      "title": "Clients",
+      "slides": [
+        {
+          "analysis": "ventes-ville",
+          "title": "Paris vend plus que Lille et Lyon",
+          "subtitle": "Chiffre d'affaires en k€",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "key": true
+        },
+        {
+          "analysis": "churn-mensuel",
+          "title": "Le churn recule chaque mois",
+          "subtitle": "Clients perdus, en %",
+          "polarity": "LOWER_IS_BETTER",
+          "template": "line-chart",
+          "key": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "sommaire",
+  "name": "Sommaire",
+  "charts": 0,
+  "comment": "interdit",
+  "families": [],
+  "usage": "La liste des sections, pour annoncer le plan",
+  "sources": ["signalement (Mayer)", "organisateur préalable"],
+  "fondement": "modéré"
+}

@@ -37,6 +37,7 @@ invalides » au lieu de compléter avec son exemple : `kit-charts check` le rapp
 | `height` | entier 100 à 2000 | 400 | 320 à 480 pour un graphique seul |
 | `footnote` | string | vide | Source ou note de lecture, rendue en pied de carte par tous les templates. Vide : pas de pied. Carte KPI : `formattedData.footnote` prioritaire, sinon `layout.footnote` |
 | `span` | entier 1 à 3 | 1 | Page à plusieurs graphiques seulement : nombre de colonnes occupées par ce graphique |
+| `containerId`, `canvasId` | string | tirés au hasard | Ids du DOM. `kit-charts deck` les fixe par diapositive (`diapo-4-graphique-1`) : HTML identique d'une compilation à l'autre |
 
 ## 3. `colorStrategy`
 
@@ -94,6 +95,14 @@ Le compilateur le traduit en `focusIndex` ou en rôles `focal` / `context` ; ne 
 | `slope-chart`, `multi-line-chart` | une série mise en avant |
 | Nom absent des données | erreur `FOCUS_UNKNOWN_LABEL`, avec les noms connus |
 | Autre template | avertissement `FOCUS_UNSUPPORTED`, rendu inchangé |
+
+### `valueAxis`
+
+`{ "max": 450 }` : maximum imposé à l'axe de valeur, après la création du graphique (le
+template ne change pas). Le minimum reste celui du template (0 sur un encodage par longueur).
+Posé par `kit-charts deck` sur les deux graphiques d'une comparaison (même `measure`, même
+template, encodage par longueur) pour qu'ils partagent la même échelle. Ne l'écris pas à la
+main pour « zoomer » : un maximum sous les données coupe les barres.
 
 ### `tooltip`
 

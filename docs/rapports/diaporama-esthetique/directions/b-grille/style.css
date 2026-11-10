@@ -1,0 +1,265 @@
+/*
+ * Direction B, institutionnelle (version 2). Marine #0E2A47, encre #102A43, gris #4B5A6A (7:1),
+ * colonne #F1F4F8, accent des données #2B8CBE, accent de texte #1C6A94 (sur blanc 5,9:1) et
+ * #7FC4E8 (sur marine 8:1). Une seule famille : Hanken Grotesk, 500 à 800.
+ * Principe : chaque preuve a sa colonne de lecture teintée (constat, unité, commentaire) à
+ * gauche et sa preuve à droite. Les diapositives de structure sont des aplats pleins : pas de
+ * panneau vide, pas de petit texte isolé.
+ */
+.kc-deck {
+  --chart-font-sans: 'Hanken Grotesk', system-ui, sans-serif;
+  --chart-font-mono: 'Hanken Grotesk', system-ui, sans-serif;
+}
+
+.kc-slide {
+  background: #fff !important;
+  color: #102a43 !important;
+  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+}
+
+.kc-slide::before {
+  display: none !important;
+}
+
+.kc-slide-chart .kit-charts-card {
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.kc-slide-chart .kit-charts-body {
+  height: calc(var(--zh) / 2) !important;
+}
+
+/* Preuves : colonne de lecture teintée sur les 5 premières colonnes de la grille */
+.kc-slide--graphique,
+.kc-slide--graphique-commentaire,
+.kc-slide--comparaison,
+.kc-slide--chiffre-cle {
+  background: linear-gradient(90deg, #f1f4f8 0 680px, #fff 680px) !important;
+}
+
+.kc-head {
+  left: 96px;
+  top: 112px;
+  width: 500px;
+}
+
+.kc-head [data-kc-role='title'] {
+  color: #102a43 !important;
+  font-size: 58px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+.kc-head [data-kc-role='note'] {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 4px solid #2b8cbe;
+  color: #4b5a6a;
+  font-size: 26px;
+  line-height: 1.35;
+}
+
+.kc-slide--graphique .kc-slide-chart,
+.kc-slide--graphique-commentaire .kc-slide-chart {
+  --zw: 1120px;
+  --zh: 820px;
+
+  left: 760px;
+  top: 112px;
+}
+
+.kc-slide--graphique-commentaire .kc-comment {
+  left: 96px;
+  top: 620px;
+  width: 500px;
+  color: #102a43;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Comparaison : les deux preuves l'une sous l'autre, mêmes catégories alignées verticalement */
+.kc-compare-caption {
+  left: 760px !important;
+  width: 1100px;
+  color: #1c6a94;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.kc-compare-caption--1 {
+  top: 104px;
+}
+
+.kc-compare-caption--2 {
+  top: 548px;
+}
+
+.kc-slide--comparaison .kc-slide-chart {
+  --zw: 1120px;
+  --zh: 380px;
+
+  left: 760px !important;
+}
+
+.kc-slide--comparaison .kc-slide-chart--1 {
+  top: 148px;
+}
+
+.kc-slide--comparaison .kc-slide-chart--2 {
+  top: 592px;
+}
+
+.kc-number,
+.kc-footer {
+  top: 1000px;
+  color: #4b5a6a !important;
+  font-size: 20px;
+}
+
+.kc-footer {
+  left: 96px;
+  width: 500px;
+}
+
+.kc-number {
+  left: auto;
+  right: 96px;
+}
+
+/* Structure */
+.kc-struct {
+  left: 120px;
+  top: 120px;
+  width: 1680px;
+  padding-left: 0;
+  border-left: 0;
+}
+
+.kc-struct [data-kc-role='title'] {
+  font-size: 84px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+/* Couverture et intercalaires : aplat marine plein cadre */
+.kc-slide--couverture,
+.kc-slide--intercalaire {
+  background: #0e2a47 !important;
+  color: #fff !important;
+}
+
+.kc-slide--intercalaire .kc-number {
+  color: #c9d6e3 !important;
+}
+
+.kc-slide--couverture .kc-struct {
+  top: 300px;
+}
+
+.kc-slide--couverture [data-kc-role='title'] {
+  max-width: 1400px;
+  font-size: 140px;
+  line-height: 0.95;
+}
+
+.kc-slide--couverture .kc-cover-subtitle {
+  margin-top: 64px;
+  color: #7fc4e8;
+  font-size: 44px;
+  font-weight: 700;
+}
+
+.kc-slide--couverture .kc-cover-byline {
+  margin-top: 16px;
+  color: #c9d6e3;
+  font-size: 32px;
+  font-weight: 500;
+}
+
+.kc-slide--intercalaire .kc-struct {
+  top: 380px;
+}
+
+.kc-slide--intercalaire [data-kc-role='text'] {
+  margin-bottom: 28px;
+  color: #7fc4e8;
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.kc-slide--intercalaire [data-kc-role='title'] {
+  font-size: 210px;
+  line-height: 0.9;
+}
+
+/* Résumé et conclusion : grands énoncés numérotés, qui occupent la diapositive */
+.kc-struct-list {
+  margin-top: 64px;
+  padding-left: 1.25em;
+}
+
+.kc-struct-list li[data-kc-role] {
+  margin-bottom: 36px;
+  padding-left: 12px;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.kc-struct-list li::marker {
+  color: #1c6a94;
+  font-weight: 800;
+}
+
+/* « Actions » passe au-dessus du filet : les deux listes partent à la même hauteur */
+.kc-struct-sub {
+  position: absolute;
+  top: -84px;
+  color: #1c6a94;
+  font-size: 36px !important;
+  font-weight: 800;
+}
+
+.kc-slide--conclusion .kc-struct-cols {
+  gap: 96px;
+  margin-top: 150px;
+}
+
+.kc-slide--conclusion .kc-struct-col {
+  position: relative;
+  padding-top: 8px;
+  border-top: 6px solid #102a43;
+}
+
+.kc-slide--conclusion .kc-struct-col:last-child {
+  border-top-color: #2b8cbe;
+}
+
+.kc-slide--conclusion .kc-struct-list {
+  margin-top: 32px;
+}
+
+.kc-slide--conclusion .kc-struct-list li {
+  font-size: 48px;
+}
+
+/* Résumé : 2 ou 3 messages, très grands, numéros dans la marge de la grille */
+.kc-slide--resume .kc-struct-list {
+  margin-top: 120px;
+  padding-left: 120px;
+}
+
+.kc-slide--resume .kc-struct-list li[data-kc-role] {
+  margin-bottom: 56px;
+  font-size: 76px;
+  line-height: 1.04;
+}

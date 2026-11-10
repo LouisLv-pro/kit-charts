@@ -1,0 +1,10 @@
+{
+  "id": "graphique-commentaire",
+  "name": "Constat, graphique et commentaire",
+  "charts": 1,
+  "comment": "requis",
+  "families": [],
+  "usage": "Un graphique qui demande une lecture guidée",
+  "sources": ["Mayer, contiguïté spatiale"],
+  "fondement": "fort"
+}

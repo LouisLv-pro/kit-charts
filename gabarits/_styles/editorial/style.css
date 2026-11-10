@@ -1,0 +1,279 @@
+/*
+ * Style Éditorial : un bilan lu à l'écran. Le titre-constat se lit comme un titre de presse
+ * (Newsreader), le texte courant en IBM Plex Sans, beaucoup de blanc, un filet d'accent.
+ * Couleurs : variables du thème (kc) et du diaporama (ds) seulement, jamais en dur.
+ * Tailles : trois paliers selon la densité de la diapositive (data-kc-density 1, 2, 3).
+ * Position des graphiques : style.json (zones).
+ * Ordre du fichier : base, puis règles par gabarit, puis paliers de densité.
+ */
+
+/* === Base ============================================================================== */
+.kc-slide .kc-logo {
+  left: 1640px;
+  top: 64px;
+  width: 160px;
+  height: 64px;
+  object-position: right center;
+}
+
+.kc-slide .kc-footer {
+  left: 120px;
+  top: 1000px;
+  max-width: 1300px;
+}
+
+.kc-slide .kc-number {
+  right: 120px;
+  top: 1000px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Preuves : titre-constat et sous-titre */
+.kc-slide .kc-head {
+  left: 120px;
+  top: 76px;
+  width: 1400px;
+}
+
+.kc-slide .kc-head [data-kc-role='title'] {
+  max-width: 1300px;
+  padding-bottom: 0.2em;
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.kc-slide .kc-head [data-kc-role='note'] {
+  font-size: 24px;
+}
+
+/* Commentaire : colonne à droite du graphique, sous un filet d'accent */
+.kc-slide .kc-comment {
+  left: 1360px;
+  top: 340px;
+  width: 440px;
+  padding-top: 20px;
+  border-top: 3px solid var(--ds-accent);
+  font-size: 30px;
+  line-height: 1.4;
+}
+
+/* Comparaison : une légende au-dessus de chaque graphique */
+.kc-slide .kc-compare-caption {
+  bottom: 708px;
+  width: 810px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.kc-slide .kc-compare-caption--1 {
+  left: 120px;
+}
+
+.kc-slide .kc-compare-caption--2 {
+  left: 990px;
+}
+
+/* Structure */
+.kc-slide .kc-struct {
+  left: 120px;
+  top: 150px;
+  width: 1600px;
+}
+
+.kc-slide .kc-struct [data-kc-role='title'] {
+  padding-bottom: 0.2em;
+  color: var(--ds-ink);
+  font-size: 72px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+.kc-slide .kc-cover-subtitle {
+  width: 680px;
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 4px solid var(--ds-accent);
+  font-size: 36px;
+  line-height: 1.3;
+}
+
+.kc-slide .kc-cover-byline {
+  margin-top: 14px;
+  color: var(--ds-ink-soft);
+  font-size: 26px;
+}
+
+.kc-slide .kc-struct-list {
+  margin-top: 40px;
+  padding-left: 1.2em;
+  font-size: 60px;
+}
+
+.kc-slide .kc-struct-list li {
+  margin-bottom: 0.36em;
+  padding-bottom: 0.12em;
+  padding-left: 0.25em;
+  font-family: var(--ds-font-heading);
+  font-size: inherit;
+  font-weight: 500;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.kc-slide .kc-struct-list li::marker {
+  color: var(--ds-accent-text);
+  font-family: var(--ds-font-body);
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+.kc-slide .kc-struct-sub {
+  position: absolute;
+  left: 0;
+  top: -66px;
+  color: var(--ds-accent-text);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* === Par gabarit ======================================================================= */
+
+/* Comparaison : le commentaire passe en bande sous les deux graphiques */
+.kc-slide.kc-slide--comparaison .kc-comment {
+  left: 120px;
+  top: 846px;
+  width: 1680px;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 28px;
+}
+
+/* Couverture */
+.kc-slide.kc-slide--couverture .kc-struct {
+  top: 300px;
+}
+
+.kc-slide.kc-slide--couverture .kc-struct [data-kc-role='title'] {
+  max-width: 1200px;
+  font-size: 128px;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Intercalaire */
+.kc-slide.kc-slide--intercalaire .kc-struct {
+  top: 360px;
+}
+
+.kc-slide.kc-slide--intercalaire .kc-struct [data-kc-role='text'] {
+  color: var(--ds-accent-text);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kc-slide.kc-slide--intercalaire .kc-struct [data-kc-role='title'] {
+  margin-top: 20px;
+  font-size: 150px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* Résumé : peu de lignes, très grandes */
+.kc-slide.kc-slide--resume .kc-struct-list {
+  margin-top: 80px;
+  margin-left: 110px;
+  font-size: 72px;
+}
+
+/* Conclusion : deux colonnes sous un filet */
+.kc-slide.kc-slide--conclusion .kc-struct-cols {
+  gap: 96px;
+  margin-top: 110px;
+}
+
+.kc-slide.kc-slide--conclusion .kc-struct-col {
+  position: relative;
+  border-top: 3px solid var(--ds-ink);
+}
+
+.kc-slide.kc-slide--conclusion .kc-struct-list {
+  margin-top: 36px;
+  font-size: 50px;
+}
+
+/* === Densité =========================================================================== */
+.kc-slide[data-kc-density='2'] .kc-head [data-kc-role='title'] {
+  font-size: 52px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-head [data-kc-role='title'] {
+  max-width: 1400px;
+  font-size: 44px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-head [data-kc-role='note'] {
+  font-size: 22px;
+}
+
+.kc-slide[data-kc-density='2'] .kc-comment {
+  font-size: 26px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-comment {
+  font-size: 24px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-cover-subtitle {
+  width: 1000px;
+}
+
+.kc-slide[data-kc-density='2'] .kc-struct-list {
+  font-size: 44px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-struct-list {
+  font-size: 34px;
+}
+
+.kc-slide.kc-slide--couverture[data-kc-density='2'] .kc-struct [data-kc-role='title'] {
+  font-size: 96px;
+}
+
+.kc-slide.kc-slide--couverture[data-kc-density='3'] .kc-struct [data-kc-role='title'] {
+  max-width: 1500px;
+  font-size: 72px;
+}
+
+.kc-slide.kc-slide--intercalaire[data-kc-density='2'] .kc-struct [data-kc-role='title'] {
+  font-size: 104px;
+}
+
+.kc-slide.kc-slide--intercalaire[data-kc-density='3'] .kc-struct [data-kc-role='title'] {
+  font-size: 72px;
+}
+
+.kc-slide.kc-slide--resume[data-kc-density='2'] .kc-struct-list {
+  font-size: 56px;
+}
+
+.kc-slide.kc-slide--resume[data-kc-density='3'] .kc-struct-list {
+  font-size: 44px;
+}
+
+.kc-slide.kc-slide--conclusion[data-kc-density='2'] .kc-struct-list {
+  font-size: 40px;
+}
+
+.kc-slide.kc-slide--conclusion[data-kc-density='3'] .kc-struct-list {
+  font-size: 32px;
+}

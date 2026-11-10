@@ -1,0 +1,178 @@
+/*
+ * Base commune des diapositives, dessinées en 1920x1080 (décision 0004) et mises à l'échelle par
+ * le moteur (transform: scale). Ce fichier porte la géométrie, les rôles et le retrait de la
+ * carte des graphiques. La mise en page, les tailles et les polices viennent du style choisi
+ * (gabarits/_styles/<id>/style.css, décision 0007) ; la position des graphiques vient de son
+ * style.json.
+ * Couleurs : aucune en dur. Elles sont lues dans les variables du thème (kc) et dans celles du
+ * diaporama (ds), calculées par deck-style.js avec un contraste de 4,5:1 au moins.
+ * Tailles minimales : title 44 px, text 24 px, note, number et footer 18 px.
+ */
+.kc-slide {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  box-sizing: border-box;
+  background-color: var(--ds-paper);
+  color: var(--ds-ink);
+  font-family: var(--ds-font-body);
+  font-size: 24px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.kc-slide,
+.kc-slide * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Preuves : toujours sur le fond du thème des graphiques, avec ou sans marque */
+.kc-slide--graphique,
+.kc-slide--graphique-commentaire,
+.kc-slide--comparaison,
+.kc-slide--chiffre-cle {
+  background-color: var(--kc-bg);
+  color: var(--kc-text-primary);
+}
+
+/* Rôles */
+[data-kc-role] {
+  margin: 0;
+}
+
+.kc-slide [data-kc-role='title'] {
+  font-family: var(--ds-font-heading);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.kc-slide [data-kc-role='text'] {
+  font-size: 28px;
+}
+
+.kc-slide [data-kc-role='note'] {
+  font-size: 24px;
+}
+
+.kc-slide [data-kc-role='number'],
+.kc-slide [data-kc-role='footer'] {
+  color: var(--ds-ink-soft);
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.kc-slide--graphique [data-kc-role='number'],
+.kc-slide--graphique [data-kc-role='footer'],
+.kc-slide--graphique-commentaire [data-kc-role='number'],
+.kc-slide--graphique-commentaire [data-kc-role='footer'],
+.kc-slide--comparaison [data-kc-role='number'],
+.kc-slide--comparaison [data-kc-role='footer'],
+.kc-slide--chiffre-cle [data-kc-role='number'],
+.kc-slide--chiffre-cle [data-kc-role='footer'] {
+  color: var(--ds-proof-muted);
+}
+
+/* Éléments communs : mêmes coordonnées sur toutes les diapositives d'un style */
+.kc-logo {
+  position: absolute;
+  object-fit: contain;
+}
+
+.kc-number,
+.kc-footer {
+  position: absolute;
+}
+
+/* Largeur fixe : « 4 / 12 » et « 11 / 12 » occupent la même boîte, alignée à droite */
+.kc-number {
+  width: 200px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Colonne teintée décorative : affichée par les styles qui en ont une */
+.kc-panel {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* Preuves : titre-constat et sous-titre */
+.kc-head {
+  position: absolute;
+}
+
+.kc-head [data-kc-role='title'] {
+  color: var(--ds-title);
+}
+
+.kc-head [data-kc-role='note'] {
+  color: var(--ds-proof-muted);
+}
+
+.kc-comment,
+.kc-compare-caption {
+  position: absolute;
+  color: var(--kc-text-primary);
+}
+
+.kc-comment {
+  white-space: pre-line;
+}
+
+/* Zone graphique : dessinée à demi-taille puis agrandie x2 (graduations de 22 px à l'écran) */
+.kc-slide-chart {
+  --zw: 1680px;
+  --zh: 680px;
+
+  position: absolute;
+  width: var(--zw);
+  height: var(--zh);
+  overflow: hidden;
+}
+
+.kc-chart-zoom {
+  width: calc(var(--zw) / 2);
+  height: calc(var(--zh) / 2);
+  transform: scale(2);
+  transform-origin: 0 0;
+}
+
+/* Le graphique est posé sur la page : ni carte, ni bordure, ni titre répété */
+.kc-slide-chart .kit-charts-card {
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.kc-slide-chart .kit-charts-header {
+  display: none !important;
+}
+
+/* Structure */
+.kc-struct {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.kc-struct-list {
+  margin: 0;
+}
+
+.kc-slide--conclusion .kc-struct-cols {
+  display: flex;
+}
+
+.kc-slide--conclusion .kc-struct-col {
+  flex: 1 1 0;
+  min-width: 0;
+}

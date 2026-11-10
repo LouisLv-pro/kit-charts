@@ -1,0 +1,64 @@
+{
+  "title": "Bilan commercial 2026",
+  "subtitle": "Ventes, clients et agences",
+  "author": "Équipe commerce",
+  "date": "Novembre 2026",
+  "data": "analyses",
+  "brand": "../marques/claire/marque.json",
+  "sections": [
+    {
+      "title": "Ventes",
+      "slides": [
+        {
+          "analysis": "ventes-ville",
+          "title": "Lille mène les ventes 2026",
+          "subtitle": "Chiffre d'affaires par ville",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "key": true
+        },
+        {
+          "analysis": "ca-mensuel",
+          "title": "Le chiffre d'affaires grimpe tout au long de l'année",
+          "subtitle": "Par mois",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "line-chart",
+          "comment": "La hausse est régulière. Seul le mois d'août recule, à cause des congés.",
+          "notes": "Insister sur le creux d'août.",
+          "key": true
+        }
+      ]
+    },
+    {
+      "title": "Agences",
+      "slides": [
+        {
+          "analyses": ["region-nord", "region-sud"],
+          "title": "Le Sud devance le Nord de 290 ventes",
+          "subtitle": "En k€",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "measure": "CA",
+          "captions": ["Agences du Nord", "Agences du Sud"]
+        },
+        {
+          "analysis": "kpi-mrr",
+          "title": "Le revenu récurrent atteint un niveau record",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "kpi-standard",
+          "measure": "MRR 2026",
+          "comment": "Le revenu récurrent progresse de 12,4 % en un mois."
+        },
+        {
+          "analysis": "detail-clients",
+          "title": "Trois clients font la moitié du chiffre d'affaires",
+          "subtitle": "En k€",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-horizontal",
+          "appendix": true
+        }
+      ]
+    }
+  ],
+  "conclusion": ["Étendre l'offre de Lille à Rennes", "Relancer les trois plus gros clients"]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "graphique",
+  "name": "Constat et graphique",
+  "charts": 1,
+  "comment": "interdit",
+  "families": [],
+  "usage": "Un graphique pleine largeur sous son titre-constat",
+  "sources": ["assertion-preuve (Alley)"],
+  "fondement": "fort"
+}

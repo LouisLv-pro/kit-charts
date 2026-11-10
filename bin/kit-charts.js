@@ -8,6 +8,9 @@
  *   kit-charts make <données.csv|json> --title "..." --polarity X [options]  (tout en un appel)
  *   kit-charts update output/<slug> [--data ...] [--title ...]                 (refait sans repartir de zéro)
  *   kit-charts export <page.html> [--format png,svg,pdf]
+ *   kit-charts deck deck.json [-o output/<slug>] [--offline] [--no-check] [--force] [--json]  (diaporama)
+ *   kit-charts describe-deck [--json]
+ *   kit-charts brand check marque.json [--theme X] [--json]
  *   kit-charts recommend <data.json> [--intent <intention>] [--json]
  *   kit-charts describe <templateId> [--json]
  *   kit-charts init-spec <templateId> [--data <data.json>] [-o output/<slug>/spec.json]
@@ -35,6 +38,9 @@ En un appel (recommandé) :
   make <données> --title T --polarity P   Données -> template -> page -> audit -> rendu (-> export)
   update <output/slug> [--data D]         Refait un graphique : nouvelles données, titre, export...
   export <page.html> [--format png,svg,pdf]  Export image ou PDF (Chrome)
+  deck deck.json [-o D] [--offline]       Diaporama HTML 16:9 : analyses -> graphiques, structure, contrôles
+  describe-deck                           Contrat de deck.json, gabarits et règles, en bref
+  brand check marque.json [--theme X]     Contrôle d'une marque seule (couleurs, contraste, logo)
 
 Options de make et update :
   --title T --subtitle S --footnote F     Titre (le constat), unité et période, source
@@ -407,6 +413,10 @@ function main() {
       return delegate('validate-chart.js', args);
     }
     case 'check': return delegate('render-check.js', args);
+    // Diaporama : exitCode plutôt que exit, pour ne pas couper une longue sortie --json.
+    case 'deck': return require(path.join(SCRIPTS, 'deck.js')).runDeck(args).then(code => { process.exitCode = code; }, err => fail(err.stack || err.message));
+    case 'describe-deck': process.exitCode = require(path.join(SCRIPTS, 'deck.js')).runDescribeDeck(args); return;
+    case 'brand': process.exitCode = require(path.join(SCRIPTS, 'deck.js')).runBrand(args); return;
     case 'describe': return describe(args);
     case 'init-spec': return initSpec(args);
     case 'install-skill': return installSkill(args);

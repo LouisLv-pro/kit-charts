@@ -218,14 +218,30 @@ function prepareChart(userSpec, options = {}) {
   // Les JSON sérialisés dans <script> ont leurs < en < : aucune donnée ne peut fermer le bloc.
 
   // Construction du script d'initialisation
-  const serializedData = renderData ? JSON.stringify(renderData, null, 2).replace(/</g, '\\u003c') : 'null';
-  const serializedOptions = JSON.stringify(chartOpts, null, 2).replace(/</g, '\\u003c');
-  const serializedTheme = JSON.stringify(themeName).replace(/</g, '\\u003c');
+  const serializedData = renderData ? scriptJson(renderData) : 'null';
+  const serializedOptions = scriptJson(chartOpts);
+  const serializedTheme = scriptJson(themeName);
 
   // Cible du rendu : les tableaux s'hydratent dans {{TABLE_ID}}, les cartes KPI dessinent
   // leur propre carte dans le conteneur (renderCard, comme les previews), le reste sur le canvas.
   const isTable = htmlTemplateContent.includes('{{TABLE_ID}}');
-  const tableId = generateId(`kc-table-${templateId}`);
+  // Ids fixés par l'appelant (diaporama) : HTML identique d'une compilation à l'autre.
+  const tableId = layout.containerId ? `${containerId}-table` : generateId(`kc-table-${templateId}`);
+
+  // Échelle commune (comparaison d'un diaporama) : maximum imposé à l'axe de valeur après
+  // création, sans toucher au template. Le minimum reste celui du template (0, Y=0).
+  const valueAxisMax = rawSpec.cognitiveFeatures && rawSpec.cognitiveFeatures.valueAxis && rawSpec.cognitiveFeatures.valueAxis.max;
+  const valueAxisScript = typeof valueAxisMax === 'number' && isFinite(valueAxisMax)
+    ? `
+    const sharedChart = canvas && typeof Chart !== 'undefined' && Chart.getChart ? Chart.getChart(canvas) : null;
+    if (sharedChart && sharedChart.options && sharedChart.options.scales) {
+      const valueAxis = sharedChart.options.indexAxis === 'y' ? 'x' : 'y';
+      if (sharedChart.options.scales[valueAxis]) {
+        sharedChart.options.scales[valueAxis].max = ${JSON.stringify(valueAxisMax)};
+        sharedChart.update('none');
+      }
+    }`
+    : '';
   const renderTargetId = isTable ? tableId : canvasId;
   domFragment = domFragment.replace(/\{\{TABLE_ID\}\}/g, tableId);
 
@@ -260,7 +276,7 @@ function prepareChart(userSpec, options = {}) {
     } else {
       throw new Error('module du template ${templateId} introuvable');
     }
-    window['chart_${templateId.replace(/[^a-zA-Z0-9]/g, '_')}'] = result;
+    window['chart_${templateId.replace(/[^a-zA-Z0-9]/g, '_')}'] = result;${valueAxisScript}
 
     const earlyErrors = window.__kcErrors || [];
     const invalid = container && container.querySelector('[data-kc-invalid]');
@@ -334,8 +350,16 @@ function vendorScriptTag(url, offline) {
 /**
  * Assemble une page HTML autonome autour d'un ou plusieurs graphiques préparés.
  * Moteur de thèmes, fonctions statistiques et code de chaque template ne sont inclus qu'une fois.
+ * `shell: 'diaporama'` remplace le CSS du body et du conteneur (page plein écran, sans marge ni
+ * défilement) ; `extraScripts` (code JS, inclus après les templates) et `afterInit` (code lancé
+ * après l'initialisation des graphiques) servent au moteur du diaporama. `ready` (expression JS
+ * d'une promesse) retarde l'initialisation des graphiques jusqu'à sa résolution, par exemple le
+ * temps que les polices intégrées soient prêtes ; sans lui, la page est inchangée.
+ * @param {{title: string, tokens: Object, charts: Object[], bodyHtml: string, offline?: boolean, maxWidth?: number,
+ *   extraCss?: string, shell?: string, extraScripts?: string[], afterInit?: string, ready?: string}} page
  */
-function assemblePage({ title, tokens, charts, bodyHtml, offline, maxWidth, extraCss }) {
+function assemblePage({ title, tokens, charts, bodyHtml, offline, maxWidth, extraCss, shell, extraScripts, afterInit, ready }) {
+  const deckShell = shell === 'diaporama';
   const themeTokensContent = readFileSafe('themes/theme-tokens.js');
   const statHelpersContent = fs.existsSync(STATS_PATH) ? readFileSafe('themes/stat-helpers.js') : '';
 
@@ -358,6 +382,44 @@ function assemblePage({ title, tokens, charts, bodyHtml, offline, maxWidth, extr
   });
   const needsAtlas = charts.some(c => c.needsAtlas) && WORLD_ATLAS_CODE;
   const initScripts = charts.map(c => c.initScriptContent).join('\n');
+  const initBody = `${initScripts}${afterInit ? `\n      ${afterInit}` : ''}`;
+  const inlineScript = code => `  <script>\n${String(code).replace(/<\/script/gi, '<\\/script')}\n  </script>`;
+  const extraScriptTags = (extraScripts || []).map(inlineScript).join('\n');
+  const shellCss = deckShell
+    ? `
+    body {
+      font-family: var(--kc-font-family);
+      background-color: var(--kc-bg);
+      color: var(--kc-text-primary);
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }`
+    : `
+    body {
+      font-family: var(--kc-font-family);
+      background-color: var(--kc-bg);
+      color: var(--kc-text-primary);
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .kit-charts-standalone-container {
+      width: 100%;
+      max-width: ${maxWidth || 900}px;
+      margin: 0 auto;
+    }
+    /* Téléphone : marge de page réduite, la place va au graphique */
+    @media (max-width: 520px) {
+      body { padding: 0.75rem; }
+    }`;
+  const body = deckShell ? bodyHtml : `<div class="kit-charts-standalone-container">\n    ${bodyHtml}\n  </div>`;
 
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -381,28 +443,7 @@ function assemblePage({ title, tokens, charts, bodyHtml, offline, maxWidth, extr
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-    }
-    body {
-      font-family: var(--kc-font-family);
-      background-color: var(--kc-bg);
-      color: var(--kc-text-primary);
-      padding: 2rem;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-    .kit-charts-standalone-container {
-      width: 100%;
-      max-width: ${maxWidth || 900}px;
-      margin: 0 auto;
-    }
-    /* Téléphone : marge de page réduite, la place va au graphique */
-    @media (max-width: 520px) {
-      body { padding: 0.75rem; }
-    }${extraCss || ''}
+    }${shellCss}${extraCss || ''}
     @media (prefers-reduced-motion: reduce) {
       * {
         animation-duration: 0.01ms !important;
@@ -437,16 +478,14 @@ ${needsAtlas ? `
 ${WORLD_ATLAS_CODE}
   </script>` : ''}
 
-${templateScripts.join('\n')}
+${templateScripts.join('\n')}${extraScriptTags ? `\n${extraScriptTags}` : ''}
 </head>
 <body>
-  <div class="kit-charts-standalone-container">
-    ${bodyHtml}
-  </div>
+  ${body}
 
   <script>
     document.addEventListener('DOMContentLoaded', function() {
-      ${initScripts}
+      ${ready ? `var run = function() {\n      ${initBody}\n      };\n      (${ready}).then(run, run);` : initBody}
     });
   </script>
 </body>
@@ -670,6 +709,19 @@ function compilePage(pageSpec, options = {}) {
 }
 
 /**
+ * JSON sûr dans un <script> : < et > en < et > (aucune donnée ne ferme le bloc ni ne
+ * forme une balise), U+2028 et U+2029 échappés (fins de ligne pour JavaScript).
+ */
+function scriptJson(value) {
+  return JSON.stringify(value, null, 2)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(LINE_SEPARATORS, c => (c === LS ? '\\u2028' : '\\u2029'));
+}
+const LS = String.fromCharCode(0x2028);
+const LINE_SEPARATORS = new RegExp(`[${LS}${String.fromCharCode(0x2029)}]`, 'g');
+
+/**
  * Échappe les caractères HTML dangereux
  */
 function escapeHtml(str) {
@@ -856,6 +908,9 @@ module.exports = {
   compilePage,
   validatePageSpec,
   prepareChart,
+  assemblePage,
+  themeCssVars,
+  escapeHtml,
   loadRegistry,
   loadThemeModule
 };

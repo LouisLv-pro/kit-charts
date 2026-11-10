@@ -1,0 +1,63 @@
+{
+  "title": "Revue trimestrielle",
+  "subtitle": "Trois parties",
+  "data": "../complet/analyses",
+  "sections": [
+    {
+      "title": "Ventes",
+      "slides": [
+        {
+          "analysis": "ventes-ville",
+          "title": "Lille mène les ventes 2026",
+          "subtitle": "Chiffre d'affaires en k€",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "key": true
+        }
+      ]
+    },
+    {
+      "title": "Évolution",
+      "slides": [
+        {
+          "analysis": "ca-mensuel",
+          "title": "Le chiffre d'affaires grimpe tout au long de l'année",
+          "subtitle": "Par mois, en k€",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "line-chart",
+          "key": true
+        }
+      ]
+    },
+    {
+      "title": "Agences",
+      "slides": [
+        {
+          "analysis": "region-nord",
+          "title": "Roubaix pèse un tiers des ventes du Nord",
+          "subtitle": "En k€",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "measure": "CA"
+        },
+        {
+          "analysis": "region-sud",
+          "title": "Marseille pèse plus du tiers des ventes du Sud",
+          "subtitle": "En k€",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "measure": "CA"
+        },
+        {
+          "analysis": "detail-clients",
+          "title": "Trois clients font la moitié du chiffre d'affaires",
+          "subtitle": "En k€",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-horizontal",
+          "appendix": true
+        }
+      ]
+    }
+  ],
+  "conclusion": ["Soutenir les agences du Nord"]
+}

@@ -1,0 +1,56 @@
+{
+  "title": "Bilan commercial 2026",
+  "subtitle": "Comité de direction",
+  "author": "Direction commerciale",
+  "date": "Novembre 2026",
+  "data": "analyses/",
+  "sections": [
+    {
+      "title": "Ventes",
+      "slides": [
+        {
+          "analysis": "ventes-ville",
+          "title": "Lille mène les ventes 2026 avec 4,8 M€",
+          "subtitle": "Chiffre d'affaires 2026 par ville, en M€",
+          "polarity": "HIGHER_IS_BETTER",
+          "measure": "CA",
+          "key": true
+        },
+        {
+          "analysis": "ca-mensuel",
+          "title": "Le CA progresse de 18 % sur l'année",
+          "subtitle": "Chiffre d'affaires mensuel 2026, en M€",
+          "polarity": "HIGHER_IS_BETTER",
+          "intent": "evolution",
+          "comment": "Le creux d'août est saisonnier. La reprise de septembre tient jusqu'en décembre.",
+          "notes": "Rappeler que la cible annuelle était de +12 %."
+        }
+      ]
+    },
+    {
+      "title": "Villes",
+      "slides": [
+        {
+          "analyses": ["ventes-ville-2025", "ventes-ville"],
+          "captions": ["2025", "2026"],
+          "title": "Lille gagne 1,2 M€ en un an, les autres villes stagnent",
+          "subtitle": "Chiffre d'affaires par ville, en M€",
+          "polarity": "HIGHER_IS_BETTER",
+          "measure": "CA ville"
+        },
+        {
+          "analysis": "churn-mensuel",
+          "title": "Le churn baisse depuis mars",
+          "subtitle": "Clients perdus chaque mois, en %",
+          "polarity": "LOWER_IS_BETTER",
+          "intent": "evolution",
+          "key": true
+        }
+      ]
+    }
+  ],
+  "conclusion": [
+    "Ouvrir une deuxième agence dans le Nord",
+    "Étendre l'offre fidélité aux sept villes"
+  ]
+}

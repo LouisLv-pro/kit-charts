@@ -33,3 +33,14 @@ retenu est en gras et les synonymes à éviter sont signalés.
 - **skill** : le dossier `.agents/skills/kit-charts/` (workflow en 7 étapes, références, scripts, registre, evals). Installé sous `.claude/skills/kit-charts/` par `install-skill`.
 - **agent dataviz** : l'agent unique (`.agents/agents/dataviz.md`) qui qualifie, construit et audite. À éviter : « sous-agent », « agent designer » (anciens rôles supprimés).
 - **eval** : un cas d'évaluation du skill dans `.agents/skills/kit-charts/evals/<cas>/` : un prompt, un résultat attendu, des critères de notation. À éviter : « test » (un test est dans `test/`).
+- **diaporama** : la présentation complète, décrite par `deck.json` et compilée par `kit-charts deck` en un `index.html`. À éviter : « deck » en français courant (réservé au nom du fichier et de la commande), « présentation » seul.
+- **diapositive** : une page 16:9 du diaporama, dessinée en 1920×1080 px. À éviter : « slide » dans les textes visibles.
+- **gabarit** : une mise en page de diapositive codée à l'avance, dans `gabarits/<id>/`. Hors registre, hors snapshots. À éviter : « layout » (réservé au champ `layout` des specs), « template » (c'est un graphique).
+- **marque** : couleurs, polices et logo d'une entreprise, dans `marque.json`. Elle habille la diapositive, jamais les graphiques. À éviter : « thème » (réservé aux 8 thèmes cognitifs), « brand » hors du nom du champ et de la commande.
+- **style** : l'habillage complet des diapositives (mise en page, échelle typographique, polices par défaut, aplats), dans `gabarits/_styles/<id>/`. Trois styles : `editorial`, `institutionnel`, `projection`. Choisi une fois dans `marque.json`. À éviter : « thème » (couleurs des graphiques), « direction » (mot des maquettes), « mode ».
+- **analyse** : un jeu de données déjà calculé, identifié par un id (`ventes-ville`) : un fichier d'un dossier, ou les lignes d'un CSV unique qui portent cet id dans la colonne `analysis`.
+- **diapositive de preuve** : une diapositive qui porte un ou deux graphiques. Les autres (couverture, résumé, sommaire, intercalaire, conclusion) sont des **diapositives de structure**, ajoutées par le CLI.
+- **titre-constat** : un titre qui énonce ce que montre le graphique (« Lille mène les ventes 2026 »), pas son sujet (« Ventes par ville »). Contrôlé par la règle `TITLE_IS_TOPIC`. À éviter : « titre-assertion ».
+- **fil rouge** : les titres des diapositives `key`, dans l'ordre, repris par le résumé et la conclusion. À éviter : « messages clés ».
+- **mesure** : la grandeur montrée par une diapositive de preuve (champ `measure`), par exemple « CA ».
+- **diapositive lourde** : une diapositive de preuve à forte charge : deux graphiques, plus de 7 catégories, plus de 3 séries, ou un template de flux, hiérarchie, carte ou tableau.

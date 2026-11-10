@@ -1,0 +1,238 @@
+/*
+ * Direction A, éditorial. Encre #1B2333, gris #5E6B7E, filet #D9DEE5, papier #FFFFFF,
+ * accent #1C6A94 (teinte de la mise en avant des graphiques, assombrie pour le texte : 5,9:1).
+ * Titres : Newsreader (serif de presse). Texte et chiffres : IBM Plex Sans.
+ * Principe : le titre-constat est un titre de presse ; tout le reste se tait.
+ */
+.kc-deck {
+  --chart-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --chart-font-mono: 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+.kc-slide {
+  background: #fff !important;
+  color: #1b2333 !important;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+.kc-slide::before {
+  display: none !important;
+}
+
+/* Graphique posé sur la page, sans carte */
+.kc-slide-chart .kit-charts-card {
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.kc-slide-chart .kit-charts-body {
+  height: calc(var(--zh) / 2) !important;
+}
+
+/* Titre-constat */
+.kc-head {
+  left: 120px;
+  top: 76px;
+  width: 1400px;
+}
+
+.kc-head [data-kc-role='title'] {
+  max-width: 1300px;
+  color: #1b2333 !important;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+}
+
+.kc-head [data-kc-role='note'] {
+  margin-top: 18px;
+  color: #5e6b7e;
+  font-size: 24px;
+}
+
+.kc-slide--graphique .kc-slide-chart {
+  --zw: 1680px;
+  --zh: 680px;
+
+  left: 120px;
+  top: 270px;
+}
+
+.kc-slide--graphique-commentaire .kc-slide-chart {
+  --zw: 1140px;
+  --zh: 680px;
+
+  left: 120px;
+  top: 270px;
+}
+
+.kc-slide--graphique-commentaire .kc-comment {
+  left: 1360px;
+  top: 340px;
+  width: 440px;
+  padding-top: 20px;
+  border-top: 3px solid #1c6a94;
+  color: #2f3a4c;
+  font-size: 30px;
+  line-height: 1.4;
+}
+
+.kc-compare-caption {
+  top: 330px;
+  color: #1b2333;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.kc-compare-caption--1,
+.kc-slide--comparaison .kc-slide-chart--1 {
+  left: 120px;
+}
+
+.kc-compare-caption--2,
+.kc-slide--comparaison .kc-slide-chart--2 {
+  left: 990px;
+}
+
+.kc-slide--comparaison .kc-slide-chart {
+  --zw: 810px;
+  --zh: 560px;
+
+  top: 386px;
+}
+
+.kc-number,
+.kc-footer {
+  top: 1000px;
+  color: #5e6b7e !important;
+  font-size: 18px;
+}
+
+.kc-footer {
+  left: 120px;
+}
+
+.kc-number {
+  left: auto;
+  right: 120px;
+}
+
+/* Structure : même papier, la typographie fait la page */
+.kc-struct {
+  left: 120px;
+  top: 150px;
+  width: 1600px;
+  padding-left: 0;
+  border-left: 0;
+}
+
+.kc-struct [data-kc-role='title'] {
+  font-family: Newsreader, Georgia, serif;
+  font-size: 72px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.kc-slide--couverture .kc-struct {
+  top: 300px;
+}
+
+.kc-slide--couverture [data-kc-role='title'] {
+  max-width: 1200px;
+  font-size: 128px;
+  line-height: 0.98;
+}
+
+.kc-slide--couverture .kc-cover-subtitle {
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 4px solid #1c6a94;
+  width: 680px;
+  font-size: 36px;
+}
+
+.kc-slide--couverture .kc-cover-byline {
+  margin-top: 12px;
+  color: #5e6b7e;
+  font-size: 26px;
+}
+
+.kc-slide--intercalaire .kc-struct {
+  top: 360px;
+}
+
+.kc-slide--intercalaire [data-kc-role='text'] {
+  color: #1c6a94;
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.kc-slide--intercalaire [data-kc-role='title'] {
+  font-size: 150px;
+  line-height: 1;
+}
+
+.kc-struct-list {
+  margin-top: 64px;
+  padding-left: 1.4em;
+}
+
+.kc-struct-list li[data-kc-role] {
+  margin-bottom: 32px;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 60px;
+  font-weight: 500;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.kc-struct-list li::marker {
+  color: #1c6a94;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 600;
+}
+
+/* « Actions » au-dessus du filet : les deux listes partent à la même hauteur */
+.kc-struct-sub {
+  position: absolute;
+  top: -72px;
+  color: #1c6a94;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 30px !important;
+  font-weight: 600;
+}
+
+.kc-slide--conclusion .kc-struct-cols {
+  gap: 96px;
+  margin-top: 140px;
+}
+
+.kc-slide--conclusion .kc-struct-col {
+  position: relative;
+  border-top: 3px solid #1b2333;
+}
+
+.kc-slide--conclusion .kc-struct-list {
+  margin-top: 36px;
+}
+
+.kc-slide--conclusion .kc-struct-list li {
+  font-size: 50px;
+}
+
+/* Résumé : 2 ou 3 messages, très grands, numéros dans la marge de la grille */
+.kc-slide--resume .kc-struct-list {
+  margin-top: 120px;
+  padding-left: 120px;
+}
+
+.kc-slide--resume .kc-struct-list li[data-kc-role] {
+  margin-bottom: 56px;
+  font-size: 80px;
+  line-height: 1.04;
+}

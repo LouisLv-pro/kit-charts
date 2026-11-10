@@ -12,6 +12,9 @@ test/__snapshots__/
 test/fixtures/
 .agents/skills/kit-charts/registry.json
 themes/world-atlas-110m.json
+# Rapports : sorties brutes des bancs d'essai et pages produites par les modèles comparés.
+docs/rapports/**/resultats/
+docs/rapports/**/exemples/
 
 # Code existant pas encore au format Prettier (299 fichiers sur 349 au 2026-11-04).
 # Migration dossier par dossier, chacun dans un commit dédié sans autre changement, après la

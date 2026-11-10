@@ -1,0 +1,13 @@
+{
+  "name": "Acme",
+  "isDark": false,
+  "colors": {
+    "primary": "#0B3D91",
+    "accent": "#F2A900",
+    "text": "#1A1A1A",
+    "background": "#FFFFFF"
+  },
+  "fonts": { "heading": "Montserrat", "body": "Inter" },
+  "logo": { "light": "logo.svg", "dark": "logo-blanc.svg" },
+  "footer": "Confidentiel"
+}

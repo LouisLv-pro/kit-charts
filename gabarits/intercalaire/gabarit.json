@@ -1,0 +1,10 @@
+{
+  "id": "intercalaire",
+  "name": "Intercalaire",
+  "charts": 0,
+  "comment": "interdit",
+  "families": [],
+  "usage": "Annonce une nouvelle section (Partie 2 sur 3) ou l'annexe",
+  "sources": ["segmentation", "signalement (Mayer)"],
+  "fondement": "modéré"
+}

@@ -1,0 +1,336 @@
+/*
+ * Style Institutionnel : un comité de direction. Une colonne de lecture teintée à gauche (titre,
+ * sous-titre, commentaire), la preuve à droite, des aplats de couleur pour la couverture et les
+ * intercalaires. Une seule police, Hanken Grotesk, en graisses fortes.
+ * Couleurs : variables du thème (kc) et du diaporama (ds) seulement, jamais en dur.
+ * Tailles : trois paliers selon la densité de la diapositive (data-kc-density 1, 2, 3).
+ * Position des graphiques : style.json (zones).
+ * Ordre du fichier : base, puis règles par gabarit, puis paliers de densité.
+ */
+
+/* === Base ============================================================================== */
+
+/* Colonne de lecture des preuves */
+.kc-slide .kc-panel {
+  display: block;
+  width: 700px;
+  height: 1080px;
+  background-color: var(--ds-panel);
+}
+
+/* Le logo garde la même boîte partout : sur un aplat, elle devient une pastille claire */
+.kc-slide .kc-logo {
+  left: 82px;
+  top: 26px;
+  box-sizing: border-box;
+  width: 208px;
+  height: 72px;
+  padding: 10px 14px;
+  object-position: left center;
+}
+
+.kc-slide .kc-footer {
+  left: 96px;
+  top: 984px;
+  width: 520px;
+}
+
+.kc-slide .kc-number {
+  right: 96px;
+  top: 1000px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Preuves : titre-constat et sous-titre dans la colonne */
+.kc-slide .kc-head {
+  left: 96px;
+  top: 124px;
+  width: 520px;
+}
+
+.kc-slide .kc-head::before {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 8px;
+  margin-bottom: 28px;
+  background-color: var(--ds-accent);
+}
+
+.kc-slide .kc-head [data-kc-role='title'] {
+  padding-bottom: 0.2em;
+  color: var(--ds-panel-title);
+  font-size: 58px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+
+  /* Césure pour les mots longs seulement (12 lettres et plus) : jamais « de-puis » */
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 4;
+  text-wrap: balance;
+}
+
+.kc-slide .kc-head [data-kc-role='note'] {
+  margin-top: 12px;
+  color: var(--ds-panel-muted);
+  font-size: 26px;
+}
+
+/* Commentaire : en bas de la colonne, aligné sur le bas du graphique */
+.kc-slide .kc-comment {
+  left: 96px;
+  bottom: 148px;
+  width: 520px;
+  color: var(--ds-panel-ink);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Comparaison : deux graphiques l'un sous l'autre, chacun sous sa légende */
+.kc-slide .kc-compare-caption {
+  left: 760px;
+  width: 1100px;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.kc-slide .kc-compare-caption--1 {
+  bottom: 942px;
+}
+
+.kc-slide .kc-compare-caption--2 {
+  bottom: 498px;
+}
+
+/* Structure */
+.kc-slide .kc-struct {
+  left: 96px;
+  top: 150px;
+  width: 1680px;
+}
+
+.kc-slide .kc-struct [data-kc-role='title'] {
+  padding-bottom: 0.2em;
+  color: var(--ds-ink);
+  font-size: 84px;
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.kc-slide .kc-cover-subtitle {
+  max-width: 1200px;
+  margin-top: 36px;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.kc-slide .kc-cover-subtitle::before {
+  content: '';
+  display: block;
+  width: 96px;
+  height: 8px;
+  margin-bottom: 36px;
+  background-color: var(--ds-accent);
+}
+
+.kc-slide .kc-cover-byline {
+  margin-top: 16px;
+  font-size: 32px;
+  font-weight: 500;
+}
+
+.kc-slide .kc-struct-list {
+  margin-top: 40px;
+  padding-left: 1.25em;
+  font-size: 56px;
+}
+
+.kc-slide .kc-struct-list li {
+  margin-bottom: 0.36em;
+  padding-bottom: 0.12em;
+  padding-left: 0.2em;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+.kc-slide .kc-struct-list li::marker {
+  color: var(--ds-accent-text);
+  font-weight: 800;
+}
+
+.kc-slide .kc-struct-sub {
+  position: absolute;
+  left: 0;
+  top: -80px;
+  color: var(--ds-accent-text);
+  font-size: 36px;
+  font-weight: 800;
+}
+
+/* === Par gabarit ======================================================================= */
+
+/* Preuves : le pied est posé sur la colonne teintée, il prend la couleur lisible dessus */
+.kc-slide.kc-slide--graphique .kc-footer,
+.kc-slide.kc-slide--graphique-commentaire .kc-footer,
+.kc-slide.kc-slide--comparaison .kc-footer,
+.kc-slide.kc-slide--chiffre-cle .kc-footer {
+  color: var(--ds-panel-muted);
+}
+
+/* Couverture et intercalaire : aplat de couleur, tout le texte dans la couleur lisible dessus */
+.kc-slide.kc-slide--couverture,
+.kc-slide.kc-slide--intercalaire {
+  background-color: var(--ds-solid);
+  color: var(--ds-on-solid);
+}
+
+.kc-slide.kc-slide--couverture .kc-logo,
+.kc-slide.kc-slide--intercalaire .kc-logo {
+  background-color: var(--ds-paper);
+}
+
+.kc-slide.kc-slide--couverture .kc-footer,
+.kc-slide.kc-slide--intercalaire .kc-footer,
+.kc-slide.kc-slide--intercalaire .kc-number,
+.kc-slide.kc-slide--couverture .kc-cover-byline {
+  color: var(--ds-on-solid);
+}
+
+.kc-slide.kc-slide--couverture .kc-struct {
+  top: 300px;
+}
+
+.kc-slide.kc-slide--couverture .kc-struct [data-kc-role='title'] {
+  max-width: 1500px;
+  color: var(--ds-on-solid);
+  font-size: 140px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.kc-slide.kc-slide--intercalaire .kc-struct {
+  top: 360px;
+}
+
+.kc-slide.kc-slide--intercalaire .kc-struct [data-kc-role='text'] {
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.kc-slide.kc-slide--intercalaire .kc-struct [data-kc-role='title'] {
+  margin-top: 24px;
+  color: var(--ds-on-solid);
+  font-size: 160px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* Sommaire, résumé, conclusion : une bande de couleur sur le bord gauche */
+.kc-slide.kc-slide--sommaire::before,
+.kc-slide.kc-slide--resume::before,
+.kc-slide.kc-slide--conclusion::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 1080px;
+  background-color: var(--ds-solid);
+}
+
+.kc-slide.kc-slide--resume .kc-struct-list {
+  margin-top: 80px;
+  margin-left: 120px;
+  font-size: 76px;
+}
+
+.kc-slide.kc-slide--conclusion .kc-struct-cols {
+  gap: 96px;
+  margin-top: 120px;
+}
+
+.kc-slide.kc-slide--conclusion .kc-struct-col {
+  position: relative;
+  border-top: 6px solid var(--ds-ink);
+}
+
+.kc-slide.kc-slide--conclusion .kc-struct-col:last-child {
+  border-top-color: var(--ds-accent);
+}
+
+.kc-slide.kc-slide--conclusion .kc-struct-list {
+  margin-top: 32px;
+  font-size: 48px;
+}
+
+/* === Densité =========================================================================== */
+.kc-slide[data-kc-density='2'] .kc-head [data-kc-role='title'] {
+  font-size: 50px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-head [data-kc-role='title'] {
+  font-size: 44px;
+}
+
+.kc-slide[data-kc-density='2'] .kc-head [data-kc-role='note'] {
+  font-size: 24px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-head [data-kc-role='note'] {
+  font-size: 22px;
+}
+
+.kc-slide[data-kc-density='2'] .kc-comment {
+  font-size: 28px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-comment {
+  font-size: 24px;
+}
+
+.kc-slide[data-kc-density='2'] .kc-struct-list {
+  font-size: 44px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-struct-list {
+  font-size: 34px;
+}
+
+.kc-slide.kc-slide--couverture[data-kc-density='2'] .kc-struct [data-kc-role='title'] {
+  font-size: 100px;
+}
+
+.kc-slide.kc-slide--couverture[data-kc-density='3'] .kc-struct [data-kc-role='title'] {
+  font-size: 72px;
+}
+
+.kc-slide.kc-slide--intercalaire[data-kc-density='2'] .kc-struct [data-kc-role='title'] {
+  font-size: 112px;
+}
+
+.kc-slide.kc-slide--intercalaire[data-kc-density='3'] .kc-struct [data-kc-role='title'] {
+  font-size: 80px;
+}
+
+.kc-slide.kc-slide--resume[data-kc-density='2'] .kc-struct-list {
+  font-size: 54px;
+}
+
+.kc-slide.kc-slide--resume[data-kc-density='3'] .kc-struct-list {
+  font-size: 44px;
+}
+
+.kc-slide.kc-slide--conclusion[data-kc-density='2'] .kc-struct-list {
+  font-size: 40px;
+}
+
+.kc-slide.kc-slide--conclusion[data-kc-density='3'] .kc-struct-list {
+  font-size: 32px;
+}

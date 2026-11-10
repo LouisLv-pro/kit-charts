@@ -1,0 +1,35 @@
+{
+  "id": "editorial",
+  "name": "Éditorial",
+  "usage": "Un bilan lu à l'écran ou envoyé par courriel : le titre-constat se lit comme un titre de presse",
+  "mode": "clair",
+  "fonts": {
+    "heading": { "family": "Newsreader", "fallback": "Georgia, 'Times New Roman', serif" },
+    "body": {
+      "family": "IBM Plex Sans",
+      "fallback": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    },
+    "files": [
+      {
+        "family": "Newsreader",
+        "file": "polices/newsreader-latin-wght-normal.woff2",
+        "weight": "200 800"
+      },
+      {
+        "family": "IBM Plex Sans",
+        "file": "polices/ibm-plex-sans-latin-wght-normal.woff2",
+        "weight": "100 700"
+      }
+    ]
+  },
+  "commentBand": 120,
+  "zones": {
+    "graphique": [{ "x": 120, "y": 270, "w": 1680, "h": 680 }],
+    "graphique-commentaire": [{ "x": 120, "y": 270, "w": 1140, "h": 680 }],
+    "comparaison": [
+      { "x": 120, "y": 386, "w": 810, "h": 560 },
+      { "x": 990, "y": 386, "w": 810, "h": 560 }
+    ],
+    "chiffre-cle": [{ "x": 120, "y": 300, "w": 1140, "h": 520 }]
+  }
+}

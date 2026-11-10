@@ -213,6 +213,31 @@ function getContrastRatio(color1, color2) {
   return (brightest + 0.05) / (darkest + 0.05);
 }
 
+/**
+ * Distance ΔE76 (CIELAB, blanc de référence D65) entre deux couleurs hexadécimales.
+ */
+function deltaE76(hexA, hexB) {
+  const toLab = hex => {
+    const { r, g, b } = parseColor(hex);
+    const lin = v => {
+      const c = v / 255;
+      return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    };
+    const [R, G, B] = [lin(r), lin(g), lin(b)];
+    const xyz = [
+      (0.4124564 * R + 0.3575761 * G + 0.1804375 * B) / 0.95047,
+      0.2126729 * R + 0.7151522 * G + 0.072175 * B,
+      (0.0193339 * R + 0.119192 * G + 0.9503041 * B) / 1.08883
+    ];
+    const f = t => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
+    const [fx, fy, fz] = xyz.map(f);
+    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+  };
+  const a = toLab(hexA);
+  const b = toLab(hexB);
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
 // ============================================================================
 // 2. ENSEMBLES DE RÈGLES COGNITIVES & PERCEPTIVES
 // ============================================================================
@@ -950,6 +975,17 @@ function validateChartFile(filePath, options = {}) {
     }
   }
 
+  // Page de diaporama : N graphiques, un audit par graphique déjà fait par `kit-charts deck`.
+  // En auditer un seul sur N tromperait : on renvoie vers deck-resolu.json.
+  if ((ext === '.html' || ext === '.htm') && /\bdata-kc-deck\b/.test(content)) {
+    const resolu = path.join(path.dirname(absPath), 'deck-resolu.json');
+    const report = buildReport([], []);
+    report.summary = `Page de diaporama : l'audit de chaque graphique est dans ${resolu} (champ audit de chaque diapositive). Pour refaire l'audit, relancer kit-charts deck deck.json.`;
+    report.targetFile = absPath;
+    report.deckResolu = resolu;
+    return report;
+  }
+
   // Cas 2 : Fichier HTML ou JS
   // Le contrat de données n'est vérifié que si le JSON customData a été retrouvé tel quel :
   // une extraction partielle (preview.html, code brut) produirait de fausses violations.
@@ -1120,7 +1156,7 @@ function formatReportTerminal(report) {
     });
   }
 
-  if (report.valid && report.warnings.length === 0) {
+  if (report.valid && report.warnings.length === 0 && !report.deckResolu) {
     lines.push('\n ✨ Félicitations ! Votre graphique respecte scrupuleusement les lois de Cleveland-McGill, Sweller et WCAG 2.2.');
   }
 
@@ -1182,6 +1218,7 @@ module.exports = {
   validateChartFile,
   validateAgainstSchema,
   getContrastRatio,
+  deltaE76,
   getRelativeLuminance,
   parseColor,
   LENGTH_ENCODED_TEMPLATES,

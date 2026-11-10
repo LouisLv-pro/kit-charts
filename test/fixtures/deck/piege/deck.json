@@ -1,0 +1,51 @@
+{
+  "title": "</script><img src=x onerror=alert(1)>",
+  "subtitle": "</script><img src=x onerror=alert(1)>",
+  "author": "</script><img src=x onerror=alert(1)>",
+  "date": "</script><img src=x onerror=alert(1)>",
+  "data": "analyses",
+  "brand": "marque/marque.json",
+  "sections": [
+    {
+      "title": "</script><img src=x onerror=alert(1)>",
+      "slides": [
+        {
+          "analysis": "a-un",
+          "title": "</script><img src=x onerror=alert(1)>",
+          "subtitle": "</script><img src=x onerror=alert(1)>",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "measure": "</script><img src=x onerror=alert(1)>",
+          "comment": "</script><img src=x onerror=alert(1)>",
+          "notes": "</script><img src=x onerror=alert(1)>",
+          "footnote": "</script><img src=x onerror=alert(1)>",
+          "key": true
+        }
+      ]
+    },
+    {
+      "title": "</script><img src=x onerror=alert(1)>",
+      "slides": [
+        {
+          "analyses": ["a-deux", "a-trois"],
+          "title": "</script><img src=x onerror=alert(1)>",
+          "subtitle": "</script><img src=x onerror=alert(1)>",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "measure": "</script><img src=x onerror=alert(1)>",
+          "captions": ["</script><img src=x onerror=alert(1)>", "</script><img src=x onerror=alert(1)>"],
+          "notes": "</script><img src=x onerror=alert(1)>"
+        },
+        {
+          "analysis": "a-deux",
+          "title": "</script><img src=x onerror=alert(1)>",
+          "subtitle": "</script><img src=x onerror=alert(1)>",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "appendix": true
+        }
+      ]
+    }
+  ],
+  "conclusion": ["</script><img src=x onerror=alert(1)>"]
+}

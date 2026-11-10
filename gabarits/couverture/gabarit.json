@@ -1,0 +1,10 @@
+{
+  "id": "couverture",
+  "name": "Couverture",
+  "charts": 0,
+  "comment": "interdit",
+  "families": [],
+  "usage": "Première diapositive : titre, sous-titre, auteur, date",
+  "sources": ["Convention de présentation"],
+  "fondement": "convention"
+}

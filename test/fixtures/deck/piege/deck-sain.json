@@ -1,0 +1,51 @@
+{
+  "title": "Bilan sain",
+  "subtitle": "Sous-titre sain",
+  "author": "Auteur sain",
+  "date": "Novembre 2026",
+  "data": "analyses-sain",
+  "brand": "marque-sain/marque.json",
+  "sections": [
+    {
+      "title": "Première partie",
+      "slides": [
+        {
+          "analysis": "a-un",
+          "title": "Alpha mène les ventes",
+          "subtitle": "En k€",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "measure": "CA",
+          "comment": "Un commentaire sain.",
+          "notes": "Une note saine.",
+          "footnote": "Source : interne",
+          "key": true
+        }
+      ]
+    },
+    {
+      "title": "Seconde partie",
+      "slides": [
+        {
+          "analyses": ["a-deux", "a-trois"],
+          "title": "Alpha reste devant",
+          "subtitle": "En k€",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "measure": "CA",
+          "captions": ["Premier", "Second"],
+          "notes": "Une note saine."
+        },
+        {
+          "analysis": "a-deux",
+          "title": "Alpha pèse le plus",
+          "subtitle": "En k€",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "bar-chart-vertical",
+          "appendix": true
+        }
+      ]
+    }
+  ],
+  "conclusion": ["Poursuivre"]
+}

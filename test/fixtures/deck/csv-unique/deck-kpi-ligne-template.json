@@ -1,0 +1,19 @@
+{
+  "title": "Revenu récurrent",
+  "data": "kpi-ligne.csv",
+  "sections": [
+    {
+      "title": "Chiffres clés",
+      "slides": [
+        {
+          "analysis": "mrr",
+          "title": "Le revenu récurrent atteint un niveau record",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "kpi-standard",
+          "measure": "MRR de novembre",
+          "key": true
+        }
+      ]
+    }
+  ]
+}
