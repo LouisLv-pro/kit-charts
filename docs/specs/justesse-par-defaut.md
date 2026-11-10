@@ -1,6 +1,7 @@
 # Spec : Un graphique juste par défaut
 
-Statut : brouillon (écrite en session autonome le 2026-11-10, à valider par Louis). Date : 2026-11-10.
+Statut : livrée. Écrite et décidée en autonomie pendant la mission du 2026-11-10, sans validation
+préalable. Date : 2026-11-10.
 
 ## Objectif
 
@@ -103,20 +104,20 @@ polarité, nombres écrits à la française.
 
 Chaque critère nomme sa preuve. Une preuve doit pouvoir échouer (AGENTS.md, § Discipline).
 
-- [ ] Test : `make` sans `--template` retient `dumbbell-chart` (7 agences, 2 années),
+- [x] Test : `make` sans `--template` retient `dumbbell-chart` (7 agences, 2 années),
       `gantt-progress` (planning, `--today`), `waterfall-chart` (pont), et n'écarte plus
       `slope-chart` pour « N > 2 » → `test/justesse-tests.js`, § 1 (vu rouge)
-- [ ] Test : aucune série-période empilée ; la raison de l'écart est citée → § 1
-- [ ] Test : la spec produite par `make --x --y` porte les noms de colonnes en titres d'axe ;
+- [x] Test : aucune série-période empilée ; la raison de l'écart est citée → § 1
+- [x] Test : la spec produite par `make --x --y` porte les noms de colonnes en titres d'axe ;
       aucun texte d'exemple dans la config émise pour d'autres données, sur `scatter-plot`,
       `bubble-chart`, `connected-scatter-plot` et tout template trouvé avec le même défaut → § 2
-- [ ] Test : barres signées, les couleurs émises diffèrent entre `LOWER_IS_BETTER` et
+- [x] Test : barres signées, les couleurs émises diffèrent entre `LOWER_IS_BETTER` et
       `HIGHER_IS_BETTER` et valent les couleurs sémantiques du thème ; inchangé sans négatif,
       en neutre, et avec une mise en avant → § 3
-- [ ] Test : les formateurs d'étiquettes des templates rendent « 15,7 », « −12,5 », « 4,0 » ;
+- [x] Test : les formateurs d'étiquettes des templates rendent « 15,7 », « −12,5 », « 4,0 » ;
       delta KPI « +12,4 % » ; légende « R² = 0,82 » → § 4
-- [ ] Snapshots : `node test/snapshot-configs.js --check` reste vert sans régénération. Si une
+- [x] Snapshots : `node test/snapshot-configs.js --check` reste vert sans régénération. Si une
       régénération est inévitable, le diff est relu et cité dans le rapport.
-- [ ] Rendu réel : les 6 cas du constat de départ recompilés, `kit-charts check` passe,
+- [x] Rendu réel : les 6 cas du constat de départ recompilés, `kit-charts check` passe,
       captures avant et après dans `docs/rapports/ameliorations-2026-11/`
-- [ ] `npm run check` et `npm test` passent ; `npm run test:render` rend 73 pages sur 73
+- [x] `npm run check` et `npm test` passent ; `npm run test:render` rend 73 pages sur 73

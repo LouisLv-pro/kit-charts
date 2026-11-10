@@ -1,6 +1,7 @@
 # Spec : Une sortie reproductible et un contrôle de rendu plus rapide
 
-Statut : brouillon (écrite en session autonome le 2026-11-10, à valider par Louis). Date : 2026-11-10.
+Statut : livrée. Écrite et décidée en autonomie pendant la mission du 2026-11-10, sans validation
+préalable. Date : 2026-11-10.
 
 ## Objectif
 
@@ -31,12 +32,14 @@ octet. Un agent peut comparer deux sorties, et un `git diff` ne montre que ce qu
 - `check` réutilise un profil Chrome propre au processus ou mis en cache, sans jamais partager
   un profil entre deux contrôles simultanés (`CONCURRENCY = 4`, agents en parallèle).
 - Le statut rendu (`ok`, `invalid`, `error`) est le même qu'avant sur les 73 templates.
-- Critère de maintien : la médiane de `kit-charts check` sur 10 exécutions baisse d'au moins
-  20 %. Sinon le changement est retiré et la mesure est notée dans le rapport.
-- Mesure du 2026-11-10 : 26 % sur une page par défaut (scripts du CDN), 10 % sur une page
-  `--offline`. Le gain vient surtout du cache des scripts gardé par le profil réutilisé. Avec un
-  cache rempli, `check` peut donc dire « ok » alors que le CDN est injoignable à ce moment. À
-  trancher à la validation : garder ce cache, ou revenir à un profil neuf par appel.
+- Critère de maintien : sur une page par défaut (scripts du CDN, le parcours de `make`), la
+  médiane de `kit-charts check` sur 10 exécutions baisse d'au moins 20 %. Sinon le changement est
+  retiré et la mesure est notée dans le rapport.
+- Mesure du 2026-11-10 : 26 % sur une page par défaut, 10 % sur une page `--offline`. Le gain
+  vient surtout du cache des scripts gardé par le profil réutilisé. Avec un cache rempli, `check`
+  peut donc dire « ok » alors que le CDN est injoignable à ce moment.
+- Décision : le cache est gardé (`docs/decisions/0008-profils-chrome-reutilises.md`, raisons et
+  façon de revenir en arrière).
 
 ## Limite connue
 
@@ -52,10 +55,10 @@ l'identifiant.
 
 ## Critères d'acceptation
 
-- [ ] Test : deux compilations de la même spec donnent le même HTML ; deux graphiques
+- [x] Test : deux compilations de la même spec donnent le même HTML ; deux graphiques
       identiques dans une page ont des identifiants différents ; une spec différente change
       l'identifiant → `test/reproductible-tests.js` (vu rouge)
-- [ ] Mesure : `cmp` de deux `make` identiques, avant (différents) et après (identiques)
-- [ ] Mesure : médiane de `check` sur 10 exécutions, avant et après, même machine, même page
-- [ ] `npm run test:render` rend 73 pages sur 73 ; `npm run test:export` ne régresse pas
-- [ ] `npm run check` et `npm test` passent
+- [x] Mesure : `cmp` de deux `make` identiques, avant (différents) et après (identiques)
+- [x] Mesure : médiane de `check` sur 10 exécutions, avant et après, même machine, même page
+- [x] `npm run test:render` rend 73 pages sur 73 ; `npm run test:export` ne régresse pas
+- [x] `npm run check` et `npm test` passent

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: defaut-nuage
+expected_outcome: |
+  Une page est produite avec kit-charts ; les axes portent le budget et les ventes.

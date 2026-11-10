@@ -11,14 +11,18 @@ retenues, codées et prouvées. Tout est sur une branche à part, rien n'a été
 | 1. Un graphique juste par défaut    | cognitif, esthétique  | 5 graphiques faux ou trompeurs sur 6 cas, « 0 erreur » | 6 graphiques justes sur 6, mêmes commandes |
 | 2. Une sortie reproductible         | déterminisme          | deux `make` identiques, deux pages différentes         | pages identiques octet pour octet          |
 | 3. Un contrôle de rendu plus rapide | vitesse               | `check` : 1,29 s                                       | 0,96 s (26 % de moins, 10 % hors ligne)    |
-| 4. Un skill plus léger              | coût en tokens        | 2 445 tokens, 69 659 lus sur 9 cas                     | 2 249 tokens, 64 367 lus (7,6 % de moins)  |
+| 4. Un skill plus léger              | coût en tokens        | 2 445 tokens, 69 659 lus sur 9 cas                     | 2 303 tokens, 65 825 lus (5,5 % de moins)  |
 | 5. Un test d'export réparé          | fiabilité des preuves | `test:export` 6 sur 7                                  | 7 sur 7                                    |
 
 La planche [planche.png](planche.png) montre les six cas avant et après, côte à côte.
 
-Deux réserves à lire avant le reste. Les essais avec de vrais agents ne montrent ni régression ni
-gain (voir plus bas). Et le gain de vitesse vient surtout du cache des scripts, pas de la création
-du profil Chrome (voir le point 3).
+**Avec de vrais agents.** Sur trois demandes qui ne nomment pas le graphique, Sonnet livre 3 pages
+justes sur 9 avec l'ancienne version et 9 sur 9 avec la nouvelle (livrables jugés par script).
+Les 9 cas d'eval historiques, eux, ne montrent ni régression ni gain : ils imposent presque tous
+le graphique.
+
+Une réserve à lire avant le reste : le gain de vitesse vient surtout du cache des scripts, pas de
+la création du profil Chrome (voir le point 3).
 
 ## Où est le travail
 
@@ -43,8 +47,12 @@ session).
   du worktree), le dossier des profils Chrome réutilisés dans le dossier temporaire
   (`kc-chrome-profiles`, 4 profils au plus) et deux dossiers d'essai d'eval (`/private/tmp/e-*`).
 
-Les deux specs sont au statut brouillon, à valider : [justesse-par-defaut.md](../../specs/justesse-par-defaut.md)
-et [sortie-reproductible.md](../../specs/sortie-reproductible.md).
+Les specs ont été écrites et décidées en autonomie, comme la mission le permettait. Elles sont au
+statut « livrée » et restent à relire : [justesse-par-defaut.md](../../specs/justesse-par-defaut.md),
+[sortie-reproductible.md](../../specs/sortie-reproductible.md) et
+[diaporama-chiffre-cle.md](../../specs/diaporama-chiffre-cle.md). Le choix de garder le cache des
+scripts est écrit dans [0008-profils-chrome-reutilises.md](../../decisions/0008-profils-chrome-reutilises.md),
+avec la façon de revenir en arrière.
 
 ## 1. Un graphique juste par défaut
 
@@ -139,16 +147,17 @@ préfères un contrôle qui retélécharge toujours, il suffit de revenir à un 
 graphiques et export, commandes pas à pas) ne servent ni à `make` ni à `deck`.
 
 **Ce qui change.** Ces passages sont dans `references/pages-export.md`, lu seulement au besoin.
-Le skill dit aussi ce que `make` repère désormais seul.
+Le skill dit aussi ce que `make` repère désormais seul, et quelle polarité choisir pour des
+écarts positifs et négatifs (ajout issu des essais avec de vrais agents, voir plus bas).
 
 **Preuves.** Les deux bancs de mesure du dépôt, inchangés :
 
 | Mesure                                 | Avant  | Après  |
 | -------------------------------------- | ------ | ------ |
-| Taille de `SKILL.md` (tokens)          | 2 445  | 2 249  |
-| Tokens lus, 9 cas `make`               | 69 659 | 64 367 |
-| Tokens lus, 3 cas de diaporama         | 45 211 | 42 467 |
-| Gain du cas de diaporama le plus lourd | 10 %   | 15 %   |
+| Taille de `SKILL.md` (tokens)          | 2 445  | 2 303  |
+| Tokens lus, 9 cas `make`               | 69 659 | 65 825 |
+| Tokens lus, 3 cas de diaporama         | 45 211 | 43 223 |
+| Gain du cas de diaporama le plus lourd | 10 %   | 13 %   |
 
 **Limites.** Ces bancs comptent chaque relecture du skill au prix fort : ils ignorent le cache de
 prompt, donc le gain réel en dollars est plus faible. Aucun cas d'eval ne demande une page à
@@ -163,9 +172,43 @@ de la ligne disparaît de l'export SVG (vérifié en cassant le code, puis en le
 
 ## Essais avec de vrais agents
 
+### Trois demandes qui ne nomment pas le graphique : 3 livrables justes sur 9, puis 9 sur 9
+
+Trois demandes écrites pour cette session, comme un utilisateur les formulerait : « montre
+comment la satisfaction de nos agences a évolué entre 2023 et 2025 », « montre l'écart au budget
+de nos services, je veux voir tout de suite qui dépasse », « montre le lien entre notre budget
+publicitaire et nos ventes ». Sonnet, 3 essais par demande et par version, rien de publié.
+
+Chaque livrable est jugé par un script, pas par un modèle : il reprend la spec écrite par
+l'agent, la recompile avec le kit de la même version, l'exporte en SVG et regarde le résultat.
+
+| Demande                   | Ce que le script contrôle                           | Avant       | Après       |
+| ------------------------- | --------------------------------------------------- | ----------- | ----------- |
+| Satisfaction 2023 et 2025 | les deux années ne sont pas additionnées            | 3 sur 3     | 3 sur 3     |
+| Écarts au budget          | des barres rouges et des barres vertes dans la page | 0 sur 3     | 3 sur 3     |
+| Budget pub et ventes      | aucun titre d'axe tiré de l'exemple du kit          | 0 sur 3     | 3 sur 3     |
+| **Livrables justes**      |                                                     | **3 sur 9** | **9 sur 9** |
+
+Ce que ces essais ont appris en route :
+
+- Sur les écarts au budget, un premier passage « après » ne donnait que 1 livrable juste sur 3.
+  Dans les deux autres, l'agent avait choisi la polarité `TARGET_BASED`, parce que le skill cite
+  « budget » sur cette ligne, et les barres restaient bleues. Une phrase a été ajoutée au skill
+  (écarts positifs et négatifs : `LOWER_IS_BETTER` si dépasser est mauvais). Résultat : 3 sur 3.
+- Sur la satisfaction, l'ancienne version était déjà juste : Sonnet imposait `slope-chart`. La
+  nouvelle laisse `make` choisir (`dumbbell-chart`).
+- Ma première formulation du troisième cas était une question (« y a-t-il un lien… ») : Sonnet
+  répondait par un calcul, sans graphique, dans les deux versions. Le cas a été reformulé puis
+  rejoué.
+
+Limites : 3 essais par cas, un seul modèle, des demandes écrites par l'auteur des changements.
+Les cas et le script sont dans [evals/](evals/) (`cas-cibles/`, `juger-cible.js`).
+
+### Les 9 cas d'eval historiques : ni régression, ni gain
+
 Les 9 cas d'eval graphiques du dépôt ont été rejoués avec `claude plugin eval`, sur la version
-d'avant et sur la version d'après, sans rien publier. Résultat honnête : **aucune régression,
-aucun gain mesurable par ces evals.**
+d'avant et sur la version d'après (avant l'ajout de la phrase sur les écarts), sans rien publier.
+Résultat honnête : **aucune régression, aucun gain mesurable par ces evals.**
 
 | Modèle (essais)         | Version | Note moyenne | Essais réussis | Skill déclenché | Coût de l'agent par essai |
 | ----------------------- | ------- | ------------ | -------------- | --------------- | ------------------------- |
@@ -263,7 +306,7 @@ travaille : elles n'ont pas été codées.
 
 ## Coût de la session
 
-- Evals avec de vrais agents : 9,62 USD au total (6 lancements, juges compris), rien de publié.
+- Evals avec de vrais agents : 12,58 USD au total (10 lancements, juges compris), rien de publié.
 - Sous-agents : 4 audits (3 Opus, 1 Haiku), 1 écriture de tests, 6 implémentations ou correctifs
   (Opus), 1 relecture (Opus), 1 vérification navigateur (Haiku).
 - Le passage du contexte à 1 M n'a pas pu être fait par la session elle-même : l'application

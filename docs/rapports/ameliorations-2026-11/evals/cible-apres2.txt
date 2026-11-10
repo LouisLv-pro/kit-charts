@@ -1,0 +1,11 @@
+defaut-deux-annees     JUSTE                              dumbbell-chart
+defaut-deux-annees     JUSTE                              dumbbell-chart
+defaut-deux-annees     JUSTE                              dumbbell-chart
+defaut-ecarts-budget   JUSTE                              bar-chart-horizontal couleurs : #C62828 #2E7D32
+defaut-ecarts-budget   JUSTE                              bar-chart-horizontal couleurs : #C62828 #2E7D32
+defaut-ecarts-budget   JUSTE                              bar-chart-horizontal couleurs : #C62828 #2E7D32
+defaut-nuage           JUSTE                              scatter-plot
+defaut-nuage           JUSTE                              scatter-plot
+defaut-nuage           JUSTE                              scatter-plot
+defaut-deux-annees : 3/3 ; defaut-ecarts-budget : 3/3 ; defaut-nuage : 3/3
+LIVRABLES JUSTES : 9 sur 9

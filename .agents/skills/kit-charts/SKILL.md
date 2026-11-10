@@ -81,6 +81,8 @@ de rang, `slope-chart` le montre mieux. Arbre complet : [decision-matrix.md](ref
 | `NEUTRAL_CATEGORICAL` | pays, produits, segments, canaux | aucun jugement |
 
 En cas de doute réel (« effectifs », « volume d'appels »), `NEUTRAL_CATEGORICAL`, signalé.
+Écarts positifs et négatifs (écart au budget, retard) : `LOWER_IS_BETTER` si dépasser est
+mauvais, `HIGHER_IS_BETTER` sinon. Chaque barre prend alors le rouge ou le vert de son signe.
 
 ## Titre
 
