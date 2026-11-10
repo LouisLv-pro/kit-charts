@@ -3,7 +3,7 @@
  * le moteur (transform: scale). Ce fichier porte la géométrie, les rôles et le retrait de la
  * carte des graphiques. La mise en page, les tailles et les polices viennent du style choisi
  * (gabarits/_styles/<id>/style.css, décision 0007) ; la position des graphiques vient de son
- * style.json.
+ * style.json. Exception : la carte kpi-standard du chiffre-clé, réglée ici pour les trois styles.
  * Couleurs : aucune en dur. Elles sont lues dans les variables du thème (kc) et dans celles du
  * diaporama (ds), calculées par deck-style.js avec un contraste de 4,5:1 au moins.
  * Tailles minimales : title 44 px, text 24 px, note, number et footer 18 px.
@@ -156,6 +156,88 @@
 
 .kc-slide-chart .kit-charts-header {
   display: none !important;
+}
+
+/*
+ * Chiffre-clé (kpi-standard) : le chiffre domine, sans carte, centré dans sa zone. La carte n'a
+ * que des styles en ligne : ses parties sont visées par leur position, d'où les !important.
+ * Ordre de lecture : libellé, chiffre et badge sur une ligne, comparaison, note. Tailles à
+ * demi-taille (zoom x2) : chiffre 84 px (168 à l'écran), badge 20, libellés 15.
+ */
+.kc-slide--chiffre-cle .kit-charts-kpi-host[data-template-id='kpi-standard'] {
+  height: 100%;
+}
+
+.kc-slide--chiffre-cle [data-template-id='kpi-standard'] > .kpi-card {
+  display: flex !important;
+  flex-flow: row wrap !important;
+  place-content: center flex-start !important;
+  align-items: center;
+  gap: 6px 16px;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Comparaison (« vs octobre ») : sur sa ligne, sous le chiffre */
+.kc-slide--chiffre-cle [data-template-id='kpi-standard'] > .kpi-card > div > div + div {
+  flex-basis: 100%;
+  order: 4;
+  margin: 0 !important;
+  font-size: 15px !important;
+}
+
+/* Badge de variation : à droite du chiffre, dessous s'il manque de place */
+.kc-slide--chiffre-cle [data-template-id='kpi-standard'] > .kpi-card > div > span + span {
+  order: 3;
+  padding: 4px 12px !important;
+  font-size: 20px !important;
+}
+
+/* En-tête (libellé, badge) et bloc du chiffre s'effacent : leurs enfants passent dans la carte */
+.kc-slide--chiffre-cle [data-template-id='kpi-standard'] > .kpi-card > div:nth-child(-n + 2) {
+  display: contents !important;
+}
+
+/* Note de bas de carte */
+.kc-slide--chiffre-cle [data-template-id='kpi-standard'] > .kpi-card > div:nth-child(3) {
+  flex-basis: 100%;
+  order: 5;
+  margin: 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+  font-size: 15px !important;
+}
+
+/* Libellé de la mesure (« MRR 2026 ») : sur sa ligne, au-dessus du chiffre */
+.kc-slide--chiffre-cle [data-template-id='kpi-standard'] > .kpi-card > div > span:first-child {
+  flex-basis: 100%;
+  order: 1;
+  font-size: 15px !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+/* Chiffre */
+.kc-slide--chiffre-cle [data-template-id='kpi-standard'] > .kpi-card > div > div:first-child {
+  order: 2;
+  font-size: 84px !important;
+  line-height: 1.3 !important;
+  white-space: nowrap;
+}
+
+.kc-slide--chiffre-cle
+  [data-template-id='kpi-standard']
+  > .kpi-card
+  > div
+  > div:first-child
+  > span {
+  font-size: 0.5em !important;
 }
 
 /* Structure */

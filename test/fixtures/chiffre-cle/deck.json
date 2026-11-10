@@ -1,0 +1,22 @@
+{
+  "title": "Carnet de commandes",
+  "subtitle": "Chiffre long et commentaire de trois lignes",
+  "author": "Équipe commerce",
+  "date": "Novembre 2026",
+  "data": "analyses",
+  "sections": [
+    {
+      "title": "Commandes",
+      "slides": [
+        {
+          "analysis": "carnet-commandes",
+          "title": "Le carnet de commandes recule légèrement en octobre",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "kpi-standard",
+          "measure": "Carnet de commandes",
+          "comment": "Le carnet perd 3,2 %.\nDeux contrats glissent.\nLe reste tient."
+        }
+      ]
+    }
+  ]
+}
