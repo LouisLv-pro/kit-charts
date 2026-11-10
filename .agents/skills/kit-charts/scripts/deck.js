@@ -343,7 +343,8 @@ function buildProof(entry, ctx) {
       seen.add(e.ruleId);
       errors.push(issue(e.ruleId, 'ERROR', entry, prefix + e.message, e.suggestion || 'corriger la diapositive (template, focus, labels)'));
     });
-    report.warnings.forEach(w => entry.audit.push({ ruleId: w.ruleId, message: prefix + w.message, fix: w.suggestion || '' }));
+    // Deux analyses : le chiffre du titre peut venir de leur comparaison, non contrôlable graphique par graphique.
+    report.warnings.filter(w => built.length === 1 || w.ruleId !== 'TITLE_NUMBER_UNVERIFIED').forEach(w => entry.audit.push({ ruleId: w.ruleId, message: prefix + w.message, fix: w.suggestion || '' }));
     entry.parts.push(part);
   });
   return { errors, notes };

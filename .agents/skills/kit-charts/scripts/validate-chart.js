@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { checkTitleNumbers } = require('./title-numbers.js');
 
 // Chemins de référence
 const ROOT_DIR = path.resolve(__dirname, '../../../..');
@@ -899,6 +900,13 @@ function validateChartSpec(spec, options = {}) {
       suggestion: `Réécrire en phrase qui dit ce que montrent les données : sujet, verbe, chiffre ou comparaison (« L'Île-de-France pèse 27 % du CA », « Le churn recule de 2 points »). Le sujet et la période vont dans layout.subtitle.`
     });
   }
+
+  // 5.4 TITLE_NUMBER_UNVERIFIED : un nombre du titre qu'aucun calcul simple sur les données ne donne.
+  const titleNumbers = checkTitleNumbers({
+    title: shownTitle, formattedData: providedData, templateId: String(templateId || ''),
+    family: templateMeta ? templateMeta.family : null, periodTokens: TITLE_PERIOD_TOKENS
+  });
+  if (titleNumbers) warnings.push(titleNumbers);
 
   return buildReport(errors, warnings);
 }
