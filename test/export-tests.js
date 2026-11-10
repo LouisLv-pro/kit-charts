@@ -58,9 +58,11 @@ async function main() {
       `SVG vectoriel : chemins dessinés, aucune image incluse (${(svg.match(/<path/g) || []).length} chemins)`);
     check(['Lyon dépasse Paris', 'Le CA progresse chaque trimestre', 'Lyon', 'T4'].every(t => svg.includes(`>${t}<`)),
       'SVG : titres HTML et libellés d\'axes en texte');
-    // La courbe lissée passe par Path2D : sans relecture des commandes, elle disparaît du SVG.
-    const curves = (svg.match(/<path fill="none" stroke="#[0-9A-Fa-f]{6}"[^>]* d="[^"]*( C [^"]*){3}"/g) || []).length;
-    check(curves >= 1, `SVG : la courbe du line-chart (Path2D, 3 segments de Bézier) est tracée (${curves})`);
+    // La ligne passe par Path2D : sans relecture des commandes, elle disparaît du SVG. Elle est
+    // droite entre deux points (tension 0 : pas d'interpolation inventée), soit 3 segments « L »
+    // pour 4 trimestres. Les barres sont remplies et la grille n'a qu'un segment par trait.
+    const lines = (svg.match(/<path fill="none" stroke="#[0-9A-Fa-f]{6}"[^>]* d="[^"]*( L [^"]*){3}"/g) || []).length;
+    check(lines >= 1 && !/ C /.test(svg), `SVG : la ligne du line-chart (Path2D, 3 segments droits, aucune courbe de Bézier) est tracée (${lines})`);
 
     const pdf = file('pdf') ? fs.readFileSync(file('pdf')) : Buffer.alloc(0);
     const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
