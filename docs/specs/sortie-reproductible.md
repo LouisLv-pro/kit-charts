@@ -33,6 +33,10 @@ octet. Un agent peut comparer deux sorties, et un `git diff` ne montre que ce qu
 - Le statut rendu (`ok`, `invalid`, `error`) est le même qu'avant sur les 73 templates.
 - Critère de maintien : la médiane de `kit-charts check` sur 10 exécutions baisse d'au moins
   20 %. Sinon le changement est retiré et la mesure est notée dans le rapport.
+- Mesure du 2026-11-10 : 26 % sur une page par défaut (scripts du CDN), 10 % sur une page
+  `--offline`. Le gain vient surtout du cache des scripts gardé par le profil réutilisé. Avec un
+  cache rempli, `check` peut donc dire « ok » alors que le CDN est injoignable à ce moment. À
+  trancher à la validation : garder ce cache, ou revenir à un profil neuf par appel.
 
 ## Limite connue
 

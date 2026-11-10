@@ -10,11 +10,15 @@ retenues, codées et prouvées. Tout est sur une branche à part, rien n'a été
 | ----------------------------------- | --------------------- | ------------------------------------------------------ | ------------------------------------------ |
 | 1. Un graphique juste par défaut    | cognitif, esthétique  | 5 graphiques faux ou trompeurs sur 6 cas, « 0 erreur » | 6 graphiques justes sur 6, mêmes commandes |
 | 2. Une sortie reproductible         | déterminisme          | deux `make` identiques, deux pages différentes         | pages identiques octet pour octet          |
-| 3. Un contrôle de rendu plus rapide | vitesse               | `check` : 1,29 s                                       | 0,96 s (26 % de moins)                     |
+| 3. Un contrôle de rendu plus rapide | vitesse               | `check` : 1,29 s                                       | 0,96 s (26 % de moins, 10 % hors ligne)    |
 | 4. Un skill plus léger              | coût en tokens        | 2 445 tokens, 69 659 lus sur 9 cas                     | 2 249 tokens, 64 367 lus (7,6 % de moins)  |
 | 5. Un test d'export réparé          | fiabilité des preuves | `test:export` 6 sur 7                                  | 7 sur 7                                    |
 
 La planche [planche.png](planche.png) montre les six cas avant et après, côte à côte.
+
+Deux réserves à lire avant le reste. Les essais avec de vrais agents ne montrent ni régression ni
+gain (voir plus bas). Et le gain de vitesse vient surtout du cache des scripts, pas de la création
+du profil Chrome (voir le point 3).
 
 ## Où est le travail
 
@@ -27,10 +31,18 @@ session).
 - Base : le commit `3c36b51`, un instantané de l'arbre de travail tel qu'il était à 12 h 55
   (fichiers suivis et non suivis, sans `.env`). Il n'est sur aucune autre branche.
 - Voir les changements : `git diff 3c36b51..ameliorations-kit`.
-- Les reprendre : une fois `feat/diaporamas` commité, `git cherry-pick 3c36b51..ameliorations-kit`.
-  Ne pas fusionner la branche : elle réimporterait l'instantané.
-- Fichiers communs avec le travail en cours sur les diaporamas : `SKILL.md`, `compile-chart.js`,
-  `make-chart.js`, `package.json`. Des conflits sont possibles à ces endroits.
+- Les reprendre : une fois `feat/diaporamas` commité, `git cherry-pick 3c36b51..ameliorations-kit`
+  (6 commits). Ne pas fusionner ni pousser la branche : elle porte l'instantané, donc le travail
+  non commité des diaporamas.
+- Conflits : aucun à ce jour. À la fin de la session, aucun fichier du dossier principal n'avait
+  changé depuis l'instantané (comparaison des deux arbres). Si le travail sur les diaporamas
+  reprend avant le cherry-pick, les fichiers à surveiller sont `SKILL.md`, `compile-chart.js`,
+  `make-chart.js`, `render-check.js`, `package.json` et `themes/theme-tokens.js`.
+- `catalog-bundle.js` est généré : en cas de conflit, le refaire avec `npm run build` plutôt que
+  le résoudre à la main.
+- Traces laissées sur la machine : une ligne `node_modules` dans `.git/info/exclude` (pour le lien
+  du worktree), le dossier des profils Chrome réutilisés dans le dossier temporaire
+  (`kc-chrome-profiles`, 4 profils au plus) et deux dossiers d'essai d'eval (`/private/tmp/e-*`).
 
 Les deux specs sont au statut brouillon, à valider : [justesse-par-defaut.md](../../specs/justesse-par-defaut.md)
 et [sortie-reproductible.md](../../specs/sortie-reproductible.md).
@@ -62,7 +74,10 @@ Les règles ajoutées, en mots simples :
 - Les titres d'axe viennent du nom des colonnes. Plus aucun texte d'exemple n'apparaît sur
   d'autres données.
 - Sur des barres positives et négatives, la couleur suit le signe et la polarité.
-- Les nombres s'écrivent à la française, avec le même nombre de décimales dans une série.
+- Les étiquettes de valeur des barres, les variations des cartes KPI et la légende « R² »
+  s'écrivent à la française, avec le même nombre de décimales dans une série. Ce n'est pas
+  encore vrai partout : les infobulles et quelques graphiques (planning, cartogramme, sunburst)
+  affichent toujours « 80% » ou « -2,7 ».
 
 **Preuves.**
 
@@ -73,6 +88,10 @@ Les règles ajoutées, en mots simples :
   agent Haiku avec `agent-browser`).
 - Rien n'est cassé ailleurs : 73 templates rendus sur 73, 584 snapshots vérifiés. 24 snapshots ont
   été régénérés, une ligne chacun : la légende « R² = 0.99 » devient « R² = 0,99 ».
+- Diaporamas : ils héritent de ces changements. La fixture `complet`, compilée avec l'ancien et
+  le nouveau code, garde le même plan, les mêmes templates et 6 graphiques rendus sur 6. Seule
+  différence visible : la diapositive chiffre-clé passe de « +12.4% » à « +12,4 % ». Un
+  diaporama avec des décimales ou des barres négatives changera donc d'aspect après la reprise.
 
 ## 2. Une sortie reproductible
 
@@ -99,12 +118,21 @@ même profil, et le dossier ne grossit pas (4 profils libres au plus).
 
 **Preuves.** Dix exécutions de chaque version, en alternance, même page, même machine :
 
-| Mesure (médiane)         | Avant  | Après  | Gain |
-| ------------------------ | ------ | ------ | ---- |
-| `kit-charts check`       | 1,29 s | 0,96 s | 26 % |
-| `kit-charts make` entier | 1,22 s | 0,91 s | 25 % |
+| Mesure (médiane)                                  | Avant  | Après  | Gain |
+| ------------------------------------------------- | ------ | ------ | ---- |
+| `kit-charts check`, page par défaut (scripts CDN) | 1,29 s | 0,96 s | 26 % |
+| `kit-charts make` entier, page par défaut         | 1,22 s | 0,91 s | 25 % |
+| `kit-charts check`, page `--offline`              | 1,08 s | 0,97 s | 10 % |
 
-`test/render-pool-tests.js` couvre le partage, le nettoyage et la borne du dossier.
+`test/render-pool-tests.js` (20 tests) couvre le partage, le nettoyage, la borne du dossier et
+ses droits d'accès.
+
+**À savoir.** Le gain vient surtout du cache : un profil réutilisé garde les scripts de Chart.js
+déjà téléchargés. Sur une page hors ligne, qui ne télécharge rien, il reste 10 %. Conséquence :
+avec un cache déjà rempli, `check` peut dire « ok » alors que le CDN est injoignable à ce moment.
+Les adresses sont à version exacte, donc une mauvaise adresse reste détectée. La spec demandait
+20 % sur la page par défaut : le critère est tenu, mais pour une autre raison que prévu. Si tu
+préfères un contrôle qui retélécharge toujours, il suffit de revenir à un profil neuf par appel.
 
 ## 4. Un skill plus léger
 
@@ -123,6 +151,10 @@ Le skill dit aussi ce que `make` repère désormais seul.
 | Tokens lus, 3 cas de diaporama         | 45 211 | 42 467 |
 | Gain du cas de diaporama le plus lourd | 10 %   | 15 %   |
 
+**Limites.** Ces bancs comptent chaque relecture du skill au prix fort : ils ignorent le cache de
+prompt, donc le gain réel en dollars est plus faible. Aucun cas d'eval ne demande une page à
+plusieurs graphiques ou un export seul : le bon usage de la nouvelle référence n'est pas prouvé.
+
 ## 5. Un test d'export réparé
 
 `npm run test:export` échouait avant la session (6 sur 7). Le test attendait une courbe lissée,
@@ -136,12 +168,12 @@ Les 9 cas d'eval graphiques du dépôt ont été rejoués avec `claude plugin ev
 d'avant et sur la version d'après, sans rien publier. Résultat honnête : **aucune régression,
 aucun gain mesurable par ces evals.**
 
-| Modèle (essais)         | Version | Note moyenne | Essais réussis | Appels du CLI    | Coût de l'agent par essai |
-| ----------------------- | ------- | ------------ | -------------- | ---------------- | ------------------------- |
-| Sonnet (18 par version) | avant   | 0,73         | 6 sur 18       | 17 essais sur 18 | 0,099 USD                 |
-| Sonnet (18 par version) | après   | 0,72         | 5 sur 18       | 17 essais sur 18 | 0,096 USD                 |
-| Haiku (27 par version)  | avant   | 0,40         | 3 sur 27       | 3 essais sur 27  | 0,006 USD                 |
-| Haiku (27 par version)  | après   | 0,46         | 3 sur 27       | 5 essais sur 27  | 0,006 USD                 |
+| Modèle (essais)         | Version | Note moyenne | Essais réussis | Skill déclenché | Coût de l'agent par essai |
+| ----------------------- | ------- | ------------ | -------------- | --------------- | ------------------------- |
+| Sonnet (18 par version) | avant   | 0,73         | 6 sur 18       | 17 sur 18       | 0,099 USD                 |
+| Sonnet (18 par version) | après   | 0,72         | 5 sur 18       | 18 sur 18       | 0,096 USD                 |
+| Haiku (27 par version)  | avant   | 0,40         | 3 sur 27       | 13 sur 27       | 0,006 USD                 |
+| Haiku (27 par version)  | après   | 0,46         | 3 sur 27       | 11 sur 27       | 0,006 USD                 |
 
 Pourquoi ces evals ne montrent rien, d'après les traces :
 
@@ -151,8 +183,10 @@ Pourquoi ces evals ne montrent rien, d'après les traces :
 - Plusieurs correcteurs exigent « validate-chart.js a été exécuté » ou lisent la spec dans la
   trace. Or `make` fait l'audit lui-même et n'affiche pas la spec : ces critères échouent pour
   les deux versions.
-- Haiku n'appelle presque jamais le CLI (3 puis 5 essais sur 27) : il répond par un tableau ou
-  écrit sa page à la main. Les écarts entre versions sont du bruit.
+- Haiku ne déclenche le skill qu'une fois sur deux environ (13 puis 11 essais sur 27). Le reste
+  du temps il répond par un tableau, en un tour. Les écarts entre versions sont du bruit. Les
+  traces gardées par l'outil d'eval sont tronquées : le nombre d'appels du CLI n'a pas pu être
+  compté de façon fiable.
 
 Conditions de l'essai : le bac à sable des evals ne voit pas le CLI installé. Chaque version a
 donc été copiée en plugin autonome, avec la ligne « Commande » du skill pointant vers la copie.
@@ -217,8 +251,9 @@ travaille : elles n'ont pas été codées.
    moitié basse est vide.
 3. **Textes des graphiques trop petits en salle.** 20 à 22 px dans une diapositive 1920×1080,
    sous le minimum de 24 px du diaporama lui-même, y compris dans le style `projection`.
-4. **Le skill ne se déclenche pas toujours avec Haiku.** Sur plusieurs demandes, Haiku répond par
-   un tableau sans appeler le skill. C'est le premier frein mesuré avec ce modèle.
+4. **Le skill ne se déclenche qu'une fois sur deux avec Haiku** (24 essais sur 54). Mesuré dans
+   un montage d'eval particulier (skill copié en plugin) : à confirmer avec le skill installé
+   normalement avant d'en tirer une conclusion.
 5. **Correcteurs des evals périmés.** Plusieurs exigent encore « validate-chart.js a été
    exécuté », alors que `make` fait l'audit lui-même. Ils échouent pour les deux versions.
 6. **`describe-deck`** liste 35 codes d'erreur sans les seuils qui éviteraient la correction.
