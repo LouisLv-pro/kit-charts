@@ -77,8 +77,10 @@ polarité, nombres écrits à la française.
   `semantic.positive`. En `HIGHER_IS_BETTER`, l'inverse.
 - Série sans valeur négative : rien ne change.
 - `NEUTRAL_CATEGORICAL` et `TARGET_BASED` : rien ne change.
-- Une mise en avant (`--focus`, ou déduite du titre) garde la priorité : l'élément cité est
-  coloré, le reste est gris.
+- Une mise en avant imposée par `--focus` garde la priorité : l'élément cité est coloré, le reste
+  est gris. Sur ces barres signées, elle n'est plus déduite du titre : le rouge et le vert du
+  signe portent déjà le message, et le gris les effacerait. (Règle ajoutée après un essai avec
+  de vrais agents : un titre citant un entrepôt rendait tous les retards gris.)
 - Des valences déjà écrites dans les données gardent la priorité (décision 0002).
 
 ### 4. Nombres à la française

@@ -543,6 +543,19 @@ try {
     };
     const sorted = list => list.slice().sort().join('|');
 
+    // Titre qui cite un seul libellé, sans --focus : sur des barres signées, le rouge et le vert
+    // du signe priment sur la mise en avant déduite du titre (--focus l'impose toujours).
+    // Mutation : laisser la mise en avant déduite du titre griser les barres.
+    const cited = [];
+    for (const id of SIGNED_TEMPLATES) {
+      const r = tryBuild({ data: ECARTS, template: id, polarity: 'LOWER_IS_BETTER', title: 'Ressources humaines dépasse son budget de 2,2 %' });
+      if (r.error) { cited.push(`${id} : ${r.error}`); continue; }
+      const stray = [...new Set(barColors(emitted(r.spec).config))].filter(c => !semantic.includes(c));
+      const deduced = (r.spec.cognitiveFeatures || {}).focus;
+      if (stray.length || deduced !== undefined) cited.push(`${id} : couleurs hors signe ${stray.join(' ') || 'aucune'}, mise en avant ${deduced === undefined ? 'aucune' : `« ${deduced} »`}`);
+    }
+    check(cited.length === 0, 'Titre citant un seul service, sans --focus, sur barres signées : chaque barre garde la couleur de son signe, aucune mise en avant déduite', named(cited));
+
     const noNegative = [];
     for (const id of SIGNED_TEMPLATES) {
       const hi = colorsFor(absCsv, id, 'HIGHER_IS_BETTER');

@@ -18,7 +18,7 @@ const path = require('path');
 
 const SCRIPTS = __dirname;
 const ROOT_DIR = path.resolve(SCRIPTS, '../../../..');
-const { compileChart, loadRegistry } = require('./compile-chart.js');
+const { compileChart, loadRegistry, hasSignedBars } = require('./compile-chart.js');
 const { validateChartSpec, isOrdinalLabel } = require('./validate-chart.js');
 const { profileData, recommendTemplates, isTemporalLabel, INTENTS } = require('./recommend-template.js');
 const { loadTableFile, parseTable, tableToFormattedData, shapeOfTemplate, hasPlanningColumns } = require('./table-import.js');
@@ -358,6 +358,9 @@ function resolveFocus(spec, choice, requested, previousSource) {
   if (!previousSource && cf.focus !== undefined) return 'imposé';
   delete cf.focus;
   if (!focusMode(spec.targetTemplateId)) return null;
+  // Barres positives et négatives avec une polarité : le rouge et le vert du signe portent déjà
+  // le message. Une mise en avant déduite du titre les remplacerait par du gris : on ne déduit pas.
+  if (hasSignedBars(spec.formattedData, spec.targetTemplateId, (spec.colorStrategy || {}).metricPolarity)) return null;
   const found = focusFromTitle(spec.layout.title, spec.formattedData, spec.targetTemplateId);
   if (!found) return null;
   cf.focus = found;

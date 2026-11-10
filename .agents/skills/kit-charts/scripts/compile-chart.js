@@ -129,14 +129,22 @@ const SIGNED_BAR_TEMPLATES = new Set(['bar-chart-horizontal', 'bar-chart-vertica
  * @param {string} metricPolarity
  * @returns {Object}
  */
-function applySignedValences(data, templateId, metricPolarity) {
-  if (!SIGNED_BAR_TEMPLATES.has(templateId) || !POLARITY_FIELD[metricPolarity]) return data;
-  if (!data || !Array.isArray(data.datasets) || data.datasets.length !== 1) return data;
+/**
+ * Les barres de ce graphique se colorent-elles selon leur signe ? Une série unique, au moins une
+ * valeur négative, polarité HIGHER_IS_BETTER ou LOWER_IS_BETTER, template de barres à une série.
+ */
+function hasSignedBars(data, templateId, metricPolarity) {
+  if (!SIGNED_BAR_TEMPLATES.has(templateId) || !POLARITY_FIELD[metricPolarity]) return false;
+  if (!data || !Array.isArray(data.datasets) || data.datasets.length !== 1) return false;
   const ds = data.datasets[0];
-  if (!ds || !Array.isArray(ds.data)) return data;
+  return Boolean(ds && Array.isArray(ds.data) && ds.data.some(v => typeof v === 'number' && v < 0));
+}
+
+function applySignedValences(data, templateId, metricPolarity) {
+  if (!hasSignedBars(data, templateId, metricPolarity)) return data;
+  const ds = data.datasets[0];
   const written = ['valences', 'valence', 'direction', 'emphasisRoles', 'roles', 'emphasisRole', 'role', 'focusIndex', 'backgroundColor'];
   if (written.some(k => ds[k] !== undefined)) return data;
-  if (!ds.data.some(v => typeof v === 'number' && v < 0)) return data;
   const valences = ds.data.map(v => (typeof v === 'number' ? Math.sign(v) : 0));
   const metricType = ds.metricType || POLARITY_METRIC_TYPE[metricPolarity];
   return Object.assign({}, data, { datasets: [Object.assign({}, ds, { valences, metricType })] });
@@ -945,6 +953,7 @@ Exemples:
 }
 
 module.exports = {
+  hasSignedBars,
   applyFocus,
   applyMetricPolarity,
   compileChart,
