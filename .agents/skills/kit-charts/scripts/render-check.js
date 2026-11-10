@@ -14,6 +14,7 @@
 
 'use strict';
 
+const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -70,6 +71,70 @@ function parseRenderStatus(dom) {
   return { status: worst[1], reason: reason ? prefix + decode(reason) : '', charts: tags.length };
 }
 
+// Profils Chrome réutilisés d'un contrôle à l'autre (un profil neuf coûte cher à créer).
+// Exclusivité sans verrou : un profil libre `idle-*` est pris par un renommage atomique en
+// `busy-<pid>-*` ; deux contrôles simultanés ne peuvent pas gagner le même renommage. Au plus
+// PROFILE_POOL_MAX profils libres, cache disque borné : le dossier ne grossit pas sans fin.
+const PROFILE_POOL_DIR = path.join(os.tmpdir(), 'kc-chrome-profiles');
+const PROFILE_POOL_MAX = CONCURRENCY;
+const DISK_CACHE_BYTES = 50 * 1024 * 1024;
+
+/** Le processus pid tourne-t-il encore ? @param {number} pid */
+function isAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === 'EPERM';
+  }
+}
+
+/** Retire les profils `busy-*` laissés par un contrôle interrompu (processus mort ou trop vieux). */
+function sweepAbandonedProfiles(entries) {
+  for (const name of entries) {
+    const m = name.match(/^busy-(\d+)-/);
+    if (!m) continue;
+    const dir = path.join(PROFILE_POOL_DIR, name);
+    try {
+      const old = Date.now() - fs.statSync(dir).mtimeMs > 2 * PROCESS_TIMEOUT_MS;
+      if (!isAlive(Number(m[1])) || old) fs.rmSync(dir, { recursive: true, force: true });
+    } catch (e) { /* déjà retiré par un autre contrôle */ }
+  }
+}
+
+/** Emprunte un profil libre, ou en crée un. @returns {string} dossier du profil, à usage exclusif */
+function acquireProfile() {
+  fs.mkdirSync(PROFILE_POOL_DIR, { recursive: true });
+  const entries = fs.readdirSync(PROFILE_POOL_DIR);
+  sweepAbandonedProfiles(entries);
+  for (const name of entries.filter(n => n.startsWith('idle-'))) {
+    const busy = path.join(PROFILE_POOL_DIR, `busy-${process.pid}-${crypto.randomBytes(6).toString('hex')}`);
+    const idle = path.join(PROFILE_POOL_DIR, name);
+    try {
+      // Le renommage garde le mtime : sans ce rafraîchissement, un profil libre depuis longtemps
+      // serait jugé « trop vieux » dès l'emprunt et supprimé par un balayage voisin. Rafraîchi
+      // avant le renommage, il n'existe jamais de `busy-*` vieilli, même un instant.
+      const now = new Date();
+      fs.utimesSync(idle, now, now);
+      fs.renameSync(idle, busy);
+      return busy;
+    } catch (e) { /* pris par un autre contrôle : profil suivant */ }
+  }
+  return fs.mkdtempSync(path.join(PROFILE_POOL_DIR, `busy-${process.pid}-`));
+}
+
+/** Rend le profil au pool, ou le supprime (contrôle en échec, pool plein). */
+function releaseProfile(profile, reusable) {
+  try {
+    const idle = fs.readdirSync(PROFILE_POOL_DIR).filter(n => n.startsWith('idle-')).length;
+    if (reusable && idle < PROFILE_POOL_MAX) {
+      fs.renameSync(profile, profile.replace(/busy-(\d+)-([^/\\]+)$/, 'idle-$2'));
+      return;
+    }
+  } catch (e) { /* repli : suppression */ }
+  fs.rmSync(profile, { recursive: true, force: true });
+}
+
 /**
  * Ouvre une page dans Chrome headless et renvoie son statut de rendu.
  * @param {string} chrome - Exécutable
@@ -78,10 +143,10 @@ function parseRenderStatus(dom) {
  */
 function checkPage(chrome, htmlPath) {
   const abs = path.resolve(htmlPath);
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-chrome-'));
+  const profile = acquireProfile();
   const args = [
     '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
-    '--hide-scrollbars', `--user-data-dir=${profile}`,
+    '--hide-scrollbars', `--user-data-dir=${profile}`, `--disk-cache-size=${DISK_CACHE_BYTES}`,
     `--virtual-time-budget=${VIRTUAL_TIME_BUDGET_MS}`, '--dump-dom', `file://${abs}`
   ];
   return new Promise(resolve => {
@@ -93,7 +158,7 @@ function checkPage(chrome, htmlPath) {
     child.on('error', () => {}); // lancement impossible : traité par 'close' (code non nul, aucune sortie)
     child.on('close', code => {
       clearTimeout(timer);
-      fs.rmSync(profile, { recursive: true, force: true });
+      releaseProfile(profile, !timedOut && code === 0);
       // Chrome qui ne démarre pas (bac à sable, droits) : la page n'a pas pu être vérifiée, ce n'est
       // pas un défaut de la page. Statut distinct, que l'appelant peut traiter en « non vérifié ».
       if (!out && !timedOut && code !== 0) {

@@ -7,6 +7,7 @@
  * @license MIT
  */
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { validateChartSpec } = require('./validate-chart.js');
@@ -61,10 +62,19 @@ function readFileSafe(filePath) {
 }
 
 /**
- * Génère un identifiant unique aléatoire court
+ * Identifiant court et reproductible : empreinte de la spec, suivie de la place du graphique
+ * dans la page (unique même pour deux graphiques identiques). Même spec, même page, même id.
+ * @param {string} prefix
+ * @param {string} fingerprint - empreinte de la spec (specFingerprint)
+ * @param {number} index - place du graphique dans la page (0 pour une page à un graphique)
  */
-function generateId(prefix = 'kc') {
-  return `${prefix}-${Math.random().toString(36).substring(2, 9)}`;
+function generateId(prefix, fingerprint, index) {
+  return `${prefix}-${fingerprint}-${index}`;
+}
+
+/** Empreinte courte (7 caractères hexadécimaux) d'une spec. */
+function specFingerprint(spec) {
+  return crypto.createHash('sha256').update(JSON.stringify(spec) || '').digest('hex').slice(0, 7);
 }
 
 // Polarité de la spec traduite dans le vocabulaire que lisent les templates (décision 0002).
@@ -103,6 +113,33 @@ function applyMetricPolarity(data, metricPolarity, opts = {}) {
     });
   }
   return out;
+}
+
+// Barres à une série qui savent colorer chaque barre par valence (datasets[0].valences).
+const SIGNED_BAR_TEMPLATES = new Set(['bar-chart-horizontal', 'bar-chart-vertical', 'lollipop-chart']);
+
+/**
+ * Barres signées : une série unique avec au moins une valeur négative, en HIGHER_IS_BETTER ou
+ * LOWER_IS_BETTER, reçoit une valence par barre (le signe de sa valeur) et sa nature. Exemple :
+ * écarts au budget en LOWER_IS_BETTER, un dépassement (+8 %) est rouge, une économie (−4 %) verte.
+ * Sans effet si la série porte déjà des couleurs, des valences, des rôles ou une mise en avant :
+ * ce qui est écrit dans les données garde la priorité. L'entrée n'est pas modifiée.
+ * @param {Object} data - formattedData, polarité et mise en avant déjà appliquées
+ * @param {string} templateId
+ * @param {string} metricPolarity
+ * @returns {Object}
+ */
+function applySignedValences(data, templateId, metricPolarity) {
+  if (!SIGNED_BAR_TEMPLATES.has(templateId) || !POLARITY_FIELD[metricPolarity]) return data;
+  if (!data || !Array.isArray(data.datasets) || data.datasets.length !== 1) return data;
+  const ds = data.datasets[0];
+  if (!ds || !Array.isArray(ds.data)) return data;
+  const written = ['valences', 'valence', 'direction', 'emphasisRoles', 'roles', 'emphasisRole', 'role', 'focusIndex', 'backgroundColor'];
+  if (written.some(k => ds[k] !== undefined)) return data;
+  if (!ds.data.some(v => typeof v === 'number' && v < 0)) return data;
+  const valences = ds.data.map(v => (typeof v === 'number' ? Math.sign(v) : 0));
+  const metricType = ds.metricType || POLARITY_METRIC_TYPE[metricPolarity];
+  return Object.assign({}, data, { datasets: [Object.assign({}, ds, { valences, metricType })] });
 }
 
 /** Le schéma du template déclare-t-il formattedData.polarity ? */
@@ -151,9 +188,13 @@ function prepareChart(userSpec, options = {}) {
     : userSpec;
   // Mise en avant (cognitiveFeatures.focus) traduite en focusIndex ou en rôles, même principe.
   const focus = userSpec.cognitiveFeatures && userSpec.cognitiveFeatures.focus;
-  const rawSpec = focus !== undefined && dataKey
+  const focused = focus !== undefined && dataKey
     ? Object.assign({}, polarized, { [dataKey]: applyFocus(polarized[dataKey], templateId, focus) })
     : polarized;
+  // Barres signées : couleur sémantique du signe, après la mise en avant qui garde la priorité.
+  const rawSpec = metricPolarity && dataKey
+    ? Object.assign({}, focused, { [dataKey]: applySignedValences(focused[dataKey], templateId, metricPolarity) })
+    : focused;
 
   // Résolution du thème (imposé par la page dans une page à plusieurs graphiques)
   const themeName = options.theme || rawSpec.colorStrategy?.themeName || rawSpec.theme || themeModule.DEFAULT_THEME || 'colorbrewer-accessible';
@@ -176,9 +217,11 @@ function prepareChart(userSpec, options = {}) {
   const height = layout.height || rawSpec.height || 400;
   const footnote = layout.footnote || rawSpec.footnote || '';
 
-  // IDs uniques pour le DOM
-  const containerId = layout.containerId || generateId(`kc-container-${templateId}`);
-  const canvasId = layout.canvasId || generateId(`kc-canvas-${templateId}`);
+  // IDs uniques pour le DOM, reproductibles : spec de l'utilisateur et place dans la page
+  const fingerprint = specFingerprint(userSpec);
+  const index = options.index || 0;
+  const containerId = layout.containerId || generateId(`kc-container-${templateId}`, fingerprint, index);
+  const canvasId = layout.canvasId || generateId(`kc-canvas-${templateId}`, fingerprint, index);
 
   // Données formatées ou données brutes
   const chartData = rawSpec.formattedData || rawSpec.data || null;
@@ -226,7 +269,7 @@ function prepareChart(userSpec, options = {}) {
   // leur propre carte dans le conteneur (renderCard, comme les previews), le reste sur le canvas.
   const isTable = htmlTemplateContent.includes('{{TABLE_ID}}');
   // Ids fixés par l'appelant (diaporama) : HTML identique d'une compilation à l'autre.
-  const tableId = layout.containerId ? `${containerId}-table` : generateId(`kc-table-${templateId}`);
+  const tableId = layout.containerId ? `${containerId}-table` : generateId(`kc-table-${templateId}`, fingerprint, index);
 
   // Échelle commune (comparaison d'un diaporama) : maximum imposé à l'axe de valeur après
   // création, sans toucher au template. Le minimum reste celui du template (0, Y=0).
@@ -650,7 +693,7 @@ function compilePage(pageSpec, options = {}) {
   }
 
   const layout = pageSpec.layout || {};
-  const charts = pageSpec.charts.map((spec, i) => prepareChart(spec, { strict: false, theme: themeName, label: `charts[${i}]` }));
+  const charts = pageSpec.charts.map((spec, i) => prepareChart(spec, { strict: false, theme: themeName, label: `charts[${i}]`, index: i }));
   const columns = Math.min(Math.max(parseInt(layout.columns, 10) || (charts.length >= 2 ? 2 : 1), 1), MAX_PAGE_COLUMNS);
   const cells = charts.map((c, i) => {
     const span = Math.min(Math.max(parseInt(pageSpec.charts[i].layout?.span, 10) || 1, 1), columns);
