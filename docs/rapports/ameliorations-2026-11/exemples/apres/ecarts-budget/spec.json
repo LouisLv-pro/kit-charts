@@ -1,0 +1,42 @@
+{
+  "targetTemplateId": "bar-chart-horizontal",
+  "layout": {
+    "title": "Quatre services dépassent leur budget",
+    "subtitle": "Écart au budget, en %"
+  },
+  "colorStrategy": {
+    "themeName": "colorbrewer-accessible",
+    "metricPolarity": "LOWER_IS_BETTER"
+  },
+  "cognitiveFeatures": {
+    "tooltip": {
+      "enabled": true,
+      "antiOcclusion": true
+    }
+  },
+  "formattedData": {
+    "labels": [
+      "Service client et relation usagers",
+      "Logistique entrepôts régionaux",
+      "Achats et approvisionnement",
+      "Ressources humaines",
+      "Systèmes d information",
+      "Finance et contrôle de gestion",
+      "Marketing digital et acquisition"
+    ],
+    "datasets": [
+      {
+        "label": "ecart",
+        "data": [
+          -12.5,
+          8.3,
+          -4.1,
+          2.2,
+          15.7,
+          -7.9,
+          5.4
+        ]
+      }
+    ]
+  }
+}

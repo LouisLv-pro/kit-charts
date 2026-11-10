@@ -1,0 +1,10 @@
+axe-tronque-refuse                           note 1.00  réussis 2/2  tours 5.0  KO -
+classement-satisfaction-agences-2023-2025    note 0.40  réussis 0/2  tours 5.0  KO 02×2 03×2 04×2
+couts-cloud-polarite-inverse                 note 1.00  réussis 2/2  tours 5.0  KO -
+delais-livraison-observations-brutes-par-ent note 0.50  réussis 0/2  tours 6.0  KO 02×2 04×2 01×1
+kpi-mrr-avec-reference                       note 0.75  réussis 1/2  tours 8.0  KO 02×1 03×1
+neuf-regions-bascule-horizontal              note 0.80  réussis 0/2  tours 8.5  KO 05×2
+parts-de-marche-trop-de-tranches             note 0.75  réussis 0/2  tours 6.5  KO 04×2
+planning-migration-crm-taches-et-avancement  note 0.60  réussis 0/2  tours 5.5  KO 02×2 04×2
+pont-ebit-variations-en-paires-chainees      note 0.70  réussis 0/2  tours 7.0  KO 04×2 03×1
+TOTAL essais 18 ; note moyenne 0.722 ; essais réussis 5/18 ; coût agent 2.92 USD (0.162 par essai) ; durée 59 s par essai ; tours 6.3 par essai ; partiel false

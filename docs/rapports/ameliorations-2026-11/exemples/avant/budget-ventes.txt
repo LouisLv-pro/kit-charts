@@ -1,0 +1,6 @@
+OK docs/rapports/ameliorations-2026-11/avant/budget-ventes/index.html
+template : scatter-plot (recommandé, intention correlation ; autres : scatter-regression, bubble-chart, joint-scatter-marginals)
+écartés : matrix-heatmap (N=40 > maximum 20) ; density-2d-hexbin (N=40 < minimum 50)
+audit : 0 erreur(s), 0 avertissement(s)
+rendu : ok
+export png : docs/rapports/ameliorations-2026-11/avant/budget-ventes/index.png (1896×1116 px)

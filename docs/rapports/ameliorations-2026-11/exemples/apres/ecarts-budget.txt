@@ -1,0 +1,6 @@
+OK docs/rapports/ameliorations-2026-11/exemples/apres/ecarts-budget/index.html
+template : bar-chart-horizontal (recommandé, intention comparison déduite ; autres : lollipop-chart, radar-chart, polar-area-chart)
+écartés : bar-chart-vertical (libellés de 34 caractères > 12 : collisions sur l'axe X) ; grouped-bar-chart (N=7 > maximum 6) ; stacked-bar-chart (1 série(s) < minimum 2) ; +4
+audit : 0 erreur(s), 0 avertissement(s)
+rendu : ok
+export png : docs/rapports/ameliorations-2026-11/exemples/apres/ecarts-budget/index.png (1896×1116 px)

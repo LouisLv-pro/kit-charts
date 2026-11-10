@@ -1,0 +1,16 @@
+{
+  "source": "../../donnees/ecarts-budget.csv",
+  "mapping": {
+    "label": "service",
+    "value": [
+      "ecart"
+    ]
+  },
+  "intent": null,
+  "templateChoice": "recommandé, intention comparison déduite",
+  "focusSource": null,
+  "exports": [
+    "png"
+  ],
+  "offline": false
+}

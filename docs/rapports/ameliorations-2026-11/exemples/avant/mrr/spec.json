@@ -1,0 +1,24 @@
+{
+  "targetTemplateId": "kpi-standard",
+  "layout": {
+    "title": "Le MRR progresse de 12,4 % en novembre",
+    "subtitle": "MRR de novembre, en €"
+  },
+  "colorStrategy": {
+    "themeName": "colorbrewer-accessible",
+    "metricPolarity": "HIGHER_IS_BETTER"
+  },
+  "cognitiveFeatures": {
+    "tooltip": {
+      "enabled": true,
+      "antiOcclusion": true
+    }
+  },
+  "formattedData": {
+    "value": 148500,
+    "unit": "€",
+    "delta": 12.4,
+    "deltaLabel": "vs octobre",
+    "title": "Le MRR progresse de 12,4 % en novembre"
+  }
+}

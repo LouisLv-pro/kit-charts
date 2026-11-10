@@ -1,0 +1,17 @@
+{
+  "source": "../../../../../../test/fixtures/justesse/planning.csv",
+  "mapping": {
+    "label": "chantier",
+    "start": "debut",
+    "end": "fin",
+    "progress": "avancement",
+    "today": "7"
+  },
+  "intent": null,
+  "templateChoice": "planning repéré",
+  "focusSource": null,
+  "exports": [
+    "png"
+  ],
+  "offline": false
+}

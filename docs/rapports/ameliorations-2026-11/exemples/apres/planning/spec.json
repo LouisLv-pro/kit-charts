@@ -1,0 +1,71 @@
+{
+  "targetTemplateId": "gantt-progress",
+  "layout": {
+    "title": "La reprise des données prend du retard",
+    "subtitle": "Chantiers de la migration, en semaines"
+  },
+  "colorStrategy": {
+    "themeName": "colorbrewer-accessible",
+    "metricPolarity": "TARGET_BASED"
+  },
+  "cognitiveFeatures": {
+    "tooltip": {
+      "enabled": true,
+      "antiOcclusion": true
+    }
+  },
+  "formattedData": {
+    "labels": [
+      "Cadrage",
+      "Nettoyage des données",
+      "Paramétrage du CRM",
+      "Reprise des données",
+      "Formation des équipes",
+      "Bascule et hypercare"
+    ],
+    "datasets": [
+      {
+        "label": "Planning",
+        "tasks": [
+          {
+            "label": "Cadrage",
+            "start": 1,
+            "end": 3,
+            "progress": 100
+          },
+          {
+            "label": "Nettoyage des données",
+            "start": 2,
+            "end": 6,
+            "progress": 80
+          },
+          {
+            "label": "Paramétrage du CRM",
+            "start": 4,
+            "end": 9,
+            "progress": 45
+          },
+          {
+            "label": "Reprise des données",
+            "start": 7,
+            "end": 10,
+            "progress": 10
+          },
+          {
+            "label": "Formation des équipes",
+            "start": 9,
+            "end": 11,
+            "progress": 0
+          },
+          {
+            "label": "Bascule et hypercare",
+            "start": 11,
+            "end": 13,
+            "progress": 0
+          }
+        ],
+        "todayWeek": 7
+      }
+    ]
+  }
+}

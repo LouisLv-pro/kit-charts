@@ -1,0 +1,17 @@
+{
+  "source": "../../donnees/satisfaction.csv",
+  "mapping": {
+    "label": "agence",
+    "value": [
+      "2023",
+      "2025"
+    ]
+  },
+  "intent": null,
+  "templateChoice": "recommandé, intention comparison déduite",
+  "focusSource": null,
+  "exports": [
+    "png"
+  ],
+  "offline": false
+}

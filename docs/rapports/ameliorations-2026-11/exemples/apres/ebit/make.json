@@ -1,0 +1,16 @@
+{
+  "source": "../../../../../../test/fixtures/justesse/ebit.csv",
+  "mapping": {
+    "label": "etape",
+    "value": [
+      "valeur"
+    ]
+  },
+  "intent": null,
+  "templateChoice": "pont repéré : total, variations, total",
+  "focusSource": null,
+  "exports": [
+    "png"
+  ],
+  "offline": false
+}

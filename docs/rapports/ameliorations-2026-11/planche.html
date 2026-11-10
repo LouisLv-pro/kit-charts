@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>kit-charts : avant et après, mêmes commandes</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 40px 48px 56px;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        color: #0f172a;
+        background: #f8fafc;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: 34px;
+      }
+
+      .lead {
+        margin: 0 0 28px;
+        font-size: 18px;
+        color: #475569;
+      }
+
+      .head,
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+      }
+
+      .head div {
+        font-size: 20px;
+        font-weight: 700;
+        padding: 8px 14px;
+        border-radius: 8px;
+      }
+
+      .head .before {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .head .after {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      h2 {
+        margin: 30px 0 4px;
+        font-size: 22px;
+      }
+
+      .why {
+        margin: 0 0 12px;
+        font-size: 16px;
+        color: #475569;
+      }
+
+      img {
+        width: 100%;
+        display: block;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Avant et après, avec exactement les mêmes commandes</h1>
+    <p class="lead">
+      Six appels de <code>kit-charts make</code>, sans imposer le graphique. Seul le code du kit a
+      changé entre les deux colonnes.
+    </p>
+    <div class="head">
+      <div class="before">Avant</div>
+      <div class="after">Après</div>
+    </div>
+
+    <h2>1. Satisfaction de 7 agences, 2023 et 2025</h2>
+    <p class="why">
+      Avant : les deux années sont empilées, Lille affiche « 152 », une somme de deux pourcentages.
+      Après : une ligne par agence, de 2023 à 2025.
+    </p>
+    <div class="row">
+      <img src="exemples/avant/satisfaction/index.png" alt="Avant : barres empilées" />
+      <img src="exemples/apres/satisfaction/index.png" alt="Après : haltères" />
+    </div>
+
+    <h2>2. Écarts au budget (une hausse est mauvaise)</h2>
+    <p class="why">
+      Avant : tout est bleu et les nombres sont écrits à l'anglaise. Après : les dépassements sont
+      rouges, les économies vertes, « 15,7 ».
+    </p>
+    <div class="row">
+      <img src="exemples/avant/ecarts-budget/index.png" alt="Avant : barres bleues" />
+      <img src="exemples/apres/ecarts-budget/index.png" alt="Après : rouge et vert" />
+    </div>
+
+    <h2>3. Budget publicitaire et ventes</h2>
+    <p class="why">
+      Avant : les axes parlent de « Dépenses R&amp;D » et de « Croissance du CA », textes de
+      l'exemple du kit. Après : les axes portent le nom des colonnes.
+    </p>
+    <div class="row">
+      <img src="exemples/avant/budget-ventes/index.png" alt="Avant : titres d'axe faux" />
+      <img src="exemples/apres/budget-ventes/index.png" alt="Après : titres d'axe justes" />
+    </div>
+
+    <h2>4. Du résultat 2024 au résultat 2025</h2>
+    <p class="why">
+      Avant : des barres triées, les totaux mêlés aux variations. Après : un pont, du total de
+      départ au total d'arrivée.
+    </p>
+    <div class="row">
+      <img src="exemples/avant/ebit/index.png" alt="Avant : barres triées" />
+      <img src="exemples/apres/ebit/index.png" alt="Après : pont" />
+    </div>
+
+    <h2>5. Planning d'une migration</h2>
+    <p class="why">
+      Avant : semaines et pourcentages sur le même axe. Après : un planning, avec le trait du jour.
+    </p>
+    <div class="row">
+      <img src="exemples/avant/planning/index.png" alt="Avant : barres groupées" />
+      <img src="exemples/apres/planning/index.png" alt="Après : planning" />
+    </div>
+
+    <h2>6. Carte du revenu récurrent</h2>
+    <p class="why">Avant : « +12.4% ». Après : « +12,4 % ».</p>
+    <div class="row">
+      <img src="exemples/avant/mrr/index.png" alt="Avant : format anglais" />
+      <img src="exemples/apres/mrr/index.png" alt="Après : format français" />
+    </div>
+  </body>
+</html>

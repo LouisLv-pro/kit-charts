@@ -1,0 +1,43 @@
+{
+  "targetTemplateId": "bar-chart-horizontal",
+  "layout": {
+    "title": "L'EBIT recule de 1,2 M€ malgré l'effet volume",
+    "subtitle": "Du résultat 2024 au résultat 2025, en M€"
+  },
+  "colorStrategy": {
+    "themeName": "colorbrewer-accessible",
+    "metricPolarity": "HIGHER_IS_BETTER"
+  },
+  "cognitiveFeatures": {
+    "tooltip": {
+      "enabled": true,
+      "antiOcclusion": true
+    },
+    "focus": "Effet volume"
+  },
+  "formattedData": {
+    "labels": [
+      "EBIT 2024",
+      "Effet volume",
+      "Effet prix",
+      "Matières premières",
+      "Masse salariale",
+      "Énergie et transport",
+      "EBIT 2025"
+    ],
+    "datasets": [
+      {
+        "label": "valeur",
+        "data": [
+          18.6,
+          4.2,
+          1.8,
+          -2.7,
+          -3.1,
+          -1.4,
+          17.4
+        ]
+      }
+    ]
+  }
+}

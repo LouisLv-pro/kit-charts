@@ -1,0 +1,14 @@
+{
+  "source": "../../../../../../test/fixtures/justesse/budget-ventes.csv",
+  "mapping": {
+    "x": "Budget pub (k€)",
+    "y": "Ventes (k€)"
+  },
+  "intent": null,
+  "templateChoice": "recommandé, intention correlation",
+  "focusSource": null,
+  "exports": [
+    "png"
+  ],
+  "offline": false
+}

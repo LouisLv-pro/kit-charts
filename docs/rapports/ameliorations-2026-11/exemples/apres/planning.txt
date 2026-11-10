@@ -1,0 +1,5 @@
+OK docs/rapports/ameliorations-2026-11/exemples/apres/planning/index.html
+template : gantt-progress (planning repéré)
+audit : 0 erreur(s), 0 avertissement(s)
+rendu : ok
+export png : docs/rapports/ameliorations-2026-11/exemples/apres/planning/index.png (1896×1116 px)

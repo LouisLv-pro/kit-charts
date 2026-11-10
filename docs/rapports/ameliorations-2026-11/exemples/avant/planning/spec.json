@@ -1,0 +1,62 @@
+{
+  "targetTemplateId": "grouped-bar-chart",
+  "layout": {
+    "title": "La reprise des données prend du retard",
+    "subtitle": "Chantiers de la migration, en semaines"
+  },
+  "colorStrategy": {
+    "themeName": "colorbrewer-accessible",
+    "metricPolarity": "TARGET_BASED"
+  },
+  "cognitiveFeatures": {
+    "tooltip": {
+      "enabled": true,
+      "antiOcclusion": true
+    }
+  },
+  "formattedData": {
+    "labels": [
+      "Cadrage",
+      "Nettoyage des données",
+      "Paramétrage du CRM",
+      "Reprise des données",
+      "Formation des équipes",
+      "Bascule et hypercare"
+    ],
+    "datasets": [
+      {
+        "label": "debut",
+        "data": [
+          1,
+          2,
+          4,
+          7,
+          9,
+          11
+        ]
+      },
+      {
+        "label": "fin",
+        "data": [
+          3,
+          6,
+          9,
+          10,
+          11,
+          13
+        ]
+      },
+      {
+        "label": "avancement",
+        "data": [
+          100,
+          80,
+          45,
+          10,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}

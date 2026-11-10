@@ -1,0 +1,236 @@
+# Améliorations de kit-charts : compte rendu de la session du 10 novembre 2026
+
+## En une minute
+
+Quatre audits ont cherché ce qui gêne le plus la transmission du message : graphiques, diapositives,
+outillage pour les agents (CLI et skill), exploration à l'écran. Cinq améliorations ont été
+retenues, codées et prouvées. Tout est sur une branche à part, rien n'a été poussé.
+
+| Amélioration                        | Nature                | Avant                                                  | Après                                      |
+| ----------------------------------- | --------------------- | ------------------------------------------------------ | ------------------------------------------ |
+| 1. Un graphique juste par défaut    | cognitif, esthétique  | 5 graphiques faux ou trompeurs sur 6 cas, « 0 erreur » | 6 graphiques justes sur 6, mêmes commandes |
+| 2. Une sortie reproductible         | déterminisme          | deux `make` identiques, deux pages différentes         | pages identiques octet pour octet          |
+| 3. Un contrôle de rendu plus rapide | vitesse               | `check` : 1,29 s                                       | 0,96 s (26 % de moins)                     |
+| 4. Un skill plus léger              | coût en tokens        | 2 445 tokens, 69 659 lus sur 9 cas                     | 2 249 tokens, 64 367 lus (7,6 % de moins)  |
+| 5. Un test d'export réparé          | fiabilité des preuves | `test:export` 6 sur 7                                  | 7 sur 7                                    |
+
+La planche [planche.png](planche.png) montre les six cas avant et après, côte à côte.
+
+## Où est le travail
+
+Une autre session écrivait dans le dossier pendant celle-ci (spec et evals du diaporama modifiées
+à 12 h 50). Le travail a donc été isolé, comme le demande la règle du projet (un worktree par
+session).
+
+- Worktree : `.claude/worktrees/ameliorations`, branche `ameliorations-kit`. Rien n'est poussé,
+  aucune PR. `feat/diaporamas` et ses fichiers non commités n'ont pas été touchés.
+- Base : le commit `3c36b51`, un instantané de l'arbre de travail tel qu'il était à 12 h 55
+  (fichiers suivis et non suivis, sans `.env`). Il n'est sur aucune autre branche.
+- Voir les changements : `git diff 3c36b51..ameliorations-kit`.
+- Les reprendre : une fois `feat/diaporamas` commité, `git cherry-pick 3c36b51..ameliorations-kit`.
+  Ne pas fusionner la branche : elle réimporterait l'instantané.
+- Fichiers communs avec le travail en cours sur les diaporamas : `SKILL.md`, `compile-chart.js`,
+  `make-chart.js`, `package.json`. Des conflits sont possibles à ces endroits.
+
+Les deux specs sont au statut brouillon, à valider : [justesse-par-defaut.md](../../specs/justesse-par-defaut.md)
+et [sortie-reproductible.md](../../specs/sortie-reproductible.md).
+
+## 1. Un graphique juste par défaut
+
+**Le problème.** Un agent qui appelle `make` sans imposer le graphique recevait souvent un
+graphique faux, et l'audit répondait « 0 erreur ». Exemple : pour la satisfaction de 7 agences en
+2023 et 2025, les deux années étaient empilées. Lille affichait « 152 », la somme de deux
+pourcentages.
+
+**Ce qui change.** Mêmes commandes, relancées par [capturer.sh](capturer.sh) :
+
+| Cas (données dans `test/fixtures/justesse/`) | Avant                                                           | Après                                          |
+| -------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------- |
+| Satisfaction de 7 agences, 2023 et 2025      | années empilées, « 152 »                                        | une ligne par agence, de 2023 à 2025           |
+| Écarts au budget (une hausse est mauvaise)   | tout en bleu, même image qu'en « une hausse est bonne »         | dépassements en rouge, économies en vert       |
+| Budget publicitaire et ventes                | axes « Dépenses R&D » et « Croissance du CA » (texte d'exemple) | axes « Budget pub (k€) » et « Ventes (k€) »    |
+| Du résultat 2024 au résultat 2025            | barres triées, totaux mêlés aux variations                      | un pont, du total de départ au total d'arrivée |
+| Planning d'une migration                     | semaines et pourcentages sur le même axe                        | un planning, avec le trait du jour             |
+| Carte du revenu récurrent                    | « +12.4% »                                                      | « +12,4 % »                                    |
+
+Les règles ajoutées, en mots simples :
+
+- Des périodes (2023, 2025, T1, janvier) ne sont jamais additionnées.
+- Un planning se reconnaît à ses colonnes début, fin, avancement, ou à l'option `--today`.
+- Un pont se reconnaît par le calcul : le dernier total égale le premier plus les variations,
+  avec au moins une baisse. Un tableau qui finit par une ligne « Total » n'est pas pris pour un pont.
+- Les titres d'axe viennent du nom des colonnes. Plus aucun texte d'exemple n'apparaît sur
+  d'autres données.
+- Sur des barres positives et négatives, la couleur suit le signe et la polarité.
+- Les nombres s'écrivent à la française, avec le même nombre de décimales dans une série.
+
+**Preuves.**
+
+- Captures : `exemples/avant/` et `exemples/apres/`, planche [planche.png](planche.png).
+- Tests : `test/justesse-tests.js`, 39 tests, vus rouges avant le code (22 en échec sur 30 au
+  premier passage).
+- Navigateur : les 6 pages s'ouvrent avec le rendu « ok » et une console vide (contrôle par un
+  agent Haiku avec `agent-browser`).
+- Rien n'est cassé ailleurs : 73 templates rendus sur 73, 584 snapshots vérifiés. 24 snapshots ont
+  été régénérés, une ligne chacun : la légende « R² = 0.99 » devient « R² = 0,99 ».
+
+## 2. Une sortie reproductible
+
+**Le problème.** Deux appels identiques de `make` donnaient deux pages différentes : les
+identifiants internes étaient tirés au hasard. Impossible de comparer deux sorties, et chaque
+`git diff` montrait du bruit.
+
+**Ce qui change.** Les identifiants viennent du contenu de la spec et de la place du graphique
+dans la page.
+
+**Preuves.** `cmp` sur deux `make` identiques : « differ » avant, identiques après.
+`test/reproductible-tests.js` : 6 tests, dont les 73 templates compilés deux fois.
+
+**Limite.** Deux extraits (`--format snippet`) de la même spec ont le même identifiant. À ne pas
+coller deux fois dans une même page.
+
+## 3. Un contrôle de rendu plus rapide
+
+**Le problème.** `make` passe l'essentiel de son temps dans Chrome, pour vérifier le rendu.
+Chaque contrôle créait un profil Chrome neuf.
+
+**Ce qui change.** Les profils sont réutilisés. Deux contrôles simultanés ne partagent jamais le
+même profil, et le dossier ne grossit pas (4 profils libres au plus).
+
+**Preuves.** Dix exécutions de chaque version, en alternance, même page, même machine :
+
+| Mesure (médiane)         | Avant  | Après  | Gain |
+| ------------------------ | ------ | ------ | ---- |
+| `kit-charts check`       | 1,29 s | 0,96 s | 26 % |
+| `kit-charts make` entier | 1,22 s | 0,91 s | 25 % |
+
+`test/render-pool-tests.js` couvre le partage, le nettoyage et la borne du dossier.
+
+## 4. Un skill plus léger
+
+**Le problème.** `SKILL.md` est relu à chaque appel de l'agent. Deux passages (pages à plusieurs
+graphiques et export, commandes pas à pas) ne servent ni à `make` ni à `deck`.
+
+**Ce qui change.** Ces passages sont dans `references/pages-export.md`, lu seulement au besoin.
+Le skill dit aussi ce que `make` repère désormais seul.
+
+**Preuves.** Les deux bancs de mesure du dépôt, inchangés :
+
+| Mesure                                 | Avant  | Après  |
+| -------------------------------------- | ------ | ------ |
+| Taille de `SKILL.md` (tokens)          | 2 445  | 2 249  |
+| Tokens lus, 9 cas `make`               | 69 659 | 64 367 |
+| Tokens lus, 3 cas de diaporama         | 45 211 | 42 467 |
+| Gain du cas de diaporama le plus lourd | 10 %   | 15 %   |
+
+## 5. Un test d'export réparé
+
+`npm run test:export` échouait avant la session (6 sur 7). Le test attendait une courbe lissée,
+alors que les lignes sont droites depuis la revue visuelle (pas d'interpolation inventée). Le
+produit avait raison, le test était périmé. Il passe (7 sur 7) et rougit toujours si le tracé
+de la ligne disparaît de l'export SVG (vérifié en cassant le code, puis en le rétablissant).
+
+## Essais avec de vrais agents
+
+Les 9 cas d'eval graphiques du dépôt ont été rejoués avec `claude plugin eval`, sur la version
+d'avant et sur la version d'après, sans rien publier. Résultat honnête : **aucune régression,
+aucun gain mesurable par ces evals.**
+
+| Modèle (essais)         | Version | Note moyenne | Essais réussis | Appels du CLI    | Coût de l'agent par essai |
+| ----------------------- | ------- | ------------ | -------------- | ---------------- | ------------------------- |
+| Sonnet (18 par version) | avant   | 0,73         | 6 sur 18       | 17 essais sur 18 | 0,099 USD                 |
+| Sonnet (18 par version) | après   | 0,72         | 5 sur 18       | 17 essais sur 18 | 0,096 USD                 |
+| Haiku (27 par version)  | avant   | 0,40         | 3 sur 27       | 3 essais sur 27  | 0,006 USD                 |
+| Haiku (27 par version)  | après   | 0,46         | 3 sur 27       | 5 essais sur 27  | 0,006 USD                 |
+
+Pourquoi ces evals ne montrent rien, d'après les traces :
+
+- Sur les trois cas où le choix par défaut a changé (classement, planning, pont), Sonnet impose
+  déjà le graphique avec `--template`, dans les deux versions. Le gain du lot 1 profite aux
+  appels sans `--template`, que ces cas ne provoquent pas.
+- Plusieurs correcteurs exigent « validate-chart.js a été exécuté » ou lisent la spec dans la
+  trace. Or `make` fait l'audit lui-même et n'affiche pas la spec : ces critères échouent pour
+  les deux versions.
+- Haiku n'appelle presque jamais le CLI (3 puis 5 essais sur 27) : il répond par un tableau ou
+  écrit sa page à la main. Les écarts entre versions sont du bruit.
+
+Conditions de l'essai : le bac à sable des evals ne voit pas le CLI installé. Chaque version a
+donc été copiée en plugin autonome, avec la ligne « Commande » du skill pointant vers la copie.
+Même montage, mêmes cas, mêmes réglages pour les deux versions. Chrome ne démarre pas dans ce
+bac à sable.
+
+## Ce que la relecture a corrigé
+
+Un agent Opus a relu tout le diff. Sept défauts réels ont été corrigés avant la fin, chacun avec
+un test vu rouge :
+
+- un profil Chrome pouvait être supprimé pendant son usage ;
+- « Marseille » ou « Mayenne » étaient pris pour des mois ;
+- 0,04 s'affichait « 0,0 » ;
+- `--today` sur des données sans planning donnait un message illisible ;
+- une série mensuelle pouvait être prise pour un pont ;
+- le nuage relié était proposé sans colonne de temps ;
+- un premier correctif avait cassé les séries hebdomadaires (S1 à S12), rétablies.
+
+Le contrôle de sécurité automatique a aussi relevé que le dossier des profils Chrome était
+ouvert aux autres comptes de la machine sous Linux. C'est corrigé : le
+dossier est privé (droits 0700), vérifié avant chaque usage, et un dossier douteux n'est pas
+utilisé. Non vérifié sur un Linux à plusieurs comptes ni sous Windows.
+
+## Vérifications finales
+
+Lancées sur le code livré (commit `c0563a6`), dans le worktree :
+
+| Commande              | Résultat                                                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`       | format, lint (0 erreur), typage et tests verts                                                                              |
+| `npm test`            | intégration 118, parcours `make` 37, justesse 39, reproductible 6, pool 20, diaporama 205, 584 snapshots, 2 bancs de tokens |
+| `npm run test:render` | 73 pages rendues sur 73                                                                                                     |
+| `npm run test:deck`   | 440 sur 440                                                                                                                 |
+| `npm run test:export` | 7 sur 7                                                                                                                     |
+| `npm run test:narrow` | 15 sur 15                                                                                                                   |
+| `npm run test:cli`    | conforme                                                                                                                    |
+
+65 tests ont été ajoutés (39, 6 et 20). Les tests du diaporama n'ont pas changé de résultat.
+
+## Limites et points non prouvés
+
+- Les evals n'ont pas pu lancer Chrome dans leur bac à sable : le rendu y sort « indisponible »,
+  pour les deux versions.
+- Petits écrans (390 px) : libellés coupés sur les barres horizontales et le pont. Vu sur
+  l'« après », non comparé à l'« avant ».
+- Quatre templates (`bar-target-overlay`, `pareto-chart`, `stacked-total-line`,
+  `price-indicator-overlays`) n'affichent plus de titre d'axe d'exemple, mais ne savent pas
+  encore en recevoir un.
+- Deux modèles nommés « S23 » et « S24 » en colonnes sont pris pour des semaines.
+- `npm test` passe de 33 s à environ 37 s (65 tests de plus).
+
+## Pistes vues, non traitées
+
+Classées par gain attendu. Les trois premières touchent les diaporamas, où l'autre session
+travaille : elles n'ont pas été codées.
+
+1. **Un chiffre faux dans un titre n'est pas détecté.** Dans la fixture `complet`, « Le Sud
+   devance le Nord de 290 ventes » alors que les barres donnent 355 et 1 080. Une règle pourrait
+   comparer chaque chiffre du titre aux valeurs, sommes, écarts et parts calculables.
+2. **Diapositive chiffre-clé.** Le chiffre fait 68 px, presque la taille du titre (64 px), et la
+   moitié basse est vide.
+3. **Textes des graphiques trop petits en salle.** 20 à 22 px dans une diapositive 1920×1080,
+   sous le minimum de 24 px du diaporama lui-même, y compris dans le style `projection`.
+4. **Le skill ne se déclenche pas toujours avec Haiku.** Sur plusieurs demandes, Haiku répond par
+   un tableau sans appeler le skill. C'est le premier frein mesuré avec ce modèle.
+5. **Correcteurs des evals périmés.** Plusieurs exigent encore « validate-chart.js a été
+   exécuté », alors que `make` fait l'audit lui-même. Ils échouent pour les deux versions.
+6. **`describe-deck`** liste 35 codes d'erreur sans les seuils qui éviteraient la correction.
+7. **Infobulles** qui masquent l'élément survolé (planning, pont, nuage, barres).
+8. **`deck-tests.js`** lance 323 processus à la suite : 17 s sur les 33 s de `npm test`.
+9. Courbes multiples : la première série ressort sans raison. Violon en thème sombre : médiane
+   invisible. Diapositives de structure tassées en haut.
+
+## Coût de la session
+
+- Evals avec de vrais agents : 9,62 USD au total (6 lancements, juges compris), rien de publié.
+- Sous-agents : 4 audits (3 Opus, 1 Haiku), 1 écriture de tests, 6 implémentations ou correctifs
+  (Opus), 1 relecture (Opus), 1 vérification navigateur (Haiku).
+- Le passage du contexte à 1 M n'a pas pu être fait par la session elle-même : l'application
+  réserve ce choix au menu des modèles.

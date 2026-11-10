@@ -1,0 +1,6 @@
+OK docs/rapports/ameliorations-2026-11/avant/planning/index.html
+template : grouped-bar-chart (recommandé, intention comparison déduite ; autres : stacked-bar-chart, bullet-chart)
+écartés : bar-chart-vertical (3 séries > maximum 1) ; bar-chart-horizontal (3 séries > maximum 1) ; bar-target-overlay (3 séries > maximum 2) ; +5
+audit : 0 erreur(s), 0 avertissement(s)
+rendu : ok
+export png : docs/rapports/ameliorations-2026-11/avant/planning/index.png (1896×1116 px)

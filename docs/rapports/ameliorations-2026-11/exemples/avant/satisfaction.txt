@@ -1,0 +1,6 @@
+OK docs/rapports/ameliorations-2026-11/avant/satisfaction/index.html
+template : stacked-bar-chart (recommandé, intention comparison déduite ; autres : bullet-chart, bar-target-overlay, dumbbell-chart)
+écartés : bar-chart-vertical (2 séries > maximum 1) ; bar-chart-horizontal (2 séries > maximum 1) ; grouped-bar-chart (N=7 > maximum 6) ; +3
+audit : 0 erreur(s), 0 avertissement(s)
+rendu : ok
+export png : docs/rapports/ameliorations-2026-11/avant/satisfaction/index.png (1896×1116 px)

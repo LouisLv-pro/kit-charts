@@ -1,0 +1,18 @@
+{
+  "source": "../../donnees/planning.csv",
+  "mapping": {
+    "label": "chantier",
+    "value": [
+      "debut",
+      "fin",
+      "avancement"
+    ]
+  },
+  "intent": null,
+  "templateChoice": "recommandé, intention comparison déduite",
+  "focusSource": null,
+  "exports": [
+    "png"
+  ],
+  "offline": false
+}

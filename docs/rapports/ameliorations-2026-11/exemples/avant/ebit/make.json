@@ -1,0 +1,16 @@
+{
+  "source": "../../donnees/ebit.csv",
+  "mapping": {
+    "label": "etape",
+    "value": [
+      "valeur"
+    ]
+  },
+  "intent": null,
+  "templateChoice": "recommandé, intention comparison déduite",
+  "focusSource": "titre",
+  "exports": [
+    "png"
+  ],
+  "offline": false
+}

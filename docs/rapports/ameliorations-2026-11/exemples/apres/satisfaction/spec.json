@@ -1,0 +1,54 @@
+{
+  "targetTemplateId": "dumbbell-chart",
+  "layout": {
+    "title": "Lille passe de la 6e à la 1re place en satisfaction",
+    "subtitle": "Part de clients satisfaits, en %, 2023 et 2025"
+  },
+  "colorStrategy": {
+    "themeName": "colorbrewer-accessible",
+    "metricPolarity": "HIGHER_IS_BETTER"
+  },
+  "cognitiveFeatures": {
+    "tooltip": {
+      "enabled": true,
+      "antiOcclusion": true
+    }
+  },
+  "formattedData": {
+    "labels": [
+      "Lille",
+      "Lyon",
+      "Strasbourg",
+      "Toulouse",
+      "Nantes",
+      "Bordeaux",
+      "Marseille"
+    ],
+    "datasets": [
+      {
+        "label": "2023",
+        "data": [
+          68,
+          72,
+          70,
+          77,
+          79,
+          65,
+          74
+        ]
+      },
+      {
+        "label": "2025",
+        "data": [
+          84,
+          81,
+          79,
+          78,
+          76,
+          73,
+          70
+        ]
+      }
+    ]
+  }
+}

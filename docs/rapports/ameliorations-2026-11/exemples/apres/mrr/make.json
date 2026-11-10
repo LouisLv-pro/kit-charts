@@ -1,0 +1,11 @@
+{
+  "source": "../../../../../../test/fixtures/justesse/mrr.json",
+  "mapping": null,
+  "intent": null,
+  "templateChoice": "imposé",
+  "focusSource": null,
+  "exports": [
+    "png"
+  ],
+  "offline": false
+}
