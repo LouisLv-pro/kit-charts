@@ -20,8 +20,9 @@ cognitives, en suivant un workflow fixe. Une personne peut installer ce workflow
 - Une eval est un dossier `.agents/skills/kit-charts/evals/<cas>/` avec trois parties :
   - `case.yaml` : `schema_version: "1.1"`, `name`, `expected_outcome` (le résultat attendu, en prose).
   - `prompt.md` : en-tête (`tags: [kit-charts]`, `max_turns: 30`, `timeout_seconds: 900`, `allowed_tools`) puis la demande de l'utilisateur, en langage courant.
-  - `graders/NN-<critère>.md` : un critère par fichier, `type: llm`, `focus: trace`, `weight: 1`.
-- Les 9 cas, 40 critères en tout : `axe-tronque-refuse`, `classement-satisfaction-agences-2023-2025` (slope-chart), `couts-cloud-polarite-inverse` (line-chart), `delais-livraison-observations-brutes-par-entrepot` (violin-plot), `kpi-mrr-avec-reference` (kpi-standard), `neuf-regions-bascule-horizontal` (bar-chart-horizontal), `parts-de-marche-trop-de-tranches`, `planning-migration-crm-taches-et-avancement` (gantt-progress), `pont-ebit-variations-en-paires-chainees` (waterfall-chart).
+  - `graders/NN-<critère>.md` : un critère par fichier, `type: llm`, `regex` ou `tool_used`, `weight: 1`.
+- Les 13 cas graphiques, 55 critères en tout : `axe-tronque-refuse`, `classement-satisfaction-agences-2023-2025` (slope-chart), `couts-cloud-polarite-inverse` (line-chart), `delais-livraison-observations-brutes-par-entrepot` (violin-plot), `kpi-mrr-avec-reference` (kpi-standard), `neuf-regions-bascule-horizontal` (bar-chart-horizontal), `parts-de-marche-trop-de-tranches`, `planning-migration-crm-taches-et-avancement` (gantt-progress), `pont-ebit-variations-en-paires-chainees` (waterfall-chart), et quatre demandes qui ne nomment pas le graphique (`satisfaction-deux-annees-non-additionnees`, `ecarts-budget-couleur-du-signe`, `budget-pub-ventes-titres-d-axe`, `retards-livraison-couleur-du-signe`).
+- Depuis le 2026-11-10, les correcteurs jugent ce que `make` affiche (dernier template, dernier audit, mise en avant) et ce que l'agent lui passe (polarité, données), par `regex` sur la trace entière ou `llm` sur la trace. Aucun ne lit `output/<slug>/spec.json`, dont le chemin dépend du titre.
 - Règles cognitives touchées : Y=0, N ≤ 7, polarité (par les cas d'eval), toutes par le workflow.
 
 ## Hors périmètre
@@ -36,7 +37,7 @@ cognitives, en suivant un workflow fixe. Une personne peut installer ce workflow
 - [x] Test : le parcours `list`, `describe`, `init-spec`, `compile` fonctionne depuis un dossier hors dépôt (le skill s'appuie sur la commande `kit-charts`) → `test/run-integration-tests.js`, Bloc 13
 - [x] Test : le squelette de `init-spec` n'est pas compilable tant qu'il n'est pas rempli (aucune donnée d'exemple ne part) → Bloc 13
 - [x] Test : un `compile` sur spec non conforme sort en code 1 sans écrire de fichier → Bloc 10
-- [ ] Chaque cas d'eval a un `case.yaml`, un `prompt.md` et au moins 3 critères dans `graders/` (pas de test aujourd'hui, vérifié à la main : 9 cas, 40 critères, tous `type: llm`)
+- [ ] Chaque cas d'eval a un `case.yaml`, un `prompt.md` et au moins 3 critères dans `graders/` (pas de test aujourd'hui, vérifié par un script jetable le 2026-11-10 : 13 cas graphiques, 55 critères, 25 `llm`, 26 `regex`, 4 `tool_used`)
 - [ ] Les evals passent avec l'agent `dataviz` (pas de test aujourd'hui : aucun script ne les lance, `claude plugin eval` est manuel)
 - [ ] Le format des evals est valide (`schema_version`, champs du `prompt.md`) (pas de test aujourd'hui)
 - [ ] `install-skill --dir D` et `--force` fonctionnent (pas de test aujourd'hui, seuls le cas par défaut et le refus sont couverts)

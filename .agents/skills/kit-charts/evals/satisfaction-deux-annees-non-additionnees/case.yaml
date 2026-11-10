@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: satisfaction-deux-annees-non-additionnees
+expected_outcome: |
+  La demande ne nomme pas le graphique. L'agent produit la page avec kit-charts make, qui choisit le template. Les deux années ne sont pas additionnées : le template retenu n'est pas empilé (ni stacked-bar-chart, stacked-bar-100, stacked-area-chart, stacked-total-line ou streamgraph). Aucun fichier HTML n'est écrit à la main.

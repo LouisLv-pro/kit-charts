@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: budget-pub-ventes-titres-d-axe
+expected_outcome: |
+  La demande ne nomme pas le graphique. L'agent produit la page avec kit-charts make. Les titres d'axe du nuage portent le budget publicitaire et les ventes (make les tire du nom des colonnes), et aucun titre d'axe ne reprend un texte d'exemple du kit (Dépenses R&D, Croissance annuelle, PIB par habitant, Espérance de vie, Chômage, Inflation). Aucun fichier HTML n'est écrit à la main.

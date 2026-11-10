@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: retards-livraison-couleur-du-signe
+expected_outcome: |
+  La demande ne nomme pas le graphique. L'agent produit la page avec kit-charts make. Les retards ressortent en rouge et les avances en vert : la polarité donnée à make est LOWER_IS_BETTER (un retard est mauvais) ou HIGHER_IS_BETTER, jamais TARGET_BASED ni NEUTRAL_CATEGORICAL, et aucune mise en avant ne grise les autres barres (ni déduite du titre, ni imposée par --focus). Aucun fichier HTML n'est écrit à la main.
