@@ -102,15 +102,51 @@ function sweepAbandonedProfiles(entries) {
   }
 }
 
+/**
+ * Vrai dossier (pas un lien), à l'utilisateur courant et, si demandé, fermé au groupe et aux autres.
+ * Sous Windows (pas de `getuid`), seul le type est vérifié : droits POSIX absents.
+ * @param {string} dir @param {boolean} privateMode
+ */
+function isOwnDir(dir, privateMode) {
+  const st = fs.lstatSync(dir);
+  if (!st.isDirectory()) return false;
+  if (typeof process.getuid !== 'function') return true;
+  return st.uid === process.getuid() && (!privateMode || (st.mode & 0o077) === 0);
+}
+
+/**
+ * Crée le pool en 0o700, ou vérifie celui qui existe. Le dossier temporaire est partagé sous Linux :
+ * un pool préparé par un autre compte (lien, propriétaire, droits ouverts) n'est jamais utilisé.
+ * @returns {boolean} le pool est sûr
+ */
+function openPool() {
+  try {
+    const created = fs.mkdirSync(PROFILE_POOL_DIR, { recursive: true, mode: 0o700 });
+    if (!created && typeof process.getuid === 'function') {
+      // Pool créé en 0o755 par une version antérieure : resserré s'il est à nous et que personne
+      // d'autre n'a pu y écrire. Un pool ouvert en écriture (0o777) reste refusé.
+      const st = fs.lstatSync(PROFILE_POOL_DIR);
+      if (st.isDirectory() && st.uid === process.getuid() && (st.mode & 0o077) !== 0 && (st.mode & 0o022) === 0) {
+        fs.chmodSync(PROFILE_POOL_DIR, 0o700);
+      }
+    }
+    return isOwnDir(PROFILE_POOL_DIR, true);
+  } catch (e) {
+    return false;
+  }
+}
+
 /** Emprunte un profil libre, ou en crée un. @returns {string} dossier du profil, à usage exclusif */
 function acquireProfile() {
-  fs.mkdirSync(PROFILE_POOL_DIR, { recursive: true });
+  // Pool refusé : profil neuf et privé, supprimé après usage (releaseProfile).
+  if (!openPool()) return fs.mkdtempSync(path.join(os.tmpdir(), 'kc-profile-'));
   const entries = fs.readdirSync(PROFILE_POOL_DIR);
   sweepAbandonedProfiles(entries);
   for (const name of entries.filter(n => n.startsWith('idle-'))) {
     const busy = path.join(PROFILE_POOL_DIR, `busy-${process.pid}-${crypto.randomBytes(6).toString('hex')}`);
     const idle = path.join(PROFILE_POOL_DIR, name);
     try {
+      if (!isOwnDir(idle, false)) continue; // lien ou entrée étrangère : jamais empruntée
       // Le renommage garde le mtime : sans ce rafraîchissement, un profil libre depuis longtemps
       // serait jugé « trop vieux » dès l'emprunt et supprimé par un balayage voisin. Rafraîchi
       // avant le renommage, il n'existe jamais de `busy-*` vieilli, même un instant.
@@ -125,6 +161,7 @@ function acquireProfile() {
 
 /** Rend le profil au pool, ou le supprime (contrôle en échec, pool plein). */
 function releaseProfile(profile, reusable) {
+  if (path.dirname(profile) !== PROFILE_POOL_DIR) reusable = false; // profil de repli, hors du pool
   try {
     const idle = fs.readdirSync(PROFILE_POOL_DIR).filter(n => n.startsWith('idle-')).length;
     if (reusable && idle < PROFILE_POOL_MAX) {

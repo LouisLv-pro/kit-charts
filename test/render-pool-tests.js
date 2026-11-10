@@ -56,6 +56,9 @@ const path = require('path');
 const arg = process.argv.find(a => a.startsWith('--user-data-dir='));
 const dir = arg ? arg.slice('--user-data-dir='.length) : '';
 const lock = path.join(dir, 'kc-lock');
+let real = '';
+try { real = fs.realpathSync(dir); } catch (e) { /* absent : signalé plus bas */ }
+fs.appendFileSync(${JSON.stringify(path.join(WORK, 'chrome-args.log'))}, JSON.stringify({ dir, real }) + '\\n');
 const fail = reason => { process.stdout.write('<div data-kc-render="error" data-kc-error="' + reason + ' ' + path.basename(dir) + '"></div>'); process.exit(0); };
 try { fs.mkdirSync(lock); } catch (e) { fail(e.code === 'EEXIST' ? 'profil partagé' : 'profil absent au départ'); }
 setTimeout(() => {
@@ -161,6 +164,89 @@ console.log('\n🔹 (d) Exclusivité des profils');
   const shared = results.filter(r => /profil partagé|verrou disparu/.test(r.reason)).map(r => r.reason);
   check(shared.length === 0, 'aucun profil partagé entre contrôles simultanés', shared.join(' ; '));
   check(failures(results).length === 0, '8 statuts ok', failures(results).join(' ; '));
+}
+
+// (e) à (h) : sécurité du pool (dossier temporaire partagé sous Linux). Droits POSIX requis.
+const CHROME_LOG = path.join(WORK, 'chrome-args.log');
+/** Profils reçus par le faux Chrome depuis le dernier appel. @returns {{dir: string, real: string}[]} */
+function takeChromeProfiles() {
+  if (!fs.existsSync(CHROME_LOG)) return [];
+  const lines = fs.readFileSync(CHROME_LOG, 'utf8').trim().split('\n').filter(Boolean);
+  fs.rmSync(CHROME_LOG);
+  return lines.map(l => JSON.parse(l));
+}
+/** @param {string} real @param {string} dir */
+const inside = (real, dir) => real.startsWith(fs.realpathSync(dir) + path.sep);
+/** Entrées du TMPDIR isolé autres que le pool (un profil de repli oublié s'y verrait). @param {string} tmp */
+const leftovers = tmp => fs.readdirSync(tmp).filter(n => n !== 'kc-chrome-profiles');
+
+if (process.platform === 'win32') {
+  console.log('\n🔹 (e) à (h) ignorés sous Windows : droits POSIX absents');
+} else {
+  // (e) Pool préparé par un autre compte, droits ouverts : pas utilisé, profil privé de repli.
+  console.log('\n🔹 (e) Pool aux droits ouverts');
+  {
+    const { tmp, pool } = freshTmp('e');
+    fs.chmodSync(pool, 0o777);
+    takeChromeProfiles();
+    const results = runChecks(tmp, 1);
+    const got = takeChromeProfiles();
+    check(failures(results).length === 0, 'statut ok', failures(results).join(' ; '));
+    check(got.length === 1 && got.every(g => g.real && !inside(g.real, pool)), 'le profil reçu par Chrome est hors du pool', JSON.stringify(got));
+    check(leftovers(tmp).length === 0, 'le profil de repli est supprimé après usage', leftovers(tmp).join(', '));
+  }
+
+  // (f) Pool remplacé par un lien symbolique : pas suivi, rien n'est écrit dans la cible.
+  console.log('\n🔹 (f) Pool en lien symbolique');
+  {
+    const tmp = path.join(WORK, 'f');
+    const target = path.join(WORK, 'f-cible');
+    fs.mkdirSync(tmp);
+    fs.mkdirSync(target, { mode: 0o700 });
+    fs.symlinkSync(target, path.join(tmp, 'kc-chrome-profiles'));
+    takeChromeProfiles();
+    const results = runChecks(tmp, 1);
+    const got = takeChromeProfiles();
+    check(failures(results).length === 0, 'statut ok', failures(results).join(' ; '));
+    check(got.length === 1 && got.every(g => g.real && !inside(g.real, target)), 'le profil reçu par Chrome est hors de la cible du lien', JSON.stringify(got));
+    check(fs.readdirSync(target).length === 0, 'rien n\'est écrit dans la cible', fs.readdirSync(target).join(', '));
+    check(leftovers(tmp).length === 0, 'le profil de repli est supprimé après usage', leftovers(tmp).join(', '));
+  }
+
+  // (g) Entrée idle-* en lien symbolique vers un dossier extérieur : pas empruntée.
+  console.log('\n🔹 (g) Profil libre en lien symbolique');
+  {
+    const { tmp, pool } = freshTmp('g');
+    fs.chmodSync(pool, 0o700);
+    const target = path.join(WORK, 'g-cible');
+    fs.mkdirSync(target, { mode: 0o700 });
+    const t = (Date.now() - 60 * 60 * 1000) / 1000;
+    fs.utimesSync(target, t, t);
+    const mtimeBefore = fs.statSync(target).mtimeMs;
+    fs.symlinkSync(target, path.join(pool, 'idle-piege'));
+    takeChromeProfiles();
+    const results = runChecks(tmp, 1);
+    const got = takeChromeProfiles();
+    check(failures(results).length === 0, 'statut ok', failures(results).join(' ; '));
+    check(
+      got.length === 1 && got.every(g => g.real && g.real !== fs.realpathSync(target) && inside(g.real, pool)),
+      'Chrome reçoit un profil du pool, pas la cible du lien',
+      JSON.stringify(got)
+    );
+    check(fs.readdirSync(target).length === 0 && fs.statSync(target).mtimeMs === mtimeBefore, 'la cible du lien n\'est pas modifiée');
+  }
+
+  // (h) Cas normal : le pool créé par le contrôle est privé (0o700).
+  console.log('\n🔹 (h) Pool créé en 0o700');
+  {
+    const tmp = path.join(WORK, 'h');
+    fs.mkdirSync(tmp);
+    const results = runChecks(tmp, 1);
+    check(failures(results).length === 0, 'statut ok', failures(results).join(' ; '));
+    const mode = fs.lstatSync(path.join(tmp, 'kc-chrome-profiles')).mode & 0o777;
+    check(mode === 0o700, 'le dossier du pool a le mode 0o700', mode.toString(8));
+    takeChromeProfiles();
+  }
 }
 
 fs.rmSync(WORK, { recursive: true, force: true });
