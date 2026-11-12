@@ -46,7 +46,8 @@ function launchChrome(chrome) {
       const m = err.match(/DevTools listening on (ws:\/\/\S+)/);
       if (m) { clearTimeout(timer); resolve({ child, wsUrl: m[1], profile }); }
     });
-    child.on('exit', code => { clearTimeout(timer); reject(new Error(`Chrome s'est arrêté (code ${code})`)); });
+    // chromeExitCode : Chrome n'a pas démarré (bac à sable), distinct d'une erreur de la page.
+    child.on('exit', code => { clearTimeout(timer); reject(Object.assign(new Error(`Chrome s'est arrêté (code ${code})`), { chromeExitCode: code })); });
   });
 }
 

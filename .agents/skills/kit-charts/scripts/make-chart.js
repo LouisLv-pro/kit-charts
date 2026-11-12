@@ -294,12 +294,27 @@ async function buildFromSpec(spec, outDir, opts, choice, meta) {
   if (opts.exports.length) {
     // L'export ouvre la page et lit son statut : il vaut contrôle de rendu.
     const { exportPage } = require('./export-chart.js');
-    const ex = await exportPage(page, { formats: opts.exports, chrome, scale: opts.scale });
+    let ex;
+    try {
+      ex = await exportPage(page, { formats: opts.exports, chrome, scale: opts.scale });
+    } catch (e) {
+      if (e.chromeExitCode === undefined) throw e;
+      const reason = `Chrome n'a pas pu démarrer (code ${e.chromeExitCode})`;
+      result.render = { status: 'unchecked', reason };
+      result.exports.push({ format: opts.exports.join(','), error: reason });
+      return result;
+    }
     result.render = { status: ex.status, reason: ex.reason || '' };
     result.exports = ex.files.map(f => ({ format: f.format, file: f.file, note: f.note }));
     if (ex.errors.length) ex.errors.forEach(e => result.exports.push({ format: e.format, error: e.message }));
   } else {
     const r = await checkPage(chrome, page);
+    // Chrome présent mais qui ne démarre pas : comme « Chrome introuvable », rendu non vérifié.
+    if (r.status === 'unavailable') {
+      result.render = { status: 'unchecked', reason: r.reason };
+      result.ok = true;
+      return result;
+    }
     result.render = { status: r.status, reason: r.reason };
   }
   result.ok = result.render.status === 'ok' && !result.exports.some(e => e.error);

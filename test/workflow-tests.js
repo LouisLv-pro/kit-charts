@@ -2,8 +2,9 @@
 /**
  * @file test/workflow-tests.js
  * @description Tests du parcours en un appel : import de tableaux, make, update, pages à
- * plusieurs graphiques, mode hors ligne et agrégation des statuts de rendu. Sans Chrome ni
- * réseau (make --no-check) ; l'export est testé par test/export-tests.js.
+ * plusieurs graphiques, mode hors ligne et agrégation des statuts de rendu. Sans vrai Chrome ni
+ * réseau (make --no-check, ou un faux Chrome qui ne démarre pas) ; l'export réel est testé par
+ * test/export-tests.js.
  * Discipline (AGENTS.md) : comportements observables, valeurs exactes, fautifs nommés.
  */
 
@@ -140,6 +141,59 @@ try {
     'update --title seul sur une carte KPI : le titre de la carte suit');
   const missing = cli(['update', 'output/inexistant']);
   check(missing.code === 1 && /introuvable/.test(missing.out), 'update sur un dossier absent : exit 1, message explicite');
+
+  // Spec docs/specs/chrome-indisponible.md : un Chrome présent qui ne démarre pas (bac à sable)
+  // ne doit priver l'agent ni du compte rendu ni de l'audit. Faux Chrome qui sort en code 21.
+  console.log('\n🔹 Chrome qui ne démarre pas (make, update)');
+  const fakeChrome = path.join(tmp, 'faux-chrome.sh');
+  fs.writeFileSync(fakeChrome, '#!/bin/sh\nexit 21\n', { mode: 0o755 });
+  const cliBroken = args => {
+    const r = spawnSync(process.execPath, [CLI, ...args], { cwd: tmp, encoding: 'utf8', env: Object.assign({}, process.env, { CHROME_PATH: fakeChrome }) });
+    return { code: r.status, stdout: r.stdout || '', stderr: r.stderr || '' };
+  };
+  const STACK = /^\s+at /m;
+  const firstLine = s => s.split('\n')[0];
+  const panne = write('panne.csv', 'region;CA (M€)\nÎle-de-France;412\nAuvergne-Rhône-Alpes;198\nNouvelle-Aquitaine;151\nOccitanie;143\nHauts-de-France;139\nGrand Est;121\nProvence-Alpes-Côte d\'Azur;118\nBretagne;87\nNormandie;74\n');
+  const panneArgs = ['--title', "L'Île-de-France pèse deux fois la suivante", '--subtitle', 'CA 2024, en M€', '--polarity', 'HIGHER_IS_BETTER'];
+  const unchecked = /^rendu : unchecked \(Chrome n'a pas pu démarrer \(code 21\)\)$/m;
+
+  const noExp = cliBroken(['make', panne, ...panneArgs, '-o', 'output/panne']);
+  const noExpProblems = [
+    noExp.code !== 0 && `exit ${noExp.code} au lieu de 0`,
+    !/^OK /.test(firstLine(noExp.stdout)) && `première ligne « ${firstLine(noExp.stdout)} » au lieu de OK`,
+    !/^audit : 0 erreur\(s\)/m.test(noExp.stdout) && 'ligne « audit : 0 erreur(s) » absente',
+    !unchecked.test(noExp.stdout) && `rendu attendu « unchecked (Chrome n'a pas pu démarrer (code 21)) », reçu « ${(noExp.stdout.match(/^rendu : .*$/m) || ['aucun'])[0]} »`
+  ].filter(Boolean);
+  check(noExpProblems.length === 0, `Chrome qui ne démarre pas, make sans export : OK, audit, rendu unchecked, exit 0${noExpProblems.length ? ' | ' + noExpProblems.join(' ; ') : ''}`);
+
+  const withExp = cliBroken(['make', panne, ...panneArgs, '--export', 'png', '-o', 'output/panne-png']);
+  const pngWritten = fs.existsSync(path.join(tmp, 'output/panne-png')) ? fs.readdirSync(path.join(tmp, 'output/panne-png')).filter(f => f.endsWith('.png')) : [];
+  const withExpProblems = [
+    withExp.code !== 1 && `exit ${withExp.code} au lieu de 1`,
+    !/^ÉCHEC /.test(firstLine(withExp.stdout)) && `première ligne « ${firstLine(withExp.stdout)} » au lieu de ÉCHEC`,
+    !/^template : bar-chart-horizontal/m.test(withExp.stdout) && 'ligne « template : » absente',
+    !/^audit : 0 erreur\(s\)/m.test(withExp.stdout) && 'ligne « audit : » absente',
+    !unchecked.test(withExp.stdout) && 'ligne « rendu : unchecked (...) » absente',
+    !/^export png : échec/m.test(withExp.stdout) && 'ligne « export png : échec » absente',
+    STACK.test(withExp.stdout) && 'pile d\'appels sur la sortie standard',
+    STACK.test(withExp.stderr) && `pile d'appels sur la sortie d'erreur (${withExp.stderr.split('\n')[0]})`,
+    pngWritten.length > 0 && `PNG écrit malgré la panne : ${pngWritten.join(', ')}`
+  ].filter(Boolean);
+  check(withExpProblems.length === 0, `Chrome qui ne démarre pas, make --export png : compte rendu complet, export en échec, exit 1, sans pile${withExpProblems.length ? ' | ' + withExpProblems.join(' ; ') : ''}`);
+
+  const replay = cliBroken(['update', 'output/panne-png', '--template', 'lollipop-chart']);
+  const replaySpec = fs.existsSync(path.join(tmp, 'output/panne-png/spec.json')) ? readJson('output/panne-png/spec.json') : {};
+  const replayProblems = [
+    replay.code !== 1 && `exit ${replay.code} au lieu de 1 (export rejoué en échec)`,
+    !/^template : lollipop-chart/m.test(replay.stdout) && 'ligne « template : lollipop-chart » absente',
+    !/^audit : 0 erreur\(s\)/m.test(replay.stdout) && 'ligne « audit : » absente',
+    !unchecked.test(replay.stdout) && 'ligne « rendu : unchecked (...) » absente',
+    !/^export png : échec/m.test(replay.stdout) && 'ligne « export png : échec » absente',
+    STACK.test(replay.stdout) && 'pile d\'appels sur la sortie standard',
+    STACK.test(replay.stderr) && `pile d'appels sur la sortie d'erreur (${replay.stderr.split('\n')[0]})`,
+    replaySpec.targetTemplateId !== 'lollipop-chart' && `spec.json garde ${replaySpec.targetTemplateId} au lieu de lollipop-chart`
+  ].filter(Boolean);
+  check(replayProblems.length === 0, `Chrome qui ne démarre pas, update --template sans --export (export rejoué) : compte rendu complet, sans pile${replayProblems.length ? ' | ' + replayProblems.join(' ; ') : ''}`);
 
   console.log('\n🔹 Pages à plusieurs graphiques');
   fs.writeFileSync(path.join(tmp, 'output/page.json'), JSON.stringify({
