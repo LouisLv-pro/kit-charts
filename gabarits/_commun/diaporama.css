@@ -224,9 +224,17 @@
   text-transform: none !important;
 }
 
-/* Chiffre */
+/*
+ * Chiffre : jamais coupé (nowrap). L'unité passe dessous quand elle ne tient pas à droite. Un
+ * chiffre trop large pour la zone est réduit par paliers par le moteur (fitKeyFigures, moteur.js).
+ */
 .kc-slide--chiffre-cle [data-template-id='kpi-standard'] > .kpi-card > div > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
   order: 2;
+  align-items: baseline;
+  gap: 2px 0.25em;
+  max-width: 100%;
   font-size: 84px !important;
   line-height: 1.3 !important;
   white-space: nowrap;
@@ -238,7 +246,9 @@
   > div
   > div:first-child
   > span {
+  min-width: 0;
   font-size: 0.5em !important;
+  white-space: normal;
 }
 
 /* Structure */

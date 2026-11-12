@@ -281,6 +281,73 @@ const measureKpiSlide = (n, exp) => `(function (n, exp) {
   };
 })(${JSON.stringify(n)}, ${JSON.stringify(exp)})`;
 
+/**
+ * Formes longues : chiffre (sans son unité), unité, note de bas de carte et autres parties, mesurés
+ * séparément, plus la zone du graphique (.kc-slide-chart). Rectangles des glyphes, non rognés.
+ * @param {number} n @param {{value: string, unit: string, footnote: string, delta: string, arrow: string, measure: string, deltaLabel: string}} exp
+ */
+const measureForm = (n, exp) => `(function (n, exp) {
+  ${TOOLS}
+  var sec = document.querySelector('section[data-kc-slide="' + n + '"]');
+  if (!sec) return { error: 'diapositive ' + n + ' introuvable' };
+  var base = sec.getBoundingClientRect();
+  var s = base.width / 1920;
+  function rel(q) { return q ? { l: (q.left - base.left) / s, t: (q.top - base.top) / s, r: (q.right - base.left) / s, b: (q.bottom - base.top) / s } : null; }
+  function find(pred) { var d = deepest(sec, pred); return d.length ? d[0] : null; }
+  function rectOf(nodes) {
+    var l = Infinity, t = Infinity, r = -Infinity, b = -Infinity, tops = [];
+    nodes.forEach(function (nd) {
+      var rg = document.createRange();
+      rg.selectNodeContents(nd);
+      Array.prototype.forEach.call(rg.getClientRects(), function (q) {
+        if (q.width <= 0 || q.height <= 0) return;
+        l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom);
+        var y = Math.round(q.top);
+        if (!tops.some(function (x) { return Math.abs(x - y) <= 2; })) tops.push(y);
+      });
+    });
+    return l === Infinity ? null : { rect: rel({ left: l, top: t, right: r, bottom: b }), lines: tops.length };
+  }
+  var num = find(function (el) { return squash(el.textContent).indexOf(squash(exp.value)) >= 0; });
+  var unit = exp.unit ? find(function (el) { return squash(el.textContent) === squash(exp.unit) && (!num || num.contains(el)); }) : null;
+  var note = exp.footnote ? find(function (el) { return squash(el.textContent).indexOf(squash(exp.footnote)) >= 0; }) : null;
+  var badge = find(function (el) { var t = squash(el.textContent); return t.indexOf(exp.arrow) >= 0 && t.indexOf(squash(exp.delta)) >= 0; });
+  var label = find(function (el) { return squash(el.textContent) === squash(exp.measure); });
+  var compare = find(function (el) { return squash(el.textContent).indexOf(squash(exp.deltaLabel)) >= 0; });
+  var zone = sec.querySelector('.kc-slide-chart');
+  var digitNodes = num ? textNodes(num).filter(function (t) { return !unit || !unit.contains(t); }) : [];
+  var digits = rectOf(digitNodes);
+  var parts = [];
+  function add(name, el, nodes) {
+    if (!el) return;
+    var m = nodes ? rectOf(nodes) : rectOf(textNodes(el));
+    if (m) parts.push({ name: name, r: m.rect, lines: m.lines });
+  }
+  add('chiffre', num, digitNodes);
+  add('unité', unit);
+  add('badge', badge);
+  add('libellé', label);
+  add('comparaison', compare);
+  add('note', note);
+  var others = [];
+  [['commentaire', sec.querySelector('.kc-comment')], ['titre', sec.querySelector('[data-kc-role="title"]')], ['pied', sec.querySelector('[data-kc-role="footer"]')], ['numéro de page', sec.querySelector('[data-kc-role="number"]')]].forEach(function (p) {
+    if (!p[1]) return;
+    var m = rectOf(textNodes(p[1]));
+    if (m) others.push({ name: p[0], r: m.rect });
+  });
+  var title = sec.querySelector('[data-kc-role="title"]');
+  return {
+    found: { chiffre: !!num, unite: !exp.unit || !!unit, note: !exp.footnote || !!note, badge: !!badge, libelle: !!label, comparaison: !!compare, zone: !!zone },
+    numberText: num ? num.textContent.replace(/\\s+/g, ' ').trim() : null,
+    numberFont: digitNodes.length ? effFont(digitNodes[0].parentElement, sec) : null,
+    titleFont: title ? effFont(title, sec) : null,
+    digitLines: digits ? digits.lines : null,
+    zone: zone ? rel(zone.getBoundingClientRect()) : null,
+    parts: parts,
+    others: others
+  };
+})(${JSON.stringify(n)}, ${JSON.stringify(exp)})`;
+
 /** Zone graphique d'une diapositive : rectangle de .kc-slide-chart, de .kc-chart-zoom et du canvas. */
 const measureChartSlide = (/** @type {number} */ n) => `(function (n) {
   var sec = document.querySelector('section[data-kc-slide="' + n + '"]');
@@ -342,11 +409,15 @@ async function main() {
     const complet = {};
     /** @type {Record<string, any>} */
     const longue = {};
+    /** @type {Record<string, any>} */
+    const formes = {};
     for (const style of STYLE_IDS) {
       complet[style] = compileStyled(path.join(DECK_FIXTURES, 'complet/deck.json'), style, `complet-${style}`);
       check(complet[style].code === 0, `complet compilé, style ${style} (exit 0)`, complet[style].msg);
       longue[style] = compileStyled(path.join(OWN_FIXTURES, 'deck.json'), style, `long-${style}`);
       check(longue[style].code === 0, `chiffre long compilé, style ${style} (exit 0)`, longue[style].msg);
+      formes[style] = compileStyled(path.join(OWN_FIXTURES, 'formes/deck.json'), style, `formes-${style}`);
+      check(formes[style].code === 0, `formes longues compilées, style ${style} (exit 0)`, formes[style].msg);
     }
 
     // kpi-standard seul, mêmes données que la diapositive de complet.
@@ -555,6 +626,90 @@ async function main() {
         check(m.commentLines === 3, `${tag}le commentaire s'affiche sur trois lignes (la fixture prouve quelque chose)`, `${m.commentLines} ligne(s)`);
         checkLayout(m, tag);
         summary.push(`chiffre long ${style} : chiffre ${r1(m.numberFont)} px, ${box(m.numberRect)}, commentaire ${m.commentLines} lignes`);
+      });
+    }
+
+    // 2 bis. Formes longues : chiffre de 11 chiffres signé à décimales, unité longue, note de deux lignes,
+    // et les trois ensemble. Mutations attrapées : chiffre en nowrap à 168 px qui sort de la zone et
+    // recouvre le commentaire ; unité gardée sur la ligne du chiffre ; note plus haute que sa place ;
+    // chiffre coupé sur deux lignes ou tronqué ; chiffre réduit sous 2 fois le titre.
+    /** @type {Record<string, {unit: boolean, footnote: boolean, number: boolean}>} */
+    const FORMS = {
+      'Le résultat net plonge au troisième trimestre': { number: true, unit: false, footnote: false },
+      'Le revenu par client actif progresse': { number: false, unit: true, footnote: false },
+      'Le revenu récurrent atteint un niveau record': { number: false, unit: false, footnote: true },
+      'La marge par client actif recule fortement': { number: true, unit: true, footnote: true }
+    };
+    for (const style of STYLE_IDS) {
+      const c = formes[style];
+      await scenario(`Style ${style} : formes longues du chiffre-clé, rien ne sort de la zone ni ne recouvre`, async () => {
+        if (c.code !== 0) return check(false, `[formes, ${style}] page compilée`, c.msg);
+        const slides = c.resolved.slides.filter((/** @type {any} */ s) => s.gabarit === 'chiffre-cle');
+        check(slides.length === 4, `[formes, ${style}] quatre diapositives chiffre-clé`, `${slides.length}`);
+        for (const slide of slides) {
+          const form = FORMS[slide.title];
+          const fd = slide.specs[0].formattedData;
+          const tag = `[${form.number ? 'chiffre signé' : ''}${form.unit ? `${form.number ? ', ' : ''}unité longue` : ''}${form.footnote ? `${form.number || form.unit ? ', ' : ''}note longue` : ''}, ${style}] `;
+          const exp = {
+            value: Number(fd.value).toLocaleString('fr-FR'),
+            unit: fd.unit || '',
+            footnote: fd.footnote || '',
+            delta: Math.abs(fd.delta).toLocaleString('fr-FR'),
+            arrow: fd.delta >= 0 ? '▲' : '▼',
+            measure: fd.title,
+            deltaLabel: fd.deltaLabel
+          };
+          const p = await present(c.html, slide.n);
+          check(p.ok, `${tag}mode présentation, diapositive ${slide.n} courante`, p.why);
+          /** @type {any} */
+          const m = await ev(measureForm(slide.n, exp));
+          if (m.error) return check(false, `${tag}mesure de la diapositive`, m.error);
+          const missing = Object.keys(m.found).filter(k => !m.found[k]);
+          check(missing.length === 0, `${tag}chiffre « ${exp.value} », unité, note, badge, libellés et zone trouvés`, `introuvables : ${missing.join(', ')} ; chiffre vu : ${m.numberText}`);
+          if (missing.length) continue;
+          const z = m.zone;
+          const out = m.parts.filter((/** @type {any} */ q) => q.r.l < z.l - 1 || q.r.t < z.t - 1 || q.r.r > z.r + 1 || q.r.b > z.b + 1);
+          check(out.length === 0, `${tag}chiffre, unité, badge, libellés et note tiennent dans la zone ${box(z)}`, out.map((/** @type {any} */ q) => `${q.name} ${box(q.r)}`).join(' ; '));
+          const all = m.parts.concat(m.others);
+          /** @type {string[]} */
+          const hits = [];
+          for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (overlaps(all[i].r, all[j].r)) hits.push(`${all[i].name} ${box(all[i].r)} et ${all[j].name} ${box(all[j].r)}`);
+          check(hits.length === 0, `${tag}aucun chevauchement (carte, commentaire, titre, pied, numéro)`, hits.slice(0, 3).join(' ; '));
+          check(m.digitLines === 1, `${tag}le chiffre reste entier sur une ligne`, `${m.digitLines} ligne(s), « ${m.numberText} »`);
+          // Les trois formes ensemble ne tiennent pas en hauteur à 2 fois le titre de projection (80 px) :
+          // dernier recours à 1,5 fois (docs/specs/diaporama-chiffre-cle.md).
+          const ratio = form.number && form.unit && form.footnote ? 1.5 : NUMBER_TITLE_RATIO;
+          check(m.numberFont >= ratio * m.titleFont - 0.5, `${tag}chiffre d'au moins ${ratio} fois le titre`, `chiffre ${r1(m.numberFont)} px, titre ${r1(m.titleFont)} px`);
+          if (form.unit) {
+            const d = m.parts.find((/** @type {any} */ q) => q.name === 'chiffre');
+            const u = m.parts.find((/** @type {any} */ q) => q.name === 'unité');
+            check(!!d && !!u && u.r.t >= d.r.b - 2, `${tag}l'unité longue passe sous le chiffre`, `chiffre ${box(d && d.r)}, unité ${box(u && u.r)}`);
+          }
+          if (form.footnote) {
+            const nt = m.parts.find((/** @type {any} */ q) => q.name === 'note');
+            check(!!nt && nt.lines === 2, `${tag}la note s'affiche sur deux lignes (la fixture prouve quelque chose)`, `${nt ? nt.lines : 0} ligne(s)`);
+          }
+          // Chiffre court sans unité longue : la note de deux lignes tient sans réduire le chiffre.
+          if (!form.number && !form.unit) check(Math.abs(m.numberFont - 168) <= 0.5, `${tag}« ${exp.value} » garde 168 px`, `${r1(m.numberFont)} px`);
+          summary.push(`formes ${style}, « ${slide.title} » : chiffre ${r1(m.numberFont)} px (titre ${r1(m.titleFont)}), ${m.parts.map((/** @type {any} */ q) => `${q.name} ${box(q.r)}`).join(', ')}, zone ${box(z)}`);
+        }
+      });
+    }
+
+    // 2 ter. Les chiffres courts gardent 168 px (148 500 € et 1 248 500 €, trois styles).
+    // Mutation attrapée : réduction appliquée à tous les chiffres au lieu des seuls trop larges.
+    for (const style of STYLE_IDS) {
+      await scenario(`Style ${style} : 148 500 € et 1 248 500 € gardent 168 px`, async () => {
+        for (const [name, c] of [['complet', complet[style]], ['chiffre long', longue[style]]]) {
+          if (c.code !== 0) { check(false, `[${name}, ${style}] page compilée`, c.msg); continue; }
+          const e = expectationsOf(c.resolved);
+          if (!e) { check(false, `[${name}, ${style}] une diapositive chiffre-clé`, 'aucune'); continue; }
+          const p = await present(c.html, e.n);
+          check(p.ok, `[${name}, ${style}] mode présentation, diapositive ${e.n} courante`, p.why);
+          /** @type {any} */
+          const m = await ev(measureKpiSlide(e.n, e.exp));
+          check(!!m.numberFont && Math.abs(m.numberFont - 168) <= 0.5, `[${name}, ${style}] « ${e.exp.value} » à 168 px`, `${m.numberFont ? r1(m.numberFont) : '?'} px`);
+        }
       });
     }
 

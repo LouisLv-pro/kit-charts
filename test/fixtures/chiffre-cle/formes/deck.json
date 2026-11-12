@@ -1,0 +1,46 @@
+{
+  "title": "Formes longues du chiffre-clé",
+  "subtitle": "Chiffre, unité et note de bas de carte longs",
+  "author": "Équipe finance",
+  "date": "Novembre 2026",
+  "data": "analyses",
+  "sections": [
+    {
+      "title": "Formes longues",
+      "slides": [
+        {
+          "analysis": "chiffre-signe",
+          "title": "Le résultat net plonge au troisième trimestre",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "kpi-standard",
+          "measure": "Résultat net",
+          "comment": "La perte vient de la dépréciation du réseau."
+        },
+        {
+          "analysis": "unite-longue",
+          "title": "Le revenu par client actif progresse",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "kpi-standard",
+          "measure": "Revenu moyen",
+          "comment": "Les clients actifs achètent plus souvent."
+        },
+        {
+          "analysis": "note-longue",
+          "title": "Le revenu récurrent atteint un niveau record",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "kpi-standard",
+          "measure": "MRR 2026",
+          "comment": "Le revenu récurrent progresse de 12,4 % en un mois."
+        },
+        {
+          "analysis": "tout-long",
+          "title": "La marge par client actif recule fortement",
+          "polarity": "HIGHER_IS_BETTER",
+          "template": "kpi-standard",
+          "measure": "Marge cumulée",
+          "comment": "Trois contrats déficitaires pèsent sur la marge."
+        }
+      ]
+    }
+  ]
+}

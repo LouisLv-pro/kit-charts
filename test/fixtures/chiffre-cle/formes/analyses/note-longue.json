@@ -1,0 +1,9 @@
+{
+  "value": 148500,
+  "unit": "€",
+  "format": "currency",
+  "delta": 12.4,
+  "deltaLabel": "vs octobre",
+  "metricType": "gain",
+  "footnote": "Source : facturation au 31 octobre, hors contrats résiliés en cours de mois et hors remises exceptionnelles accordées aux grands comptes nationaux"
+}

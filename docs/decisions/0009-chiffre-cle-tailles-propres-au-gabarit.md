@@ -15,7 +15,8 @@ Le gabarit existe pour montrer un seul chiffre, et il ne le montrait pas.
 Exception à la décision 0007, limitée à un cas : la carte `kpi-standard` dans une diapositive de
 gabarit `chiffre-cle`. Le CSS commun du diaporama (`gabarits/_commun/diaporama.css`) y retire le
 cadre de la carte et fixe ses tailles : chiffre 168 px, variation 40 px, libellés 30 px, les
-mêmes dans les trois styles. Les couleurs ne changent pas.
+mêmes dans les trois styles. Les couleurs ne changent pas. Un chiffre trop long pour sa zone est
+réduit par paliers par le moteur du diaporama (`fitKeyFigure`, `gabarits/_moteur/moteur.js`).
 
 ## Raisons
 

@@ -128,6 +128,41 @@
       });
     }
 
+    // Chiffre-clé trop large ou trop haut pour sa zone : police réduite par paliers de 4 px
+    // (8 px à l'écran) jusqu'à ce que tout tienne. Il garde donc 2 fois le titre dès que c'est
+    // possible ; en dernier recours (chiffre, unité et note longs ensemble), 1,5 fois. Jamais coupé.
+    // Mesuré sur la diapositive affichée (les autres sont masquées), à chaque affichage.
+    function fitKeyFigure() {
+      var sec = slides[current - 1];
+      if (sec && sec.classList.contains('kc-slide--chiffre-cle')) {
+        var card = sec.querySelector('[data-template-id="kpi-standard"] > .kpi-card');
+        var num = card && card.querySelector(':scope > div > div:first-child');
+        if (!num || !card.offsetWidth) return;
+        var title = sec.querySelector('[data-kc-role="title"]');
+        num.style.removeProperty('font-size');
+        var size = parseFloat(window.getComputedStyle(num).fontSize);
+        var floor = title ? (1.5 * parseFloat(window.getComputedStyle(title).fontSize)) / ZOOM : 0;
+        var range = document.createRange();
+        range.selectNodeContents(card);
+        var fits = function () {
+          var c = card.getBoundingClientRect();
+          var t = range.getBoundingClientRect();
+          var tol = (0.5 * c.width) / card.offsetWidth; // un demi-pixel de mise en page
+          return (
+            num.scrollWidth <= num.clientWidth + 1 &&
+            t.left >= c.left - tol &&
+            t.right <= c.right + tol &&
+            t.top >= c.top - tol &&
+            t.bottom <= c.bottom + tol
+          );
+        };
+        while (size - 4 >= floor && !fits()) {
+          size -= 4;
+          num.style.setProperty('font-size', size + 'px', 'important');
+        }
+      }
+    }
+
     function show(n, focusSlide) {
       current = Math.min(total, Math.max(1, n));
       slides.forEach(function (sec, i) {
@@ -148,6 +183,7 @@
       if (notesText) notesText.textContent = notes[current - 1];
       setHash(current);
       if (announce && live) live.textContent = slides[current - 1].getAttribute('aria-label') || '';
+      fitKeyFigure();
       layout();
       if (focusSlide) slides[current - 1].focus({ preventScroll: true });
     }
@@ -256,6 +292,7 @@
 
     document.body.setAttribute('data-kc-mode', 'normal');
     show(parseHash() || 1, false);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitKeyFigure);
     announce = true;
   }
 

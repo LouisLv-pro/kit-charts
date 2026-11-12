@@ -1,0 +1,9 @@
+{
+  "value": -123456789.12,
+  "unit": "€ par client actif et par mois",
+  "format": "currency",
+  "delta": -38.4,
+  "deltaLabel": "vs deuxième trimestre",
+  "metricType": "gain",
+  "footnote": "Source : facturation au 31 octobre, hors contrats résiliés en cours de mois et hors remises exceptionnelles accordées aux grands comptes nationaux"
+}

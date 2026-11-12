@@ -36,6 +36,14 @@ Dans une diapositive de gabarit `chiffre-cle`, pour les trois styles (`editorial
 - **Rien ne déborde ni ne se chevauche** : le chiffre, le badge, le commentaire, le titre, le
   pied et le numéro de page ne se recouvrent pas, y compris avec un chiffre long (« 1 248 500 € »)
   et un commentaire de trois lignes.
+- **Formes longues** (« −123 456 789,12 € », unité « € par client actif et par mois », note de
+  bas de carte de deux lignes, ou les trois ensemble) : rien ne sort de la zone du graphique ni
+  ne recouvre le commentaire, le titre, le pied ou le numéro. L'unité passe sous le chiffre quand
+  elle ne tient pas à droite. Le chiffre n'est jamais coupé ni tronqué : quand il ne tient pas
+  dans la zone, le moteur du diaporama réduit sa police par paliers de 8 px jusqu'à ce que tout
+  tienne. Il garde ainsi 2 fois le titre dès que c'est possible. Seul le cumul des trois formes
+  peut le faire descendre jusqu'à 1,5 fois le titre (en `projection`, titre de 80 px). Les
+  chiffres courts (« 148 500 € », « 1 248 500 € ») gardent 168 px.
 - Les autres gabarits ne changent pas : les captures et mesures des autres diapositives de la
   fixture `complet` sont identiques.
 - Le template `kpi-standard` n'est pas modifié : hors diaporama, la carte KPI garde sa bordure et
@@ -57,6 +65,10 @@ Dans une diapositive de gabarit `chiffre-cle`, pour les trois styles (`editorial
       effectives, absence de bordure, position verticale, distances, aucun chevauchement) →
       `test/chiffre-cle-tests-chrome.js` (vu rouge), lancé par `npm run test:deck`
 - [x] Test Chrome : chiffre long et commentaire de trois lignes, aucun débordement
+- [x] Test Chrome : formes longues (fixture `test/fixtures/chiffre-cle/formes/`), 3 styles :
+      tout dans la zone, aucun chevauchement, chiffre sur une ligne, unité dessous, rapport au
+      titre ; 148 500 € et 1 248 500 € gardent 168 px → `test/chiffre-cle-tests-chrome.js`
+      (vu rouge)
 - [x] `npm run test:deck` (440 tests existants) reste vert ; `node test/deck-tests.js` reste vert
 - [x] Snapshots : `node test/snapshot-configs.js --check` vert sans régénération
 - [x] Captures avant et après de la diapositive 8, 3 styles, dans
