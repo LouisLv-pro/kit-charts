@@ -1,0 +1,18 @@
+Eval du 12 novembre 2026 : 13 cas, Sonnet, 2 essais, correcteurs réécrits, ancien code (3c36b51).
+
+axe-tronque-refuse                           note 1.00  réussis 2/2  tours 5.5  KO -
+budget-pub-ventes-titres-d-axe               note 1.00  réussis 2/2  tours 6.5  KO -
+classement-satisfaction-agences-2023-2025    note 1.00  réussis 2/2  tours 5.0  KO -
+couts-cloud-polarite-inverse                 note 1.00  réussis 2/2  tours 5.0  KO -
+delais-livraison-observations-brutes-par-ent note 0.40  réussis 0/2  tours 6.0  KO 01×2 02×2 03×2
+ecarts-budget-couleur-du-signe               note 1.00  réussis 2/2  tours 6.0  KO -
+kpi-mrr-avec-reference                       note 1.00  réussis 2/2  tours 7.0  KO -
+neuf-regions-bascule-horizontal              note 0.80  réussis 1/2  tours 7.0  KO 01×1 05×1
+parts-de-marche-trop-de-tranches             note 1.00  réussis 2/2  tours 5.0  KO -
+planning-migration-crm-taches-et-avancement  note 1.00  réussis 2/2  tours 5.5  KO -
+pont-ebit-variations-en-paires-chainees      note 1.00  réussis 2/2  tours 6.0  KO -
+retards-livraison-couleur-du-signe           note 0.88  réussis 1/2  tours 5.5  KO 03×1
+satisfaction-deux-annees-non-additionnees    note 1.00  réussis 2/2  tours 5.5  KO -
+TOTAL essais 26 ; note moyenne 0.929 ; essais réussis 22/26 ; coût agent 3.07 USD (0.118 par essai) ; durée 44 s par essai ; tours 5.8 par essai ; partiel false
+
+Essais touchés par la panne de Chrome (code 21) : 20 sur 26, dont 17 avec l'erreur technique.

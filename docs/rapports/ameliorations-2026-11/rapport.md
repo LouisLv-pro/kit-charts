@@ -1,24 +1,28 @@
-# Améliorations de kit-charts : compte rendu de la session du 10 novembre 2026
+# Améliorations de kit-charts : compte rendu des 10 et 12 novembre 2026
 
 ## En une minute
 
 Quatre audits ont cherché ce qui gêne le plus la transmission du message : graphiques, diapositives,
-outillage pour les agents (CLI et skill), exploration à l'écran. Six améliorations ont été
-retenues, codées et prouvées. Tout est sur une branche à part, rien n'a été poussé.
+outillage pour les agents (CLI et skill), exploration à l'écran. Dix améliorations ont été
+retenues, codées et prouvées (six le 10 novembre, quatre ensuite). Tout est sur une branche à
+part, rien n'a été poussé.
 
-| Amélioration                        | Nature                | Avant                                                  | Après                                      |
-| ----------------------------------- | --------------------- | ------------------------------------------------------ | ------------------------------------------ |
-| 1. Un graphique juste par défaut    | cognitif, esthétique  | 5 graphiques faux ou trompeurs sur 6 cas, « 0 erreur » | 6 graphiques justes sur 6, mêmes commandes |
-| 2. Une sortie reproductible         | déterminisme          | deux `make` identiques, deux pages différentes         | pages identiques octet pour octet          |
-| 3. Un contrôle de rendu plus rapide | vitesse               | `check` : 1,29 s                                       | 0,96 s (26 % de moins, 10 % hors ligne)    |
-| 4. Un skill plus léger              | coût en tokens        | 2 445 tokens, 69 659 lus sur 9 cas                     | 2 303 tokens, 65 825 lus (5,5 % de moins)  |
-| 5. Un test d'export réparé          | fiabilité des preuves | `test:export` 6 sur 7                                  | 7 sur 7                                    |
+| Amélioration                                         | Nature                          | Avant                                                      | Après                                                                      |
+| ---------------------------------------------------- | ------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 1. Un graphique juste par défaut                     | cognitif, esthétique            | 5 graphiques faux ou trompeurs sur 6 cas, « 0 erreur »     | 6 graphiques justes sur 6, mêmes commandes                                 |
+| 2. Une sortie reproductible                          | déterminisme                    | deux `make` identiques, deux pages différentes             | pages identiques octet pour octet                                          |
+| 3. Un contrôle de rendu plus rapide                  | vitesse                         | `check` : 1,29 s                                           | 0,96 s (26 % de moins, 10 % hors ligne)                                    |
+| 4. Un skill plus léger                               | coût en tokens                  | 2 445 tokens, 69 659 lus sur 9 cas                         | 2 324 tokens, 66 392 lus (4,7 % de moins)                                  |
+| 5. Un test d'export réparé                           | fiabilité des preuves           | `test:export` 6 sur 7                                      | 7 sur 7                                                                    |
+| 6. Une diapositive chiffre-clé lisible               | esthétique, cognitif            | chiffre de 67 px dans une carte bordée                     | chiffre de 168 px, sans carte, 3 styles                                    |
+| 7. Un chiffre faux dans un titre est signalé         | cognitif                        | aucun contrôle                                             | 26 titres faux signalés sur 32, 1 juste signalé à tort sur 59              |
+| 8. Des graphiques lisibles en salle                  | esthétique, cognitif            | graduations 22 px, valeurs 20 px                           | 24 px, 28 px en style projection                                           |
+| 9. Des evals qui jugent le vrai parcours             | fiabilité des preuves           | 6 essais réussis sur 18 (correcteurs périmés)              | 22 sur 26 à code égal, et les 4 échecs désignent un vrai défaut (point 10) |
+| 10. Un compte rendu même quand Chrome ne démarre pas | coût, fiabilité pour les agents | 22 essais réussis sur 26, 6,4 tours et 0,121 USD par essai | 25 sur 26, 4,9 tours et 0,108 USD par essai                                |
 
-| 6. Une diapositive chiffre-clé lisible | esthétique, cognitif | chiffre de 67 px dans une carte bordée | chiffre de 168 px, sans carte, 3 styles |
-
-La planche [planche.png](planche.png) montre les six cas de graphiques avant et après, côte à
-côte. La planche [planche-diapositives.png](planche-diapositives.png) montre la diapositive
-chiffre-clé dans les trois styles.
+Trois planches montrent l'avant et l'après, côte à côte : [planche.png](planche.png) (six cas de
+graphiques), [planche-diapositives.png](planche-diapositives.png) (diapositive chiffre-clé, trois
+styles) et [planche-textes.png](planche-textes.png) (textes des graphiques en diapositive).
 
 **Avec de vrais agents.** Sur quatre demandes qui ne nomment pas le graphique, Sonnet livre 3
 pages justes sur 12 avec l'ancienne version et 12 sur 12 avec la nouvelle (livrables jugés par
@@ -48,8 +52,10 @@ session).
 - Conflits : aucun à ce jour. À la fin de la session, aucun fichier du dossier principal n'avait
   changé depuis l'instantané (comparaison des deux arbres). Si le travail sur les diaporamas
   reprend avant le cherry-pick, les fichiers à surveiller sont `SKILL.md`, `compile-chart.js`,
-  `make-chart.js`, `render-check.js`, `package.json`, `themes/theme-tokens.js` et
-  `gabarits/_commun/diaporama.css` (seul fichier des diaporamas touché, pour le point 6).
+  `make-chart.js`, `render-check.js`, `validate-chart.js`, `package.json` et
+  `themes/theme-tokens.js`. Côté diaporamas : `gabarits/_commun/diaporama.css` et
+  `gabarits/_moteur/moteur.js` (point 6), `deck-style.js` et les trois `style.json` (point 8),
+  une ligne de `deck.js` (point 7).
 - `catalog-bundle.js` est généré : en cas de conflit, le refaire avec `npm run build` plutôt que
   le résoudre à la main.
 - Traces laissées sur la machine : une ligne `node_modules` dans `.git/info/exclude` (pour le lien
@@ -60,10 +66,15 @@ session).
 
 Les specs ont été écrites et décidées en autonomie, comme la mission le permettait. Elles sont au
 statut « livrée » et restent à relire : [justesse-par-defaut.md](../../specs/justesse-par-defaut.md),
-[sortie-reproductible.md](../../specs/sortie-reproductible.md) et
-[diaporama-chiffre-cle.md](../../specs/diaporama-chiffre-cle.md). Le choix de garder le cache des
-scripts est écrit dans [0008-profils-chrome-reutilises.md](../../decisions/0008-profils-chrome-reutilises.md),
-avec la façon de revenir en arrière.
+[sortie-reproductible.md](../../specs/sortie-reproductible.md),
+[diaporama-chiffre-cle.md](../../specs/diaporama-chiffre-cle.md),
+[titre-chiffres.md](../../specs/titre-chiffres.md),
+[diaporama-textes-graphiques.md](../../specs/diaporama-textes-graphiques.md) et
+[chrome-indisponible.md](../../specs/chrome-indisponible.md). Trois décisions
+disent comment revenir en arrière :
+[0008](../../decisions/0008-profils-chrome-reutilises.md) (cache des scripts gardé),
+[0009](../../decisions/0009-chiffre-cle-tailles-propres-au-gabarit.md) (tailles du chiffre-clé) et
+[0010](../../decisions/0010-plancher-des-textes-de-graphique-en-diaporama.md) (plancher des textes).
 
 ## 1. Un graphique juste par défaut
 
@@ -91,7 +102,9 @@ Les règles ajoutées, en mots simples :
   avec au moins une baisse. Un tableau qui finit par une ligne « Total » n'est pas pris pour un pont.
 - Les titres d'axe viennent du nom des colonnes. Plus aucun texte d'exemple n'apparaît sur
   d'autres données.
-- Sur des barres positives et négatives, la couleur suit le signe et la polarité.
+- Sur des barres positives et négatives, la couleur suit le signe et la polarité. Si le titre
+  cite une barre (« Lille… »), elle n'est plus mise en avant en gris et bleu, et `make` le dit
+  en une ligne, avec l'option pour l'imposer (`--focus "Lille"`). Ajout du 12 novembre.
 - Les étiquettes de valeur des barres, les variations des cartes KPI et la légende « R² »
   s'écrivent à la française, avec le même nombre de décimales dans une série. Ce n'est pas
   encore vrai partout : les infobulles et quelques graphiques (planning, cartogramme, sunburst)
@@ -100,7 +113,7 @@ Les règles ajoutées, en mots simples :
 **Preuves.**
 
 - Captures : `exemples/avant/` et `exemples/apres/`, planche [planche.png](planche.png).
-- Tests : `test/justesse-tests.js`, 40 tests, vus rouges avant le code (22 en échec sur 30 au
+- Tests : `test/justesse-tests.js`, 43 tests, vus rouges avant le code (22 en échec sur 30 au
   premier passage).
 - Navigateur : les 6 pages s'ouvrent avec le rendu « ok » et une console vide (contrôle par un
   agent Haiku avec `agent-browser`).
@@ -165,10 +178,13 @@ Le skill dit aussi ce que `make` repère désormais seul, et quelle polarité ch
 
 | Mesure                                 | Avant  | Après  |
 | -------------------------------------- | ------ | ------ |
-| Taille de `SKILL.md` (tokens)          | 2 445  | 2 303  |
-| Tokens lus, 9 cas `make`               | 69 659 | 65 825 |
-| Tokens lus, 3 cas de diaporama         | 45 211 | 43 223 |
+| Taille de `SKILL.md` (tokens)          | 2 445  | 2 324  |
+| Tokens lus, 9 cas `make`               | 69 659 | 66 392 |
+| Tokens lus, 3 cas de diaporama         | 45 211 | 43 517 |
 | Gain du cas de diaporama le plus lourd | 10 %   | 13 %   |
+
+Remesuré le 12 novembre sur le code livré. Le skill a repris 21 tokens depuis le 10 novembre
+(2 303) : une phrase sur la mise en avant des écarts signés.
 
 **Limites.** Ces bancs comptent chaque relecture du skill au prix fort : ils ignorent le cache de
 prompt, donc le gain réel en dollars est plus faible. Aucun cas d'eval ne demande une page à
@@ -221,9 +237,185 @@ changent pas dans une diapositive. Ce point y fait exception, pour la seule cart
 du gabarit chiffre-clé. L'exception et la façon de revenir en arrière sont écrites dans
 [0009-chiffre-cle-tailles-propres-au-gabarit.md](../../decisions/0009-chiffre-cle-tailles-propres-au-gabarit.md).
 
+**Correctif du 12 novembre : un chiffre long ne déborde plus.** Trois formes cassaient la
+diapositive : un chiffre long et signé (« −123 456 789,1 »), une unité longue (« 148 500 € par
+client actif »), une note longue. Le chiffre ou l'unité étaient coupés. Désormais l'unité passe
+à la ligne sous le chiffre, et le chiffre rétrécit par paliers jusqu'à tenir.
+
+| Forme (style éditorial)             | Avant                                | Après                   |
+| ----------------------------------- | ------------------------------------ | ----------------------- |
+| Chiffre signé « −123 456 789,1 »    | dernier chiffre coupé                | entier, 144 px          |
+| Unité longue « € par client actif » | unité coupée (« € par client acti ») | entière, chiffre 160 px |
+| Chiffre, unité et note tous longs   | chiffre coupé, unité invisible       | tout tient, 120 px      |
+
+Captures : `diapositives/formes-avant-*.png` et `formes-apres-*.png` (4 formes). Tests : 111
+mesures de plus dans `test/chiffre-cle-tests-chrome.js` (207 au total), 16 vues rouges.
+
 **Limites.** Seule la carte `kpi-standard` est concernée : les autres cartes KPI gardent leur
-rendu d'avant. Un chiffre de 10 chiffres ou plus serait rogné. La règle vise l'intérieur de la
-carte par position, faute de noms stables dans le template : elle est à revoir si la carte change.
+rendu d'avant. Quand chiffre, unité et note sont tous longs, le chiffre descend à 120 px, sous
+le double du titre. L'ajustement se fait à l'affichage de la diapositive : sans JavaScript, un
+chiffre long déborde comme avant. La règle vise l'intérieur de la carte par position, faute de
+noms stables dans le template : elle est à revoir si la carte change.
+
+## 7. Un chiffre faux dans un titre est signalé
+
+**Le problème.** Le titre porte le message, et c'est l'agent qui l'écrit. Rien ne contrôlait ses
+chiffres. Exemple : « Lille dépasse Paris de 45 k€ » sur des ventes de 320 et 280 k€, soit un
+écart de 40.
+
+**Ce qui change.** L'audit compare chaque chiffre du titre à ce que les données donnent :
+valeurs, sommes, écarts, parts, évolutions en pourcentage. Un chiffre introuvable donne un
+avertissement, jamais bloquant, avec les valeurs proches. Exemple réel :
+
+```
+make ventes.csv --title "Lille devance Paris de 60 ventes"
+avert. Le titre cite 60, que les données ne donnent pas. Les plus proches : écart Lille − Paris = 40
+```
+
+Le même titre avec « 40 » ne dit rien. Un pourcentage ne se compare qu'à un pourcentage, des
+« points » qu'à un écart. Un chiffre qui vient d'ailleurs (un objectif) peut être justifié dans
+le rapport.
+
+**Preuves.** Mesure sur 91 titres écrits et étiquetés à la main, à part de la règle
+(`test/fixtures/titre-chiffres/titres-independants.json`) :
+
+| Mesure                                      | Première version (10 nov.) | Version livrée   |
+| ------------------------------------------- | -------------------------- | ---------------- |
+| Titres faux signalés                        | 19 sur 32 (59 %)           | 26 sur 32 (81 %) |
+| Titres justes signalés à tort               | 11 sur 59 (19 %)           | 1 sur 59 (2 %)   |
+| Durée sur un grand tableau (60 × 5 valeurs) | 585 ms                     | 12 à 27 ms       |
+
+- Tests : `test/titre-chiffres-tests.js`, 99 tests, vus rouges avant le code.
+- Aucun avertissement nouveau sur les titres justes des fixtures et des cas d'eval.
+
+**Limites.**
+
+- La cible que je m'étais fixée, 85 % de titres faux signalés, n'est pas atteinte (81 %). Les
+  6 faux restants égalent par hasard un autre calcul plausible. Exemple : « Le Sud devance
+  l'Ouest de 30 % » alors que 30 % est la part de l'Ouest. Je n'ai pas réglé la règle sur ce jeu
+  pour gagner les points manquants : il ne mesurerait plus rien.
+- Le titre juste encore signalé à tort : « Le Nord ne fait qu'une vente sur 8 » (fraction en mots).
+- 3 titres citent un chiffre extérieur aux données (objectif, horaire). Ils sont signalés, ce
+  qui est voulu, et comptés à part. Comptés comme justes, le taux d'erreur serait de 4 sur 62.
+- La valeur proche proposée n'est pas toujours la plus parlante. Une diapositive à deux
+  graphiques n'est pas contrôlée. Les nuages de points, flux et cartes non plus.
+
+## 8. Des graphiques lisibles du fond de la salle
+
+**Le problème.** Dans une diapositive 1920×1080, les graduations mesuraient 22 px et les
+étiquettes de valeur 20 px. C'est moins que le minimum que le diaporama s'impose pour son propre
+texte (24 px). Le style `projection`, fait pour la salle obscure, avait les mêmes tailles.
+
+**Ce qui change.** Chaque style fixe une taille minimale pour les textes de ses graphiques :
+24 px en `editorial` et `institutionnel`, 28 px en `projection`. Seuls les petits textes
+grossissent. Les barres, la place du graphique et la mise en page ne bougent pas.
+
+**Preuves.**
+
+- Planche [planche-textes.png](planche-textes.png) : détails à taille réelle et diapositives
+  entières, trois styles. Captures dans `diapositives/textes-avant-*.png` et `textes-apres-*.png`.
+- Tests : `test/textes-graphiques-tests-chrome.js`, 98 mesures dans Chrome sur deux diaporamas et
+  trois styles, vues rouges avant le code. Aucun graphique ne déborde, aucune étiquette de
+  catégorie ne disparaît.
+- Hors diaporama, rien ne change : 584 snapshots identiques.
+
+**Une régression vue et corrigée.** En regardant la planche, j'ai vu une graduation « 450 »
+collée à « 400 » sur la diapositive de comparaison du style institutionnel. Le test ne
+contrôlait pas la régularité des graduations. Un test a été ajouté (vu rouge), puis le
+correctif : les 60 axes des 30 graphiques contrôlés affichent les mêmes graduations qu'avant.
+
+**Limites.** Les cartes KPI et les tableaux (texte HTML) ne sont pas concernés. Quelques
+templates ont des tailles écrites en dur (courbes multiples, radar, totaux des barres empilées) :
+non vérifiés un par un.
+
+## 9. Des evals qui jugent le vrai parcours
+
+**Le problème.** Les correcteurs des 9 cas d'eval graphiques exigeaient l'ancien parcours pas à
+pas (« validate-chart.js a été exécuté »). Or `make` fait l'audit lui-même. Ces critères
+échouaient donc quoi que fasse l'agent : 6 essais réussis sur 18 avec Sonnet, sans rapport avec
+la qualité du graphique.
+
+**Ce qui change.** Les 40 critères sont réécrits pour lire ce que `make` produit (template
+retenu, audit, polarité). Quatre cas sont ajoutés, où la demande ne nomme pas le graphique.
+
+**Preuves.** Les 13 cas ont été rejoués avec Sonnet, 2 essais par cas, sur l'ancien code puis
+sur le nouveau, avec les mêmes correcteurs.
+
+| Mesure (26 essais)   | Ancien code (`3c36b51`) | Nouveau code (points 1 à 8) |
+| -------------------- | ----------------------- | --------------------------- |
+| Essais réussis       | 22                      | 22                          |
+| Note moyenne         | 0,929                   | 0,923                       |
+| Tours par essai      | 5,8                     | 6,4                         |
+| Coût agent par essai | 0,118 USD               | 0,121 USD                   |
+
+Deux lectures honnêtes. D'abord, à code égal, on passe de 6 sur 18 à 22 sur 26 : les correcteurs
+jugent enfin le graphique, pas la liste des commandes. Ensuite, ce jeu ne montre aucun gain entre
+l'ancien et le nouveau code. Les améliorations 1 à 8 se prouvent ailleurs (tests, captures,
+demandes ciblées), pas ici.
+
+Ces evals ont surtout servi de détecteur. Les 4 échecs ne venaient ni des graphiques ni de la
+règle du titre (signalée dans 2 essais sur 26, sans tour en plus). En lisant les traces, la cause
+est apparue : Chrome ne démarre pas dans le bac à sable, et le kit répond mal à cette panne.
+C'est le point 10. Résumés : [evals/correcteurs-avant.txt](evals/correcteurs-avant.txt) et
+[evals/correcteurs-apres.txt](evals/correcteurs-apres.txt).
+
+## 10. Un compte rendu même quand Chrome ne démarre pas
+
+**Le problème.** Un agent travaille souvent là où Chrome ne peut pas démarrer (bac à sable,
+serveur d'intégration). Dans les evals, c'est le cas de 20 essais sur 26. Le kit répondait mal de
+deux façons :
+
+- Avec `--export png` : quatre lignes d'erreur technique, et rien d'autre. Ni graphique retenu,
+  ni audit. L'agent relançait la commande une ou deux fois pour savoir si son graphique était
+  juste. `update` rejouait l'export, donc la panne.
+- Sans export : la première ligne disait « ÉCHEC » alors que l'audit passait. Exemple vu : pour
+  les délais de livraison par entrepôt, l'agent a cru le violon refusé et a changé de graphique.
+
+**Ce qui change.** Chrome qui ne démarre pas n'est plus un échec du graphique : la sortie dit
+`OK` et `rendu : unchecked`, comme quand Chrome est absent. Si un export était demandé, le compte
+rendu est complet et finit par `export png : échec, Chrome n'a pas pu démarrer`. Quand Chrome
+démarre, rien ne change.
+
+**Avant et après, même commande** (`make ca.csv --title … --export png`, faux Chrome qui sort en
+code 21) :
+
+```text
+AVANT
+kit-charts : Error: Chrome s'est arrêté (code 21)
+    at ChildProcess.<anonymous> (…/export-chart.js:49:60)
+    at ChildProcess.emit (node:events:514:20)
+    at ChildProcess._handle.onexit (node:internal/child_process:323:12)
+
+APRÈS
+ÉCHEC out/index.html
+template : bar-chart-vertical (recommandé, intention comparison déduite ; autres : …)
+audit : 0 erreur(s), 1 avertissement(s)
+rendu : unchecked (Chrome n'a pas pu démarrer (code 21))
+export png : échec, Chrome n'a pas pu démarrer (code 21)
+```
+
+**Preuves.** Trois tests écrits avant le code et vus rouges (`test/workflow-tests.js`, 40 sur
+40). Avec le vrai Chrome, `make --export png` écrit toujours son image (vérifié à la main,
+`test:export` 7 sur 7). Puis les 13 cas d'eval rejoués, mêmes correcteurs, même modèle :
+
+| Mesure (26 essais)                                | Avant le correctif | Après le correctif        |
+| ------------------------------------------------- | ------------------ | ------------------------- |
+| Essais réussis                                    | 22                 | 25                        |
+| Note moyenne                                      | 0,923              | 0,990                     |
+| Tours par essai                                   | 6,4                | 4,9 (23 % de moins)       |
+| Coût agent par essai                              | 0,121 USD          | 0,108 USD (11 % de moins) |
+| Durée par essai                                   | 40 s               | 38 s                      |
+| Essais qui reçoivent l'erreur technique           | 18                 | 0                         |
+| « Délais de livraison » (violon attendu)          | 0 sur 2            | 2 sur 2                   |
+| « Neuf régions » (bascule en barres horizontales) | 0 sur 2            | 2 sur 2                   |
+
+Résumé : [evals/chrome-corrige.txt](evals/chrome-corrige.txt).
+
+**Limites.** Deux essais par cas : un écart sur un seul cas reste du bruit. Le total (tours,
+coût, erreurs techniques à zéro) et le mécanisme, lui reproductible, sont plus sûrs. L'échec
+restant (carte KPI, critère de polarité, 1 essai sur 2) n'est pas expliqué. Deux pannes voisines
+ne sont pas couvertes : Chrome qui démarre mais ne répond pas à temps, et le dossier temporaire
+laissé après une panne. Les commandes `export` et `check` appelées seules n'ont pas changé.
 
 ## Essais avec de vrais agents
 
@@ -323,61 +515,80 @@ utilisé. Non vérifié sur un Linux à plusieurs comptes ni sous Windows.
 
 ## Vérifications finales
 
-Lancées sur le code livré, dans le worktree, après le dernier changement :
+Relancées le 12 novembre sur le code livré, dans le worktree, après le dernier changement :
 
-| Commande              | Résultat                                                                                                                    |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `npm run check`       | format, lint (0 erreur), typage et tests verts                                                                              |
-| `npm test`            | intégration 118, parcours `make` 37, justesse 40, reproductible 6, pool 20, diaporama 205, 584 snapshots, 2 bancs de tokens |
-| `npm run test:render` | 73 pages rendues sur 73                                                                                                     |
-| `npm run test:deck`   | 440 sur 440, puis 96 sur 96 pour la diapositive chiffre-clé                                                                 |
-| `npm run test:export` | 7 sur 7                                                                                                                     |
-| `npm run test:narrow` | 15 sur 15                                                                                                                   |
-| `npm run test:cli`    | conforme                                                                                                                    |
+| Commande              | Résultat                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`       | format, lint (0 erreur), typage et tests verts                                                                                        |
+| `npm test`            | intégration 118, parcours `make` 40, justesse 43, titre 99, reproductible 6, pool 20, diaporama 205, 584 snapshots, 2 bancs de tokens |
+| `npm run test:render` | 73 pages rendues sur 73                                                                                                               |
+| `npm run test:deck`   | 440 sur 440, 207 sur 207 (chiffre-clé), 98 sur 98 (textes des graphiques)                                                             |
+| `npm run test:export` | 7 sur 7                                                                                                                               |
+| `npm run test:narrow` | 15 sur 15                                                                                                                             |
+| `npm run test:cli`    | conforme                                                                                                                              |
 
-162 tests ont été ajoutés (40, 6, 20 et 96). Les tests existants du diaporama n'ont pas changé de
-résultat.
+476 tests ont été ajoutés (43, 99, 6, 20, 207, 98 et 3). Les tests existants du diaporama n'ont pas
+changé de résultat.
 
 ## Limites et points non prouvés
 
-- Les evals n'ont pas pu lancer Chrome dans leur bac à sable : le rendu y sort « indisponible »,
-  pour les deux versions.
+- Les evals n'ont pas pu lancer Chrome dans leur bac à sable : le rendu n'y est jamais vérifié,
+  quelle que soit la version. Le point 10 corrige la réponse du kit à cette panne, pas la panne.
+- Les evals du 12 novembre comptent 2 essais par cas. Elles montrent des tendances, pas des
+  écarts sûrs cas par cas.
+- La règle du chiffre du titre signale 81 % des titres faux du jeu indépendant. La cible de 85 %
+  n'est pas atteinte (point 7).
 - Petits écrans (390 px) : libellés coupés sur les barres horizontales et le pont. Vu sur
   l'« après », non comparé à l'« avant ».
 - Quatre templates (`bar-target-overlay`, `pareto-chart`, `stacked-total-line`,
   `price-indicator-overlays`) n'affichent plus de titre d'axe d'exemple, mais ne savent pas
   encore en recevoir un.
 - Deux modèles nommés « S23 » et « S24 » en colonnes sont pris pour des semaines.
-- `npm test` passe de 33 s à environ 37 s (65 tests de plus).
+- Durée de `npm test` : 33 s avant la session, environ 37 s le 10 novembre. Non remesurée au
+  calme le 12 novembre : la machine était occupée par un autre projet (43 s puis 62 s mesurés
+  sous charge). Les tests ajoutés le 12 novembre dans `npm test` (titre, 99 ; Chrome, 3) prennent
+  environ 4 s sous cette charge.
 
 ## Pistes vues, non traitées
 
-Classées par gain attendu. Aucune n'a été codée.
+Classées par gain attendu. Aucune n'a été codée. Trois pistes de la première version de ce
+rapport ont été traitées depuis : le chiffre du titre (point 7), les textes en salle (point 8),
+les correcteurs d'eval (point 9). Le point 10 est né de la lecture des traces d'eval.
 
-1. **Un chiffre faux dans un titre n'est pas détecté.** Dans la fixture `complet`, « Le Sud
-   devance le Nord de 290 ventes » alors que les barres donnent 355 et 1 080. Une règle pourrait
-   comparer chaque chiffre du titre aux valeurs, sommes, écarts et parts calculables.
-2. **Carte KPI : style en ligne coupé.** Dans `kpi-standard`, l'attribut `style` de la carte est
+**Une erreur de ma part, rectifiée.** La première version disait que le titre « Le Sud devance
+le Nord de 290 ventes » de la fixture `complet` était faux. Il est juste : 410 (Marseille) moins
+120 (Roubaix) font 290. La règle du point 7 ne le signale pas.
+
+1. **Carte KPI : style en ligne coupé.** Dans `kpi-standard`, l'attribut `style` de la carte est
    coupé après la police quand son nom porte des guillemets (« IBM Plex Sans » dans un
    diaporama). La suite du style est perdue. Vérifié dans la page rendue, avant comme après,
    non corrigé.
-3. **Textes des graphiques trop petits en salle.** 20 à 22 px dans une diapositive 1920×1080,
-   sous le minimum de 24 px du diaporama lui-même, y compris dans le style `projection`.
-4. **Le skill ne se déclenche qu'une fois sur deux avec Haiku** (24 essais sur 54). Mesuré dans
+2. **Badge de variation peu contrasté en style projection** : 3,05 pour 1. C'est tout juste le
+   minimum des grands textes (3 pour 1), et sous celui du texte courant (4,5 pour 1).
+3. **Le skill ne se déclenche qu'une fois sur deux avec Haiku** (24 essais sur 54). Mesuré dans
    un montage d'eval particulier (skill copié en plugin) : à confirmer avec le skill installé
    normalement avant d'en tirer une conclusion.
-5. **Correcteurs des evals périmés.** Plusieurs exigent encore « validate-chart.js a été
-   exécuté », alors que `make` fait l'audit lui-même. Ils échouent pour les deux versions.
-6. **`describe-deck`** liste 35 codes d'erreur sans les seuils qui éviteraient la correction.
-7. **Infobulles** qui masquent l'élément survolé (planning, pont, nuage, barres).
-8. **`deck-tests.js`** lance 323 processus à la suite : 17 s sur les 33 s de `npm test`.
-9. Courbes multiples : la première série ressort sans raison. Violon en thème sombre : médiane
-   invisible. Diapositives de structure tassées en haut.
+4. **Correcteurs d'eval encore fragiles.** Ils lisent la trace de l'agent par motifs de texte.
+   Un agent qui passe par une variable (`$KC make`) ou qui coupe la sortie (`| tail`) peut
+   échouer à tort.
+5. **Règle du chiffre du titre** : lire les fractions en mots (« une vente sur 8 »), reconnaître
+   un libellé abrégé, contrôler une diapositive à deux graphiques.
+6. **Tailles de texte écrites en dur** dans quelques templates (courbes multiples, radar, totaux
+   des barres empilées) : à passer par le plancher du style.
+7. **`describe-deck`** liste 35 codes d'erreur sans les seuils qui éviteraient la correction.
+8. **Infobulles** qui masquent l'élément survolé (planning, pont, nuage, barres).
+9. **`deck-tests.js`** lance 323 processus à la suite : 17 s sur les 33 s de `npm test`.
+10. Courbes multiples : la première série ressort sans raison. Violon en thème sombre : médiane
+    invisible. Diapositives de structure tassées en haut. Une donnée mal formée
+    (`datasets: [null]`) fait planter une règle de l'audit.
 
 ## Coût de la session
 
-- Evals avec de vrais agents : 14,42 USD au total (13 lancements, juges compris), rien de publié.
-- Sous-agents : 4 audits (3 Opus, 1 Haiku), 2 écritures de tests (Opus), 7 implémentations ou
-  correctifs (Opus), 1 relecture (Opus), 2 vérifications au navigateur (Haiku).
+- Evals avec de vrais agents : 23,45 USD au total (16 lancements), rien de publié. Soit 14,42 USD
+  le 10 novembre (13 lancements, juges compris), puis trois lancements de 13 cas le 12 novembre
+  (3,07, 3,15 et 2,81 USD de coût agent).
+- Sous-agents : 4 audits (3 Opus, 1 Haiku), des écritures de tests, implémentations, correctifs
+  et relectures confiés à Opus pour chaque point, des captures et vérifications au navigateur
+  confiées à Haiku.
 - Le passage du contexte à 1 M n'a pas pu être fait par la session elle-même : l'application
   réserve ce choix au menu des modèles.
