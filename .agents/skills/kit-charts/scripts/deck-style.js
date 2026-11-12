@@ -25,6 +25,8 @@ const MIN_CONTRAST = 4.5;
 /** Part de l'encre du thème dans la colonne teintée. */
 const PANEL_TINT = 0.06;
 const FOOTNOTE_PX = 32;
+/** Zoom des graphiques d'une diapositive (.kc-chart-zoom de gabarits/_commun/diaporama.css, ZOOM de _moteur/moteur.js). */
+const CHART_ZOOM = 2;
 const FONT_MIME = { woff2: 'font/woff2', woff: 'font/woff', truetype: 'font/ttf', opentype: 'font/otf' };
 
 // --- Catalogue ----------------------------------------------------------------------------------
@@ -215,14 +217,29 @@ const FONTS_READY =
   'Promise.race([Promise.allSettled(Array.from(document.fonts).map(function (f) { return f.load(); })), new Promise(function (r) { setTimeout(r, 2000); })])';
 
 /**
+ * Plancher des textes d'un graphique, en px effectifs à l'écran (chart.minFontPx de style.json,
+ * décision 0010). @param {any} style @returns {number}
+ */
+function chartMinFontPx(style) {
+  const v = style.chart && style.chart.minFontPx;
+  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) {
+    throw new Error(`Style « ${style.id} » : chart.minFontPx absent ou invalide dans gabarits/_styles/${style.id}/style.json (taille minimale des textes des graphiques, en px à l'écran, par exemple « "chart": { "minFontPx": 24 } »)`);
+  }
+  return v;
+}
+
+/**
  * Script inclus avant la création des graphiques : police du style pour le thème, puis un greffon
- * Chart.js qui règle chaque graphique pour une diapositive (lecture immédiate, spec § 5).
+ * Chart.js qui règle chaque graphique pour une diapositive (lecture immédiate, spec § 5). Les textes
+ * des graphiques sous le plancher du style montent au plancher (taille dans le graphique = plancher
+ * / zoom), les autres gardent leur taille.
  * @param {any} style @param {string} themeName
  */
 function browserScript(style, themeName) {
   const font = JSON.stringify(fontStacks(style, null).chart);
   return `(function () {
     var FONT = ${font};
+    var MIN = ${chartMinFontPx(style) / CHART_ZOOM};
     var T = window.KitChartsTheme && window.KitChartsTheme.THEMES && window.KitChartsTheme.THEMES[${JSON.stringify(themeName)}];
     if (T) { T.fontFamily = FONT; T.fontMono = FONT; T.googleFontsUrl = ''; }
     if (!window.Chart || !Chart.register) return;
@@ -232,6 +249,15 @@ function browserScript(style, themeName) {
     function withFamily(font) {
       if (typeof font === 'function') return function (ctx) { return Object.assign({}, font(ctx), { family: FONT }); };
       return Object.assign({}, font, { family: FONT });
+    }
+    // Police du style et taille au moins MIN ; base : taille héritée quand la police n'en donne pas.
+    function floored(font, base) {
+      var size = font && typeof font.size === 'number' ? font.size : base;
+      return Object.assign({}, font, { family: FONT, size: Math.max(size, MIN) });
+    }
+    function withFloor(font, base) {
+      if (typeof font === 'function') return function (ctx) { return floored(font(ctx), base); };
+      return floored(font, base);
     }
     function french(callback) {
       if (!callback || callback === numeric) return function (value) { return typeof value === 'number' ? fr.format(value) : value; };
@@ -249,6 +275,7 @@ function browserScript(style, themeName) {
         var cfg = chart.config;
         var o = cfg.options || {};
         o.animation = false;
+        var base = o.font && typeof o.font.size === 'number' ? o.font.size : Chart.defaults.font.size;
         o.font = withFamily(o.font);
         var slide = chart.canvas && chart.canvas.closest ? chart.canvas.closest('[data-kc-slide]') : null;
         var hideAxisTitle = !!slide && slide.hasAttribute('data-kc-subtitle') && cfg.type !== 'scatter' && cfg.type !== 'bubble';
@@ -257,14 +284,19 @@ function browserScript(style, themeName) {
           var sc = scales[id];
           if (!sc || typeof sc !== 'object') return;
           sc.ticks = sc.ticks || {};
-          sc.ticks.font = withFamily(sc.ticks.font);
-          if (sc.title) sc.title.font = withFamily(sc.title.font);
+          sc.ticks.font = withFloor(sc.ticks.font, base);
+          if (sc.title) sc.title.font = withFloor(sc.title.font, base);
+          if (sc.pointLabels) sc.pointLabels.font = withFloor(sc.pointLabels.font, base);
           if (sc.type === 'linear') sc.ticks.callback = french(sc.ticks.callback);
           if (sc.type === 'category') sc.grid = Object.assign({}, sc.grid, { display: false });
           if (hideAxisTitle && sc.title) sc.title.display = false;
         });
         var legend = o.plugins && o.plugins.legend;
-        if (legend && legend.labels) legend.labels.font = withFamily(legend.labels.font);
+        if (legend && legend.labels) legend.labels.font = withFloor(legend.labels.font, base);
+        // Étiquettes de valeur : le greffon kitChartsDataLabels lit la config brute et ignore une police
+        // en fonction ; il reçoit donc une police objet. Sans taille lisible, le plancher.
+        var labels = o.plugins && o.plugins.datalabels;
+        if (labels && typeof labels === 'object') labels.font = floored(typeof labels.font === 'function' ? null : labels.font, MIN);
         o.elements = o.elements || {};
         o.elements.bar = Object.assign({}, o.elements.bar, { borderRadius: 0 });
         ((cfg.data && cfg.data.datasets) || []).forEach(function (d) {

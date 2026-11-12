@@ -110,7 +110,8 @@ personnel ; les chemins absolus sont acceptés.
 - Les templates sont dimensionnés pour une carte web d'environ 900 px. Les zones graphiques d'une
   diapositive sont donc dessinées à demi-taille puis agrandies ×2 (`transform: scale(2)`) : les
   templates gardent leurs tailles natives (graduations de 11 px, 22 px projetés). La taille
-  effective des graduations et étiquettes vaut au moins 18 px à 1920×1080. La place et la taille
+  effective des graduations, étiquettes, légendes et titres d'axe vaut au moins le plancher du
+  style à 1920×1080 (`chart.minFontPx` : 24 px, 28 px en `projection`, décision 0010). La place et la taille
   de chaque zone viennent du style (`style.json`, spec `diaporama-styles.md` § 1).
 - `deck` fixe `layout.containerId` et `layout.canvasId` à partir du numéro de diapositive (HTML
   identique d'une compilation à l'autre). Le moteur du diaporama retrouve les graphiques par
@@ -546,7 +547,8 @@ fixture compilée `--offline`, échec sur toute exception ou erreur console, san
       graphiques de la comparaison
 - [ ] Gabarits : position du titre, du logo, du numéro et du pied identique à 1 px près sur
       toutes les preuves ; tailles calculées par rôle (44, 24, 18 px) ; taille effective des
-      graduations des graphiques au moins 18 px ; contraste de chaque rôle au moins 4,5:1 ;
+      graduations des graphiques au moins le plancher du style (24 px, 28 px en `projection`,
+      décision 0010) ; contraste de chaque rôle au moins 4,5:1 ;
       aucune animation ni transition
 - [ ] Marque : primaire qui passe → titre de preuve en primaire ; primaire qui échoue → titre en
       `colors.text` ; fond de la couverture = `colors.background` ; aucune requête réseau de

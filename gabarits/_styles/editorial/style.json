@@ -23,6 +23,7 @@
     ]
   },
   "commentBand": 120,
+  "chart": { "minFontPx": 24 },
   "zones": {
     "graphique": [{ "x": 120, "y": 270, "w": 1680, "h": 680 }],
     "graphique-commentaire": [{ "x": 120, "y": 270, "w": 1140, "h": 680 }],
