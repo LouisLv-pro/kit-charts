@@ -360,8 +360,11 @@ function resolveFocus(spec, choice, requested, previousSource) {
   if (!focusMode(spec.targetTemplateId)) return null;
   // Barres positives et négatives avec une polarité : le rouge et le vert du signe portent déjà
   // le message. Une mise en avant déduite du titre les remplacerait par du gris : on ne déduit pas.
-  if (hasSignedBars(spec.formattedData, spec.targetTemplateId, (spec.colorStrategy || {}).metricPolarity)) return null;
   const found = focusFromTitle(spec.layout.title, spec.formattedData, spec.targetTemplateId);
+  if (found && hasSignedBars(spec.formattedData, spec.targetTemplateId, (spec.colorStrategy || {}).metricPolarity)) {
+    choice.notes = (choice.notes || []).concat(`pas de mise en avant de « ${found} » : les barres gardent le rouge et le vert de leur signe (--focus "${found}" pour l'imposer)`);
+    return null;
+  }
   if (!found) return null;
   cf.focus = found;
   choice.notes = (choice.notes || []).concat(`mise en avant « ${found} » (citée dans le titre ; --focus aucun pour l'enlever)`);

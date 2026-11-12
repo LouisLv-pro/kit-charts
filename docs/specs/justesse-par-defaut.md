@@ -80,7 +80,10 @@ polarité, nombres écrits à la française.
 - Une mise en avant imposée par `--focus` garde la priorité : l'élément cité est coloré, le reste
   est gris. Sur ces barres signées, elle n'est plus déduite du titre : le rouge et le vert du
   signe portent déjà le message, et le gris les effacerait. (Règle ajoutée après un essai avec
-  de vrais agents : un titre citant un entrepôt rendait tous les retards gris.)
+  de vrais agents : un titre citant un entrepôt rendait tous les retards gris.) Quand le titre
+  cite un seul libellé, la sortie de `make` le dit : « note : pas de mise en avant de « X » :
+  les barres gardent le rouge et le vert de leur signe (--focus "X" pour l'imposer) ». Pas de
+  note quand le titre ne cite aucun libellé.
 - Des valences déjà écrites dans les données gardent la priorité (décision 0002).
 
 ### 4. Nombres à la française
@@ -116,6 +119,9 @@ Chaque critère nomme sa preuve. Une preuve doit pouvoir échouer (AGENTS.md, §
 - [x] Test : barres signées, les couleurs émises diffèrent entre `LOWER_IS_BETTER` et
       `HIGHER_IS_BETTER` et valent les couleurs sémantiques du thème ; inchangé sans négatif,
       en neutre, et avec une mise en avant → § 3
+- [x] Test : titre citant un libellé sur barres signées, la sortie de `make --no-check` porte
+      la note « pas de mise en avant de « X » » ; aucune note sans libellé cité, ni en
+      `NEUTRAL_CATEGORICAL` → § 3 (vu rouge)
 - [x] Test : les formateurs d'étiquettes des templates rendent « 15,7 », « −12,5 », « 4,0 » ;
       delta KPI « +12,4 % » ; légende « R² = 0,82 » → § 4
 - [x] Snapshots : `node test/snapshot-configs.js --check` reste vert sans régénération. Si une

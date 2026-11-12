@@ -593,6 +593,27 @@ try {
       }
     }
     check(focus.length === 0, `--focus "${FOCUS}" sur barres signées : le reste partage un gris non sémantique, distinct de l'élément cité (la mise en avant garde la priorité)`, named(focus));
+
+    // Mise en avant non déduite : la sortie de make le dit, sans quoi l'agent croit le libellé coloré.
+    // Mutation : abandonner la mise en avant en silence ; annoncer la note aussi sans libellé cité ;
+    // l'annoncer en NEUTRAL_CATEGORICAL où la mise en avant reste déduite.
+    const HR = 'Ressources humaines';
+    const skipped = `pas de mise en avant de « ${HR} »`;
+    const make = (/** @type {string} */ title, /** @type {string} */ polarity, /** @type {string} */ dir) =>
+      cli(['make', ECARTS, '--template', 'bar-chart-horizontal', '--title', title, '--polarity', polarity, '--no-check', '-o', `output/${dir}`]);
+    const signedCited = make('Ressources humaines dépasse son budget de 2,2 %', 'LOWER_IS_BETTER', 'note-signe-cite');
+    const noteLine = signedCited.out.split('\n').find(l => l.includes(skipped)) || '';
+    check(signedCited.code === 0 && /^note : /.test(noteLine.trim()) && noteLine.includes('rouge et le vert') && noteLine.includes(`--focus "${HR}"`),
+      `make, titre citant « ${HR} » sur barres signées : la sortie annonce la mise en avant non déduite et comment l'imposer`,
+      `exit ${signedCited.code} ; sortie : ${signedCited.out.trim().split('\n').slice(0, 8).join(' | ')}`);
+    const signedPlain = make('Deux services dépassent leur budget', 'LOWER_IS_BETTER', 'note-signe-sans');
+    check(signedPlain.code === 0 && !signedPlain.out.includes('pas de mise en avant'),
+      'make, titre sans libellé sur barres signées : aucune note de mise en avant',
+      `exit ${signedPlain.code} ; sortie : ${signedPlain.out.trim().split('\n').slice(0, 8).join(' | ')}`);
+    const neutralCited = make('Ressources humaines dépasse son budget de 2,2 %', 'NEUTRAL_CATEGORICAL', 'note-neutre');
+    check(neutralCited.code === 0 && !neutralCited.out.includes('pas de mise en avant') && neutralCited.out.includes(`mise en avant « ${HR} » (citée dans le titre`),
+      `make en NEUTRAL_CATEGORICAL, titre citant « ${HR} » : mise en avant déduite et annoncée comme avant`,
+      `exit ${neutralCited.code} ; sortie : ${neutralCited.out.trim().split('\n').slice(0, 8).join(' | ')}`);
   });
 
   // ==========================================================================================

@@ -92,8 +92,8 @@ prouve. Unité et période vont dans `--subtitle`, la source dans `--footnote`. 
 affichées n'ont pas de suffixe : l'unité doit être dans le sous-titre ou le nom de la série.
 
 **Mise en avant.** Si le titre cite une seule catégorie (« Lille passe en tête »), `make` la
-colore et grise les autres : la sortie l'indique. `--focus "Lille"` l'impose, `--focus aucun`
-l'enlève.
+colore et grise les autres : la sortie l'indique. Sauf sur des écarts signés : chaque barre
+garde la couleur de son signe. `--focus "Lille"` l'impose, `--focus aucun` l'enlève.
 
 ## Diaporama
 
