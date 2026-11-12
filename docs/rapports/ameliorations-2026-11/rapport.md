@@ -67,13 +67,12 @@ session).
   `git merge --ff-only ameliorations-kit`. Ce n'est pas fait : c'est ta branche.
 - `catalog-bundle.js` est généré : en cas de conflit, le refaire avec `npm run build` plutôt que
   le résoudre à la main.
-- Vu dans le dossier principal, non touché : 33 fichiers non suivis sous
-  `.agents/skills/kit-charts/evals/*/graders/`. Ce sont les anciens correcteurs d'eval,
+- Supprimés à ta demande dans le dossier principal : 33 fichiers non suivis sous
+  `.agents/skills/kit-charts/evals/*/graders/`. C'étaient les anciens correcteurs d'eval, déjà
   supprimés par le commit `d7c777b` (point 9) : mêmes chemins, mêmes contenus, octet pour octet.
-  Leurs dossiers ont été modifiés le 12 novembre vers 21 h 12. Cause inconnue : aucune session
-  Claude de ce projet n'a lancé de commande à cette heure-là (journaux relus). Une
-  synchronisation du Bureau est possible, sans preuve. Les correcteurs à jour sont suivis par
-  git. À toi de voir s'il faut supprimer ces copies.
+  Ils étaient réapparus le 12 novembre vers 21 h 12, cause inconnue (aucune session Claude de ce
+  projet n'a lancé de commande à cette heure-là). S'ils reviennent, une synchronisation du
+  Bureau est à regarder. Ils restent lisibles dans l'historique git (`d7c777b^`).
 - Traces laissées sur la machine : une ligne `node_modules` dans `.git/info/exclude` (pour le lien
   du worktree), le dossier des profils Chrome réutilisés dans le dossier temporaire
   (`kc-chrome-profiles`, 4 profils au plus) et une quarantaine de dossiers d'essai d'eval gardés pour juger les
