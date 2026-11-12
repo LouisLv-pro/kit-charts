@@ -203,6 +203,7 @@ const DATA = {
   // 4 positives sur 7. Sous-titre « en % » : une valeur de la série se compare à un « % » du titre.
   ecarts: { file: path.join(JUSTESSE, 'ecarts-budget.csv'), polarity: 'LOWER_IS_BETTER', subtitle: 'Écart au budget, en %' },
   ecartsSansUnite: { file: path.join(JUSTESSE, 'ecarts-budget.csv'), polarity: 'LOWER_IS_BETTER' },
+  ecartsEnEuros: { file: path.join(JUSTESSE, 'ecarts-budget.csv'), polarity: 'LOWER_IS_BETTER', subtitle: 'Écart au budget, en k€' },
   kpiObjectif: { file: path.join(FIX, 'mrr-objectif.json'), template: 'kpi-standard' }, // 148 500 €, +12,4 %, cible 125 000
   satisfaction: { file: path.join(JUSTESSE, 'satisfaction.csv') }, // Lille 68 puis 84
   pont: { file: path.join(JUSTESSE, 'ebit.csv') }, // 18,6 puis 17,4
@@ -315,7 +316,8 @@ const IGNORES = [
   { data: 'kpi', title: 'Le MRR passe de la 6e à la 1re place du secteur', probe: '6', what: 'rangs « 6e », « 1re »' },
   { data: 'boutiques', title: 'Le Centre n\'est que 12e du réseau', probe: '12', what: 'rang « 12e »' },
   { data: 'zones', title: 'La Zone 51 reste derrière la Zone 12', probe: '51', what: 'nombres de libellés (« Zone 51 », « Zone 12 »)' },
-  { data: 'boutiques', title: 'Sept commandes sur dix passent par la Gare', probe: '7', what: 'nombres en toutes lettres' },
+  // « Sept commandes sur dix » est un « N sur M » (resserrage 6) : testé en section 20.
+  { data: 'boutiques', title: 'La Gare devance cinq concurrents du quartier', probe: '5', what: 'nombre en toutes lettres hors « N sur M » et « N fois »' },
   { data: 'boutiques', title: 'La Gare mène les commandes', probe: '', what: 'titre sans chiffre' }
 ];
 
@@ -569,7 +571,7 @@ try {
       { data: 'mensuel', title: 'Le CA progresse de 20 % en 6 mois', what: '« 20 % » (vrai : 12,4 %), alors qu\'un écart vaut 20 k€' },
       { data: 'satisfaction', title: 'Lille gagne 10 points', what: '« 10 points » (vrai : 16), alors qu\'une évolution vaut 10 %' },
       { data: 'region', title: 'Le Sud devance l\'Ouest de 24 ventes', what: '« 24 » sans % (24 % est l\'évolution, l\'écart vaut 210)' },
-      { data: 'ecartsSansUnite', title: 'Les SI dépassent leur budget de 15,7 %', what: 'valeur brute 15,7 sans unité « % » dans le sous-titre ni la série' }
+      { data: 'ecartsEnEuros', title: 'Les SI dépassent leur budget de 15,7 %', what: 'valeur brute 15,7 en k€ (sous-titre « en k€ ») comparée à un « % »' }
     ];
     for (const c of faux) {
       const r = lint(c.data, c.title);
@@ -577,6 +579,7 @@ try {
     }
     const justes = [
       { data: 'ecarts', title: 'Les SI dépassent leur budget de 15,7 %', what: 'série en % (sous-titre « en % ») : valeur brute comparée au « % »' },
+      { data: 'ecartsSansUnite', title: 'Les SI dépassent leur budget de 15,7 %', what: 'règle 7, unité non dite et valeurs entre −100 et 100 : le doute profite au titre' },
       { data: 'ecarts', title: 'Le service client économise 12,5 points', what: 'série en % : valeur brute comparée aux « points »' },
       { data: 'satisfaction', title: 'Lille gagne 16 points', what: '« points » : écart entre deux valeurs' },
       { data: 'region', title: 'Le Sud devance l\'Ouest de 24 %', what: '« % » : évolution entre deux valeurs' }
@@ -752,19 +755,27 @@ try {
     check(justes.length >= 40 && wrong.length * 100 <= 5 * justes.length, `Justes signalés à tort : ${wrong.length} sur ${justes.length}, au plus 5 %`, named(wrong.map(/** @param {any} x */ x => `« ${x.c.titre} »`)));
   };
 
-  // Garde-fou au niveau mesuré (28 sur 32, 88 %). Réserve : les deux titres gagnés par l'ajout
-  // « sujet en tête » avaient été lus avant de l'écrire. Ce jeu n'est donc plus tout à fait
-  // indépendant : le chiffre honnête est celui de la section 16 bis.
+  // Garde-fou au niveau mesuré (31 sur 32, 97 %). Réserve : ce jeu a servi à relire les ratés.
+  // Il n'est plus indépendant : le chiffre honnête est celui de la section 16 ter.
   section('16. Mesure sur le jeu indépendant (titres-independants.json)', () => {
-    measureSet('titres-independants.json', 85, 'mesuré : 88 %, avec réserve');
+    measureSet('titres-independants.json', 95, 'mesuré : 97 %, avec réserve');
   });
 
   // Mutation attrapée : règle réglée sur le premier jeu. Second jeu écrit à l'aveugle par un autre
-  // agent, sans lire ni la règle ni ses tests, étiquettes recalculées par script. La règle n'a
-  // jamais été réglée dessus. Garde-fou au niveau mesuré (18 sur 30, 60 %) : il attrape une
-  // régression, il ne dit pas que 60 % suffit (docs/specs/titre-chiffres.md, § Limites connues).
+  // agent, sans lire ni la règle ni ses tests, étiquettes recalculées par script. Garde-fou au
+  // niveau mesuré (26 sur 30, 87 %). Réserve : les resserrages 1 à 6 répondent aux familles
+  // d'erreurs relevées sur ce jeu, et trois de ses titres ont été lus avant les retouches.
   section('16 bis. Mesure sur le second jeu, écrit à l\'aveugle (titres-independants-2.json)', () => {
-    measureSet('titres-independants-2.json', 60, 'mesuré : 60 %, la cible de 85 % n\'est pas atteinte');
+    measureSet('titres-independants-2.json', 85, 'mesuré : 87 %, avec réserve');
+  });
+
+  // Mutation attrapée : règle réglée sur les deux premiers jeux. Troisième jeu écrit à l'aveugle
+  // sur cinq fichiers neufs. Une moitié (rang pair) a été lue pour écrire les règles 7 à 11,
+  // l'autre (rang impair) est restée fermée jusqu'à la décision : 11 faux signalés sur 15, aucun
+  // juste signalé à tort sur 20. Garde-fou au niveau mesuré sur le jeu entier (24 sur 30, 80 %) :
+  // il attrape une régression, il ne dit pas que 80 % suffit (§ Limites connues de la spec).
+  section('16 ter. Mesure sur le troisième jeu, données neuves (titres-independants-3.json)', () => {
+    measureSet('titres-independants-3.json', 80, 'mesuré : 80 %, 73 % sur la moitié fermée, la cible de 85 % n\'est pas atteinte');
   });
 
   // Mutation attrapée : exception ou erreur bloquante sur une forme inattendue (null, chaînes,
@@ -855,6 +866,478 @@ try {
       const r = lint(c.data, c.title);
       const fault = faultyWarning(r, c.title, [c.n]);
       check(!fault, `${c.what} : « ${c.title} » signalé, ${c.n} cité`, fault || '');
+    }
+    for (const c of silencieux) {
+      const r = lint(c.data, c.title);
+      check(!r.error && r.rule.length === 0 && r.ruleErrors.length === 0, `${c.what} : « ${c.title} » silencieux`, received(r));
+    }
+  });
+
+  // Second ajout du 2026-11-12 (spec, § Le chiffre doit répondre à la phrase) : six resserrages.
+  // Chaque titre signalé passait avant parce que son chiffre existe ailleurs dans les données
+  // (`trap`, calcul de l'ancienne lecture) ; chaque titre silencieux voisin garde le bon calcul.
+  //
+  // Mutation attrapée, par resserrage (signalés, puis silencieux) :
+  // 1. Évolution calculée dans les deux sens entre deux périodes ou depuis le réalisé ; ordre des
+  //    colonnes pris pour l'ordre du temps (colonnes « 2025, 2024 ») ; base choisie par la
+  //    position de la colonne et non par son nom (« Réalisé, Budget »). Silencieux : bon sens
+  //    refusé ; sens imposé aussi entre deux libellés qui ne sont pas des périodes (Ouest, Sud).
+  // 2. Rapport comparé à un montant (« 3,7 M€ » = Énergie / Assurances). Silencieux : rapport
+  //    retiré aussi devant « fois » ; somme refusée.
+  // 3. Médiane ou part cumulée gardées sous un sujet en tête. Silencieux : part du sujet ou
+  //    moyenne refusées ; parts cumulées retirées aussi quand le titre nomme deux libellés.
+  // 4. Valeur, part ou somme d'une autre série acceptées quand le titre nomme sa série (« en
+  //    2025 », « le réalisé »). Silencieux : calcul entre deux séries refusé avec elles.
+  // 5. Libellé abrégé (« Le service client ») ou sigle (« Les SI ») non reconnu comme sujet.
+  //    Silencieux : sujet abrégé reconnu, mais sa propre valeur refusée.
+  // 6. « N sur M » et « N fois » lus comme des nombres ordinaires (« 3 agences sur 7 » accepté
+  //    par un écart, « 6 fois » par le nombre de catégories), ou en lettres ignorés (« Six
+  //    services sur sept », « près de deux fois »). Silencieux : fraction « une vente sur 8 »
+  //    refusée ; « 16 points sur 3 ans » ou « 1,8 M€ sur 3,9 M€ » lus comme des comptages ;
+  //    comptage juste en lettres refusé ; « N fois » juste refusé.
+  section('20. Le chiffre doit répondre à la phrase', () => {
+    const JEU2 = path.join(FIX, 'jeu2');
+    // Jeux construits pour ce bloc : colonnes dans l'ordre inverse du temps ou de la référence,
+    // et deux trimestres (période qui n'est pas une année : l'ordre des colonnes fait foi).
+    const inv = path.join(tmp, 'effectifs-inverses.csv');
+    fs.writeFileSync(inv, 'service,2025,2024\nCommercial,157,142\nProduction,296,318\nR&D,104,87\nSupport client,71,63\nLogistique,133,129\nRessources humaines,27,24\nFinance,36,38\n');
+    const budInv = path.join(tmp, 'budget-inverse.csv');
+    fs.writeFileSync(budInv, 'service,Réalisé,Budget\nParis,1345,1200\nLyon,815,860\nLille,702,640\n');
+    const trim = path.join(tmp, 'commandes-trimestres.csv');
+    fs.writeFileSync(trim, 'boutique,T1,T2\nGare,200,250\nCentre,160,150\nPort,120,132\n');
+    Object.assign(DATA, {
+      effectifs: { file: path.join(JEU2, 'effectifs-services.csv') }, // 2024 puis 2025, 7 services
+      effectifsInv: { file: inv },
+      couts: { file: path.join(JEU2, 'couts-postes.csv') }, // 8 postes, total 3 870 k€
+      budgetInv: { file: budInv },
+      trimestres: { file: trim }
+    });
+
+    // Oracle de ce bloc, écrit depuis les CSV (jamais depuis la règle).
+    const E24 = [142, 318, 87, 63, 129, 24, 38];
+    const E25 = [157, 296, 104, 71, 133, 27, 36];
+    const COUTS = [1847, 593, 412, 354, 268, 236, 87, 73];
+    const REGION = [355, 1080, 610, 870]; // Nord, Sud, Est, Ouest
+    const BOUTIQUES = [291, 174, 236]; // Gare, Centre, Port
+    const SAT23 = [68, 72, 70, 77, 79, 65, 74];
+    const SAT25 = [84, 81, 79, 78, 76, 73, 70];
+    /** @param {number[]} s */
+    const sum = s => s.reduce((a, b) => a + b, 0);
+    /** @param {number[]} s */
+    const median = s => { const t = [...s].sort((a, b) => a - b); const m = Math.floor(t.length / 2); return t.length % 2 ? t[m] : (t[m - 1] + t[m]) / 2; };
+    /** Évolution de `from` vers `to`, en %. @param {number} from @param {number} to */
+    const evo = (from, to) => ((to - from) / Math.abs(from)) * 100;
+    const hausses = E24.filter((v, i) => E25[i] > v).length; // services qui renforcent leurs équipes
+    const baisses = E24.filter((v, i) => E25[i] < v).length;
+    const reculs = SAT23.filter((v, i) => SAT25[i] < v).length; // agences qui reculent
+    const progres = SAT23.filter((v, i) => SAT25[i] > v).length;
+
+    // Valeurs permises (comme en section 18) : `labels` (null : tous) et les agrégats, de la sorte
+    // du nombre, moins `exclude` (le calcul que le resserrage retire). « pctSerie » : « % » dans
+    // une série en %, où une valeur brute se compare aussi au « % » (écarts exclus : des points).
+    /** @type {Record<string, RegExp>} */
+    const KINDS = { pct: /^(part|évolution) /, brut: /^(?!part |évolution )/, pctSerie: /^(?!écart |rapport |étendue$)/ };
+    /** @param {any} r @param {string[]|null} labels @param {string} kind @param {RegExp|null} exclude */
+    const allowed = (r, labels, kind, exclude) => {
+      const L = new Set(r.spec ? r.spec.formattedData.labels : []);
+      /** @param {string} name */
+      const refs = name => name.replace(/^(écart|rapport|évolution|part|total) /, '').replace(/ \(séries\)$/, '').split(' / ').filter(s => L.has(s));
+      return (r.values || []).filter(/** @param {any} x */ x => !x.count && KINDS[kind].test(x.name) && !(exclude && exclude.test(x.name)) && (!labels || (!/^(minimum|maximum)$/.test(x.name) && refs(x.name).every(l => labels.includes(l)))));
+    };
+    /** @param {number[]} vs */
+    const asValues = vs => vs.map(v => ({ name: 'calcul', v }));
+    const EBIT = ['EBIT 2024', 'EBIT 2025'];
+    const SC = 'Service client et relation usagers';
+    const SI = 'Systèmes d information';
+
+    // `trap` : calcul qui faisait passer le titre ; `truth` : calculs justes voisins, qui ne
+    // donnent pas le nombre ; `exclude` : nom du calcul retiré dans l'oracle générique.
+    // `word` : nombre écrit en lettres dans le titre (le message doit le citer tel qu'écrit).
+    const signales = [
+      // 1. Sens d'une évolution.
+      { data: 'effectifs', title: 'La R&D progresse de 16 %', n: '16', kind: 'pct', subject: ['R&D'], exclude: /^évolution /, trap: evo(104, 87), truth: [evo(87, 104)], what: '1. 17 / 104 (sens inverse), la hausse est de 17 / 87' },
+      { data: 'effectifsInv', title: 'La R&D progresse de 16 %', n: '16', kind: 'pct', subject: ['R&D'], exclude: /^évolution /, trap: evo(104, 87), truth: [evo(87, 104)], what: '1. colonnes « 2025, 2024 » : la plus petite année reste l\'ancienne' },
+      { data: 'budget', title: 'Paris dépasse son budget de 11 %', n: '~11', kind: 'pct', subject: ['Paris'], exclude: /^évolution /, trap: evo(1345, 1200), truth: [evo(1200, 1345)], what: '1. 145 / 1 345 (base : le réalisé), la base est le budget' },
+      { data: 'budgetInv', title: 'Paris dépasse son budget de 11 %', n: '~11', kind: 'pct', subject: ['Paris'], exclude: /^évolution /, trap: evo(1345, 1200), truth: [evo(1200, 1345)], what: '1. colonnes « Réalisé, Budget » : la base reste le budget' },
+      { data: 'pont', title: 'L\'EBIT recule de 6,9 %', n: '6,9', kind: 'pct', subject: EBIT, exclude: /^évolution /, trap: evo(17.4, 18.6), truth: [evo(18.6, 17.4)], what: '1. 1,2 / 17,4 (de EBIT 2025 vers EBIT 2024), le recul est de 1,2 / 18,6' },
+      { data: 'trimestres', title: 'La Gare progresse de 20 %', n: '20', kind: 'pct', subject: ['Gare'], exclude: /^évolution /, trap: evo(250, 200), truth: [evo(200, 250)], what: '1. colonnes « T1, T2 » : de T1 vers T2' },
+      // 2. Un rapport n'a pas d'unité.
+      { data: 'couts', title: 'Les coûts totaux s\'élèvent à 3,7 M€', n: '3,7', kind: 'brut', subject: null, exclude: /^rapport /, trap: 268 / 73, truth: [sum(COUTS)], what: '2. 3,7 = Énergie / Assurances, le total est 3 870 k€' },
+      // 3. Sous un sujet en tête, médiane, étendue et parts cumulées ne comptent pas.
+      { data: 'couts', title: 'Les salaires absorbent 52 % des coûts', n: '52', kind: 'pct', subject: ['Salaires'], exclude: /^part des /, trap: ((sum(COUTS) - 1847) / sum(COUTS)) * 100, truth: [(1847 / sum(COUTS)) * 100], what: '3. 52 % = part cumulée des sept plus petits postes, les salaires pèsent 48 %' },
+      { data: 'couts', title: 'Le marketing coûte 311 k€', n: '311', kind: 'brut', subject: ['Marketing'], exclude: /^médiane$/, trap: median(COUTS), truth: [354], what: '3. 311 = médiane des postes, le marketing coûte 354' },
+      { data: 'pont', title: 'L\'EBIT recule de 2 M€', n: '2', kind: 'brut', subject: EBIT, exclude: /^médiane$/, trap: median([18.6, 4.2, 1.8, -2.7, -3.1, -1.4, 17.4]), truth: [18.6 - 17.4], what: '3. 2 = médiane des étapes (1,8), le recul est de 1,2' },
+      // 4. Série nommée.
+      { data: 'effectifs', title: 'La Production représente 40 % des effectifs en 2025', n: '40', kind: 'pct', subject: ['Production'], exclude: /^part (Production$|des 1 )/, trap: (318 / sum(E24)) * 100, truth: [(296 / sum(E25)) * 100], what: '4. 40 % = part de 2024, celle de 2025 est 36 %' },
+      { data: 'effectifs', title: 'Les effectifs totalisent 801 personnes en 2025', n: '801', kind: 'brut', subject: null, exclude: /^somme$/, trap: sum(E24), truth: [sum(E25)], what: '4. 801 = total de 2024, celui de 2025 est 824' },
+      { data: 'satisfaction', title: 'Lille atteint 68 en 2025', n: '68', kind: 'brut', subject: ['Lille'], exclude: /^Lille$/, trap: 68, truth: [84], what: '4. 68 = Lille en 2023, 84 en 2025' },
+      { data: 'budget', title: 'Le réalisé de Lille atteint 640 k€', n: '640', kind: 'brut', subject: null, exclude: /^(Lille|minimum)$/, trap: 640, truth: [702], what: '4. 640 = budget de Lille, le réalisé est 702' },
+      // 5. Libellé abrégé en tête.
+      { data: 'ecarts', title: 'Le service client reste 15,7 % sous son budget', n: '15,7', kind: 'pctSerie', subject: [SC], exclude: null, trap: 15.7, truth: [12.5], what: '5. « Le service client » : 15,7 est l\'écart des systèmes d\'information' },
+      { data: 'ecarts', title: 'Les SI dépassent leur budget de 8,3 %', n: '8,3', kind: 'pctSerie', subject: [SI], exclude: null, trap: 8.3, truth: [15.7], what: '5. sigle « SI » : 8,3 est l\'écart de la logistique' },
+      // 6. Comptages et facteurs.
+      { data: 'effectifs', title: 'Six services sur sept renforcent leurs équipes', n: '6', word: 'six', near: hausses, kind: 'count', subject: null, exclude: null, trap: null, truth: [hausses, baisses, E24.length, 2], what: `6. en lettres : ${hausses} services sur ${E24.length} renforcent leurs équipes` },
+      { data: 'satisfaction', title: '3 agences sur 7 reculent', n: '3', near: reculs, kind: 'count', subject: null, exclude: null, trap: SAT23[4] - SAT25[4], truth: [reculs, progres, SAT23.length, 2], what: `6. 3 = écart de Nantes, ${reculs} agences reculent` },
+      { data: 'region', title: 'Une vente sur 2 se fait dans le Nord', n: '2', kind: 'count', subject: null, exclude: null, trap: 870 / 355, truth: [REGION.length, 1, ...REGION.map(v => sum(REGION) / v)], what: '6. 2 = rapport Ouest / Nord, une vente sur 8 se fait dans le Nord' },
+      { data: 'marques', title: 'Gamma vend près de deux fois plus qu\'Epsilon', n: '~2', word: 'deux', kind: 'ratio', subject: null, exclude: null, trap: null, truth: [190 / 105], what: '6. en lettres : Gamma / Epsilon = 1,81, à plus de 5 % de 2' },
+      { data: 'marques', title: 'Alpha vend 6 fois plus que Zeta', n: '6', kind: 'ratio', subject: null, exclude: null, trap: 6, truth: [270 / 60], what: '6. 6 = nombre de marques, Alpha / Zeta = 4,5' },
+      // `loose` : la spec ne dit pas lequel de N ou M le message cite ; un avertissement suffit.
+      { data: 'boutiques', title: 'Sept commandes sur dix passent par la Gare', n: '10', loose: true, kind: 'count', subject: null, exclude: null, trap: null, truth: [3, 1, ...BOUTIQUES.map(v => (7 * sum(BOUTIQUES)) / v)], what: '6. en lettres : 7 sur 10 (70 %), la Gare pèse 41,5 % des commandes' }
+    ];
+    const silencieux = [
+      { data: 'effectifs', title: 'La R&D progresse de 20 %', n: '20', via: evo(87, 104), what: '1. évolution de 2024 vers 2025 (19,5 %)' },
+      { data: 'effectifsInv', title: 'La R&D progresse de 20 %', n: '20', via: evo(87, 104), what: '1. colonnes « 2025, 2024 » : de 2024 vers 2025' },
+      { data: 'budget', title: 'Paris dépasse son budget de 12 %', n: '~12', via: evo(1200, 1345), what: '1. écart rapporté au budget (12,1 %)' },
+      { data: 'budgetInv', title: 'Paris dépasse son budget de 12 %', n: '~12', via: evo(1200, 1345), what: '1. colonnes « Réalisé, Budget » : base le budget' },
+      { data: 'pont', title: 'L\'EBIT recule de 6,5 %', n: '6,5', via: evo(18.6, 17.4), what: '1. de EBIT 2024 vers EBIT 2025 (−6,45 %)' },
+      { data: 'trimestres', title: 'La Gare progresse de 25 %', n: '25', via: evo(200, 250), what: '1. de T1 vers T2' },
+      { data: 'region', title: 'L\'Ouest reste 19 % sous le Sud', n: '19', via: evo(1080, 870), what: '1. deux libellés qui ne sont pas des périodes : les deux sens comptent (−19,4 %)' },
+      { data: 'couts', title: 'Les coûts totaux s\'élèvent à 3,9 M€', n: '3,9', via: sum(COUTS), what: '2. somme (3 870 k€)' },
+      { data: 'couts', title: 'Les salaires coûtent 3,1 fois la sous-traitance', n: '3,1', via: 1847 / 593, what: '2. rapport devant « fois » (3,11)' },
+      { data: 'region', title: 'Le Sud vend 3 fois plus que le Nord', n: '3', via: 1080 / 355, what: '2. rapport devant « fois » (3,04)' },
+      { data: 'couts', title: 'Les salaires absorbent 48 % des coûts', n: '48', via: (1847 / sum(COUTS)) * 100, what: '3. part du sujet (47,7 %)' },
+      { data: 'couts', title: 'Le marketing coûte 354 k€', n: '354', via: 354, what: '3. valeur du sujet' },
+      { data: 'couts', title: 'Les salaires écrasent une moyenne de 484 k€ par poste', n: '484', via: sum(COUTS) / COUTS.length, what: '3. moyenne après un sujet (483,75)' },
+      { data: 'marques', title: 'Alpha et Beta font 48,5 % des ventes', n: '48,5', via: ((270 + 215) / 1000) * 100, what: '3. deux libellés nommés : part cumulée des deux plus grandes gardée' },
+      { data: 'effectifs', title: 'La Production représente 36 % des effectifs en 2025', n: '36', via: (296 / sum(E25)) * 100, what: '4. part dans la série nommée (35,9 %)' },
+      { data: 'effectifs', title: 'La R&D progresse de 20 % en 2025', n: '20', via: evo(87, 104), what: '4. calcul entre deux séries, avec « en 2025 »' },
+      { data: 'effectifs', title: 'Les effectifs totalisent 824 personnes en 2025', n: '824', via: sum(E25), what: '4. somme de la série nommée' },
+      { data: 'satisfaction', title: 'Lille atteint 84 en 2025', n: '84', via: 84, what: '4. valeur de la série nommée' },
+      { data: 'budget', title: 'Le réalisé de Lille atteint 702 k€', n: '702', via: 702, what: '4. valeur de la série nommée (« le réalisé »)' },
+      { data: 'ecarts', title: 'Le service client reste 12,5 % sous son budget', n: '12,5', via: 12.5, what: '5. sujet abrégé, sa propre valeur' },
+      { data: 'ecarts', title: 'Les SI dépassent leur budget de 15,7 %', n: '15,7', via: 15.7, what: '5. sigle, sa propre valeur' },
+      { data: 'effectifs', title: 'Cinq services sur sept renforcent leurs équipes', n: '5', via: hausses, what: '6. comptage juste en lettres' },
+      { data: 'satisfaction', title: '2 agences sur 7 reculent', n: '2', via: reculs, what: '6. comptage juste en chiffres' },
+      { data: 'region', title: 'Une vente sur 8 se fait dans le Nord', n: '8', via: sum(REGION) / 355, what: '6. fraction : part du Nord 12,2 %, 100 / 12,2 = 8,2' },
+      { data: 'marques', title: 'Beta vend près de deux fois plus qu\'Epsilon', n: '~2', via: 215 / 105, what: '6. « près de deux fois » pour 2,05' },
+      { data: 'marques', title: 'Alpha vend 4,5 fois plus que Zeta', n: '4,5', via: 270 / 60, what: '6. « N fois » juste' },
+      { data: 'satisfaction', title: 'Lille gagne 16 points sur 3 ans', n: '16', via: 84 - 68, what: '6. « 16 points sur 3 ans » n\'est pas un comptage' },
+      { data: 'couts', title: 'Les salaires pèsent 1,8 M€ sur 3,9 M€ de coûts', n: '1,8', via: 1847, what: '6. « sur » après une unité : pas un comptage' },
+      { data: 'boutiques', title: 'Quatre commandes sur dix passent par la Gare', n: '10', via: (4 * sum(BOUTIQUES)) / 291, what: '6. fraction en lettres : 4 sur 10 pour une part de 41,5 % (4 × 100 / 41,5 = 9,6)' },
+      { data: 'region', title: 'Le Sud réalise 1 080 ventes sur 2 915', n: '1 080', via: 1080, n2: '2 915', via2: sum(REGION), what: '6. au-delà de 20 : nombres ordinaires (valeur et somme)' }
+    ];
+
+    const bad = [];
+    for (const c of signales) {
+      const r = lint(c.data, c.title);
+      if (r.error) { bad.push(`« ${c.title} » : construction, ${r.error}`); continue; }
+      if (c.trap !== null && !derivable(asValues([c.trap]), c.n)) bad.push(`signalé « ${c.title} » : le piège ${c.trap} ne donne pas ${c.n} (le cas ne prouve pas le resserrage)`);
+      if (derivable(asValues(c.truth), c.n)) bad.push(`signalé « ${c.title} » : ${c.n} se déduit d'un calcul juste`);
+      if (c.kind in KINDS && derivable(allowed(r, c.subject, c.kind, c.exclude), c.n)) bad.push(`signalé « ${c.title} » : ${c.n} se déduit d'un autre calcul permis`);
+    }
+    for (const c of silencieux) {
+      const r = lint(c.data, c.title);
+      if (r.error) { bad.push(`« ${c.title} » : construction, ${r.error}`); continue; }
+      if (!derivable(asValues([c.via]), c.n)) bad.push(`silencieux « ${c.title} » : ${c.n} ne vient pas de ${c.via}`);
+      const c2 = /** @type {any} */ (c);
+      if (c2.n2 && !derivable(asValues([c2.via2]), c2.n2)) bad.push(`silencieux « ${c.title} » : ${c2.n2} ne vient pas de ${c2.via2}`);
+    }
+    check(bad.length === 0, `Jeux d'essai du bloc 20 cohérents : ${signales.length} signalés, ${silencieux.length} silencieux`, named(bad));
+
+    for (const c of signales) {
+      const r = lint(c.data, c.title);
+      /** @type {string|null} */
+      let fault;
+      if (c.loose) {
+        fault = r.error ? `construction : ${r.error}`
+          : r.ruleErrors.length ? `${RULE} rangé en erreur`
+            : r.rule.length !== 1 ? `${r.rule.length} avertissement(s) ${RULE} (attendu : 1) : ${received(r)}` : null;
+      } else if (c.word || c.near !== undefined) {
+        // En lettres, ou comptage dont la valeur proche (libellés qui montent ou reculent) n'est
+        // pas dans l'oracle commun : un avertissement, qui cite le nombre tel qu'écrit et la
+        // valeur proche attendue.
+        const text = r.rule.length === 1 ? norm(textOf(r.rule[0])) : '';
+        const cited = c.word ? new RegExp(`(^|[^\\p{L}])${c.word}([^\\p{L}]|$)`, 'iu').test(text) : numbersIn(text).some(t => t.value === valueOf(c.n));
+        fault = r.error ? `construction : ${r.error}`
+          : r.ruleErrors.length ? `${RULE} rangé en erreur`
+            : r.rule.length !== 1 ? `${r.rule.length} avertissement(s) ${RULE} (attendu : 1) : ${received(r)}`
+              : !cited ? `ne cite pas « ${c.word || c.n} » : « ${clip(text)} »`
+                : c.near !== undefined && !numbersIn(text).some(t => t.value === c.near) ? `ne cite pas la valeur proche ${c.near} : « ${clip(text)} »`
+                  : null;
+      } else fault = faultyWarning(r, c.title, [c.n.replace('~', '')]);
+      check(!fault, `${c.what} : « ${c.title} » signalé`, fault || '');
+    }
+    for (const c of silencieux) {
+      const r = lint(c.data, c.title);
+      check(!r.error && r.rule.length === 0 && r.ruleErrors.length === 0, `${c.what} : « ${c.title} » silencieux`, received(r));
+    }
+  });
+
+  // Troisième ajout du 2026-11-12 (spec, § Données neuves) : règles 7 à 10, sur les CSV du
+  // dossier jeu3 (données seules, jamais la liste des titres).
+  //
+  // Mutation attrapée, par règle (signalés, puis silencieux) :
+  // 7. Doute accordé à la somme, à une série hors de −100 à 100, ou malgré une monnaie dans le
+  //    sous-titre ou le nom de la série. Silencieux : valeur d'un libellé, moyenne, médiane ou
+  //    maximum refusés devant « % » quand la série ne dit pas son unité.
+  // 8. Fin de libellé non reconnue (« Roanne » pour « Usine de Roanne », « Annecy » pour
+  //    « Usine d Annecy », deux libellés nommés par leur fin) : aucun sujet, tout passe.
+  //    Silencieux : sujet reconnu mais sa valeur refusée ; libellés « Ligne N » cassés.
+  // 9. Écart entre deux libellés du milieu accepté quand le titre n'en nomme aucun. Silencieux :
+  //    écart qui touche le plus grand ou le plus petit refusé ; règle appliquée aussi à une
+  //    série temporelle ; ou à un titre qui nomme les deux libellés.
+  // 10. Facteur 1 000 toléré alors que le sous-titre fixe l'échelle (« 201 M€ » pour 201 k€,
+  //    « 1,7 milliard » pour 1 712 milliers). Silencieux : bonne échelle refusée ; tolérance
+  //    retirée aussi quand les données ne disent pas leur échelle.
+  section('21. Données neuves : pourcentages non déclarés, fins de libellé, écarts sans nom, échelle', () => {
+    const JEU3 = path.join(FIX, 'jeu3');
+    const prodNomKe = path.join(tmp, 'ecarts-production-ke.csv');
+    fs.writeFileSync(prodNomKe, fs.readFileSync(path.join(JEU3, 'ecarts-production.csv'), 'utf8').replace(/^usine,ecart/, 'usine,Écart (k€)'));
+    const pays = path.join(tmp, 'visiteurs-pays.csv');
+    fs.writeFileSync(pays, 'pays,Visiteurs\nFrance,1712\nEspagne,1260\nItalie,1185\n');
+    const PROD = path.join(JEU3, 'ecarts-production.csv');
+    const TRAV = path.join(JEU3, 'budget-travaux.csv');
+    Object.assign(DATA, {
+      production: { file: PROD }, // écarts au plan de 8 usines, sans unité
+      productionPct: { file: PROD, subtitle: 'Écart au plan, en %' },
+      productionKe: { file: PROD, subtitle: 'Écart au plan, en k€' },
+      productionNomKe: { file: prodNomKe },
+      energie: { file: path.join(JEU3, 'energie-sites.csv') }, // 152,9 à 519,8 MWh, sans unité
+      ponctualite: { file: path.join(JEU3, 'ponctualite-lignes.csv') }, // 7 lignes, 2024 et 2026
+      musee: { file: path.join(JEU3, 'visites-musee.csv') }, // série mensuelle
+      travaux: { file: TRAV, subtitle: 'Coûts des travaux, en k€' },
+      travauxSans: { file: TRAV },
+      paysMilliers: { file: pays, subtitle: 'Visiteurs, en milliers' },
+      paysMillions: { file: pays, subtitle: 'Visiteurs, en millions' }
+    });
+
+    // Oracle de ce bloc, écrit depuis les CSV.
+    const P = [-6.8, 3.4, 11.2, -2.7, -9.5, 1.9, 7.6, -1.1]; // Valenciennes, Cholet, Dole, Annecy, Roanne, Vierzon, Saint-Nazaire, Figeac
+    const EN = [412.6, 287.3, 519.8, 198.4, 344.1, 263.7, 152.9]; // Rennes, Angers, Brest, Caen, Tours, Le Mans, Vannes
+    const PO24 = [82.4, 76.9, 91.2, 68.5, 85.7, 73.1, 79.6];
+    const PO26 = [88.1, 79.3, 89.6, 77.8, 86.2, 71.4, 84.9];
+    const MU = [8412, 9137, 11248, 14963, 16210, 15487, 22746, 25391, 13802, 12069, 9584, 10273];
+    const TB = [1480, 735, 512, 960, 388, 214];
+    const TR = [1622, 688, 579, 1034, 341, 226];
+    /** @param {number[]} s */
+    const sum = s => s.reduce((a, b) => a + b, 0);
+    /** @param {number[]} s */
+    const mean = s => sum(s) / s.length;
+    /** @param {number[]} s */
+    const median = s => { const t = [...s].sort((a, b) => a - b); const m = Math.floor(t.length / 2); return t.length % 2 ? t[m] : (t[m - 1] + t[m]) / 2; };
+    /** @param {number} from @param {number} to */
+    const evo = (from, to) => ((to - from) / Math.abs(from)) * 100;
+    /** Index de toutes les paires (i, j), i ≠ j, que `keep` garde. @param {number} n @param {(i: number, j: number) => boolean} keep */
+    const idxPairs = (n, keep) => { const out = []; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j && keep(i, j)) out.push([i, j]); return out; };
+    const ALL = () => true;
+    /** @param {number[]} s @param {(i: number, j: number) => boolean} [keep] */
+    const ecarts = (s, keep = ALL) => idxPairs(s.length, keep).map(([i, j]) => s[i] - s[j]);
+    /** @param {number[]} s @param {(i: number, j: number) => boolean} [keep] */
+    const evos = (s, keep = ALL) => idxPairs(s.length, keep).filter(([, j]) => s[j]).map(([i, j]) => evo(s[j], s[i]));
+    /** @param {number[]} s @param {number[]} [only] */
+    const parts = (s, only) => s.map((v, i) => ({ v, i })).filter(x => !only || only.includes(x.i)).map(x => (x.v / sum(s)) * 100);
+    /** Parts cumulées des plus grandes et des plus petites. @param {number[]} s */
+    const cumParts = s => [[...s].sort((a, b) => b - a), [...s].sort((a, b) => a - b)].flatMap(o => o.map((_, k) => (sum(o.slice(0, k + 1)) / sum(s)) * 100));
+    /** Paires d'une série où l'un des deux est le plus grand ou le plus petit. @param {number[]} s */
+    const extreme = s => /** @param {number} i @param {number} j */ (i, j) => [i, j].some(k => s[k] === Math.max(...s) || s[k] === Math.min(...s));
+    /** @param {number[]} only */
+    const among = only => /** @param {number} i @param {number} j */ (i, j) => only.includes(i) && only.includes(j);
+    /** @param {number[]} only */
+    const touching = only => /** @param {number} i @param {number} j */ (i, j) => only.includes(i) || only.includes(j);
+    /** @param {number[]} vs */
+    const asValues = vs => vs.map(v => ({ name: 'calcul', v }));
+    const crossPO = PO26.map((v, i) => v - PO24[i]);
+
+    // `trap` : calcul qui faisait passer le titre (null : il était déjà signalé ou lu autrement) ;
+    // `pool` : tout ce que la nouvelle lecture permet, de la sorte du nombre ; aucun ne donne `n`.
+    // `fixed` : échelle fixée par les données, valeur exacte que le nombre devrait égaler.
+    const signales = [
+      // 7. Pourcentages non déclarés.
+      { data: 'production', title: 'Roanne accuse le plus gros retard, à 8,5 % sous le plan', n: '8,5', trap: null, pool: [...P, mean(P), median(P), ...parts(P), ...cumParts(P), ...evos(P)], what: '7. aucune usine à 8,5 (Roanne à −9,5)' },
+      { data: 'production', title: 'Les écarts au plan cumulent 4 %', n: '4', trap: sum(P), pool: [...P, mean(P), median(P), ...parts(P), ...cumParts(P), ...evos(P)], what: '7. la somme (4,0) ne profite pas du doute' },
+      { data: 'energie', title: 'Tours pèse 344 %', n: '344', trap: 344.1, pool: [...parts(EN), ...cumParts(EN), ...evos(EN)], what: '7. série hors de −100 à 100 : 344,1 MWh n\'est pas un %' },
+      { data: 'productionKe', title: 'Roanne accuse le plus gros retard, à 9,5 % sous le plan', n: '9,5', trap: 9.5, pool: [...parts(P), ...cumParts(P), ...evos(P)], what: '7. sous-titre « en k€ » : pas de doute' },
+      { data: 'productionNomKe', title: 'Roanne accuse le plus gros retard, à 9,5 % sous le plan', n: '9,5', trap: 9.5, pool: [...parts(P), ...cumParts(P), ...evos(P)], what: '7. série « Écart (k€) » : pas de doute' },
+      // 8. Libellés au début commun.
+      { data: 'productionPct', title: 'Roanne accuse le plus gros retard, à 6,8 % sous le plan', n: '6,8', trap: 6.8, pool: [P[4], mean(P), sum(P), ...parts(P, [4]), ...evos(P, touching([4]))], what: '8. « Roanne » sujet : 6,8 est l\'écart de Valenciennes (série en %)' },
+      { data: 'production', title: 'Roanne accuse le plus gros retard, à 6,8 % sous le plan', n: '6,8', trap: 6.8, pool: [P[4], mean(P), median(P), ...parts(P, [4]), ...evos(P, touching([4]))], what: '8. « Roanne » sujet, série sans unité (exemple de la spec)' },
+      { data: 'productionPct', title: 'Cholet et Vierzon dépassent leur plan de 3,4 % et 7,6 %', n: '~7,6', trap: 7.6, pool: [P[1], P[5], mean(P), median(P), sum(P), ...parts(P, [1, 5]), ...evos(P, among([1, 5]))], what: '8. deux libellés nommés par leur fin : 7,6 est Saint-Nazaire' },
+      { data: 'productionPct', title: 'Annecy reste 1,1 % sous le plan', n: '1,1', trap: 1.1, pool: [P[3], mean(P), sum(P), ...parts(P, [3]), ...evos(P, touching([3]))], what: '8. « Annecy » pour « Usine d Annecy » : 1,1 est Figeac' },
+      { data: 'ponctualite', title: 'La Ligne 4 gagne 5,7 points', n: '5,7', trap: crossPO[0], pool: [crossPO[3], ...ecarts(PO24, touching([3])), ...ecarts(PO26, touching([3])), sum(PO26) - sum(PO24)], what: '8. « Ligne 4 » nommée en entier, inchangée : 5,7 est la Ligne 1' },
+      // 9. Écart sans nom.
+      { data: 'ponctualite', title: 'La ponctualité moyenne gagne 3,8 points', n: '3,8', trap: PO24[1] - PO24[5], pool: [...ecarts(PO24, extreme(PO24)), ...ecarts(PO26, extreme(PO26)), ...crossPO, sum(PO26) - sum(PO24), mean(PO26) - mean(PO24)], what: '9. 3,8 = Ligne 2 − Ligne 6 en 2024 (deux lignes du milieu), la moyenne gagne 2,8' },
+      { data: 'ponctualite', title: 'La Ligne 2 devance la Ligne 6 de 2,7 points en 2024', n: '2,7', trap: PO24[6] - PO24[1], pool: [...ecarts(PO24, among([1, 5])), ...ecarts(PO26, among([1, 5])), crossPO[1], crossPO[5], PO24[1] - PO26[5], PO26[1] - PO24[5]], what: '9. deux libellés nommés, inchangé : 2,7 est Ligne 7 − Ligne 2' },
+      { data: 'musee', title: 'Les visites bondissent de 7 300 entre juin et juillet', n: '7 300', trap: null, pool: [...MU.slice(1).map((v, i) => v - MU[i]), MU[11] - MU[0], Math.max(...MU) - Math.min(...MU)], what: '9. série temporelle : écart voisin faux (7 259)' },
+      // 10. Échelle écrite.
+      { data: 'travaux', title: 'Les travaux coûtent 201 M€ de plus que prévu', n: '201', trap: sum(TR) - sum(TB), fixed: 201000, what: '10. sous-titre « en k€ » : 201 M€ vaudrait 201 000 k€' },
+      { data: 'paysMilliers', title: 'La France attire 1,7 milliard de visiteurs', n: '1,7', trap: 1712 / 1000, fixed: 1.7e6, what: '10. données en milliers : 1,7 milliard vaudrait 1,7 million de milliers' },
+      { data: 'paysMillions', title: 'La France attire 1,7 million de visiteurs', n: '1,7', trap: 1712 / 1000, fixed: 1.7, what: '10. données en millions : la France attire 1 712 millions' }
+    ];
+    const silencieux = [
+      { data: 'production', title: 'Roanne accuse le plus gros retard, à 9,5 % sous le plan', n: '9,5', via: P[4], what: '7. valeur d\'un libellé, série sans unité (exemple de la spec)' },
+      { data: 'production', title: 'L\'Usine de Dole affiche 11,2 % au-dessus du plan', n: '11,2', via: P[2], what: '7. valeur d\'un libellé nommé en entier' },
+      { data: 'production', title: 'En moyenne, les usines sont 0,5 % au-dessus du plan', n: '0,5', via: mean(P), what: '7. moyenne' },
+      { data: 'production', title: 'L\'écart médian au plan est de 0,4 %', n: '0,4', via: median(P), what: '7. médiane' },
+      { data: 'production', title: 'Le meilleur écart au plan atteint 11,2 %', n: '11,2', via: Math.max(...P), what: '7. maximum, aucun libellé nommé' },
+      { data: 'energie', title: 'Tours pèse 16 % de la consommation', n: '16', via: parts(EN)[4], what: '7. part, série hors de −100 à 100' },
+      { data: 'productionPct', title: 'Roanne accuse le plus gros retard, à 9,5 % sous le plan', n: '9,5', via: P[4], what: '8. sujet par la fin du libellé, sa propre valeur' },
+      { data: 'productionPct', title: 'Cholet et Vierzon dépassent leur plan de 3,4 % et 1,9 %', n: '3,4', via: P[1], n2: '1,9', via2: P[5], what: '8. deux libellés nommés par leur fin (exemple de la spec)' },
+      { data: 'productionPct', title: 'Annecy reste 2,7 % sous le plan', n: '2,7', via: P[3], what: '8. « Annecy » pour « Usine d Annecy »' },
+      { data: 'ponctualite', title: 'La Ligne 4 gagne 9,3 points', n: '9,3', via: crossPO[3], what: '8. « Ligne 4 » : la fin est un nombre seul, le libellé entier reste le nom' },
+      { data: 'ponctualite', title: 'La meilleure ligne devance la moins bonne de 22,7 points', n: '22,7', via: Math.max(...PO24) - Math.min(...PO24), what: '9. écart entre le plus grand et le plus petit (exemple de la spec)' },
+      { data: 'ponctualite', title: 'La meilleure ligne devance la deuxième de 5,5 points', n: '5,5', via: PO24[2] - PO24[4], what: '9. écart qui touche le plus grand (Ligne 3 − Ligne 5 en 2024)' },
+      { data: 'ponctualite', title: 'La Ligne 2 devance la Ligne 6 de 3,8 points en 2024', n: '3,8', via: PO24[1] - PO24[5], what: '9. les deux libellés nommés : écart du milieu accepté' },
+      { data: 'ponctualite', title: 'La ponctualité moyenne gagne 2,8 points', n: '2,8', via: mean(PO26) - mean(PO24), what: '9. écart entre les moyennes des deux séries (2,8 est aussi Ligne 1 − Ligne 7 en 2024, écart du milieu refusé)' },
+      { data: 'musee', title: 'Les visites bondissent de 7 259 entre juin et juillet', n: '7 259', via: MU[6] - MU[5], what: '9. série temporelle : écart entre deux mois voisins du milieu, inchangé' },
+      { data: 'travaux', title: 'Les travaux coûtent 201 k€ de plus que prévu', n: '201', via: sum(TR) - sum(TB), what: '10. même échelle que le sous-titre' },
+      { data: 'travaux', title: 'Les travaux coûtent 0,2 M€ de plus que prévu', n: '0,2', via: sum(TR) - sum(TB), what: '10. 201 k€ écrits en M€' },
+      { data: 'travauxSans', title: 'Les travaux coûtent 0,2 M€ de plus que prévu', n: '0,2', via: sum(TR) - sum(TB), what: '10. sans échelle dite : facteur 1 000 toléré' },
+      { data: 'travauxSans', title: 'Les travaux coûtent 201 k€ de plus que prévu', n: '201', via: sum(TR) - sum(TB), what: '10. sans échelle dite : inchangé' },
+      { data: 'travauxSans', title: 'Les travaux coûtent 201 M€ de plus que prévu', n: '201', via: sum(TR) - sum(TB), what: '10. sans échelle dite : facteur 1 000 toléré (comportement actuel)' },
+      { data: 'paysMilliers', title: 'La France attire 1,7 million de visiteurs', n: '1,7', via: 1712, what: '10. 1 712 milliers = 1,7 million' },
+      { data: 'paysMillions', title: 'La France attire 1,7 milliard de visiteurs', n: '1,7', via: 1712, what: '10. 1 712 millions = 1,7 milliard' }
+    ];
+
+    const bad = [];
+    for (const c of [...signales, ...silencieux]) {
+      const r = lint(c.data, c.title);
+      if (r.error || !r.values) bad.push(`« ${c.title} » : ${r.error ? `construction, ${r.error}` : 'forme non lue par l\'oracle'}`);
+    }
+    for (const c of signales) {
+      const s = /** @type {any} */ (c);
+      if (s.trap !== null && !derivable(asValues([s.trap]), c.n)) bad.push(`signalé « ${c.title} » : le piège ${s.trap} ne donne pas ${c.n}`);
+      if (s.pool && derivable(asValues(s.pool), c.n)) bad.push(`signalé « ${c.title} » : ${c.n} se déduit d'un calcul permis`);
+      if (s.fixed !== undefined) {
+        const r = lint(c.data, c.title);
+        const tol = 0.5 * 10 ** -numbersIn(c.n)[0].decimals * (s.fixed / valueOf(c.n));
+        const hit = (r.values || []).find(/** @param {any} x */ x => Math.abs(Math.abs(x.v) - s.fixed) <= tol);
+        if (hit) bad.push(`signalé « ${c.title} » : ${hit.name} = ${hit.v} donne ${s.fixed} à l'échelle fixée`);
+      }
+    }
+    for (const c of silencieux) {
+      const s = /** @type {any} */ (c);
+      if (!derivable(asValues([s.via]), c.n)) bad.push(`silencieux « ${c.title} » : ${c.n} ne vient pas de ${s.via}`);
+      if (s.n2 && !derivable(asValues([s.via2]), s.n2)) bad.push(`silencieux « ${c.title} » : ${s.n2} ne vient pas de ${s.via2}`);
+    }
+    check(bad.length === 0, `Jeux d'essai du bloc 21 cohérents : ${signales.length} signalés, ${silencieux.length} silencieux`, named(bad));
+
+    for (const c of signales) {
+      const r = lint(c.data, c.title);
+      const text = r.rule.length === 1 ? textOf(r.rule[0]) : '';
+      const want = valueOf(c.n.replace('~', ''));
+      const fault = r.error ? `construction : ${r.error}`
+        : r.ruleErrors.length ? `${RULE} rangé en erreur`
+          : r.rule.length !== 1 ? `${r.rule.length} avertissement(s) ${RULE} (attendu : 1) : ${received(r)}`
+            : !numbersIn(text).some(t => t.value === want) ? `ne cite pas ${c.n.replace('~', '')} : « ${clip(text)} »`
+              : null;
+      check(!fault, `${c.what} : « ${c.title} » signalé`, fault || '');
+    }
+    for (const c of silencieux) {
+      const r = lint(c.data, c.title);
+      check(!r.error && r.rule.length === 0 && r.ruleErrors.length === 0, `${c.what} : « ${c.title} » silencieux`, received(r));
+    }
+  });
+
+  // Retouches après la première mesure (spec, règles 4, 6, 8 et 11). Chaque précision ouvre une
+  // porte : le titre juste passe, et un titre faux voisin reste signalé.
+  //
+  // Mutation attrapée, par précision (silencieux, puis signalés) :
+  // 4. Une série de référence nommée seule (« son budget », « pour un budget ») restreint encore
+  //    les calculs au budget. Signalés : l'exception laisse passer n'importe quel montant. La
+  //    restriction d'une série non-référence reste prouvée en section 20 (« La Production
+  //    représente 40 % des effectifs en 2025 »).
+  // 6. Comptage par seuil écrit ou par la moyenne absent ; « deux … sur un » ou N plus grand
+  //    que M lus comme comptages. Signalés : seuil ou moyenne qui accepte tout N.
+  // 8. Fin de libellé d'un ou deux caractères acceptée (« a » nomme « Entrepôt A ») ; ou trois
+  //    caractères refusés (« Sud »).
+  // 11. Somme des libellés nommés absente. Signalé : somme acceptée pour tout montant.
+  section('22. Retouches après la première mesure', () => {
+    const entrepots = path.join(tmp, 'couts-entrepots.csv');
+    fs.writeFileSync(entrepots, 'entrepot,Coût (k€)\nEntrepôt A,735\nEntrepôt B,512\nEntrepôt Nord,1622\nEntrepôt Sud,960\n');
+    Object.assign(DATA, {
+      travauxSous: { file: path.join(FIX, 'jeu3/budget-travaux.csv'), subtitle: 'Budget et réalisé des travaux par bâtiment, en k€' },
+      effectifs: { file: path.join(FIX, 'jeu2/effectifs-services.csv') },
+      conversion: { file: path.join(FIX, 'jeu2/conversion-canaux.csv'), subtitle: 'Taux de conversion, en %' },
+      energie: { file: path.join(FIX, 'jeu3/energie-sites.csv') },
+      entrepots: { file: entrepots },
+      coutsKe: { file: path.join(FIX, 'jeu2/couts-postes.csv'), subtitle: 'Coûts par poste, en k€' }
+    });
+
+    // Oracle de ce bloc, écrit depuis les CSV.
+    const TB = [1480, 735, 512, 960, 388, 214]; // Siège, Entrepôt A, Entrepôt B, Atelier, Laboratoire, Parking
+    const TR = [1622, 688, 579, 1034, 341, 226];
+    const E24 = [142, 318, 87, 63, 129, 24, 38];
+    const E25 = [157, 296, 104, 71, 133, 27, 36];
+    const CONV = [3.8, 2.6, 4.7, 1.3, 2.1, 3.2];
+    const EN = [412.6, 287.3, 519.8, 198.4, 344.1, 263.7, 152.9];
+    const REGION = [355, 1080, 610, 870];
+    const ENT = [735, 512, 1622, 960]; // A, B, Nord, Sud
+    const COUTS = [1847, 593, 412, 354, 268, 236, 87, 73];
+    /** @param {number[]} s */
+    const sum = s => s.reduce((a, b) => a + b, 0);
+    /** @param {number[]} s */
+    const mean = s => sum(s) / s.length;
+    /** @param {number[]} s */
+    const median = s => { const t = [...s].sort((a, b) => a - b); const m = Math.floor(t.length / 2); return t.length % 2 ? t[m] : (t[m - 1] + t[m]) / 2; };
+    /** Nombre de valeurs au-dessus et au-dessous d'un seuil. @param {number[]} s @param {number} t */
+    const around = (s, t) => [s.filter(v => v > t).length, s.filter(v => v < t).length];
+    /** Dénombrements d'une série : taille, positives, négatives, autour de la moyenne et des seuils. @param {number[]} s @param {number[]} seuils */
+    const counts = (s, seuils) => [s.length, s.filter(v => v > 0).length, s.filter(v => v < 0).length, ...around(s, mean(s)), ...seuils.flatMap(t => around(s, t))];
+    /** Valeurs d'une série et calculs entre les index `only` (écarts, rapports, évolutions). @param {number[]} s @param {number[]} only */
+    const among = (s, only) => only.flatMap(i => [s[i], ...only.filter(j => j !== i).flatMap(j => [s[i] - s[j], s[i] / s[j], ((s[i] - s[j]) / Math.abs(s[j])) * 100])]);
+    /** Agrégats d'une série. @param {number[]} s */
+    const aggs = s => [sum(s), mean(s), median(s)];
+    /** @param {number[]} vs */
+    const asValues = vs => vs.map(v => ({ name: 'calcul', v }));
+    const ABOVE_MEAN_EN = EN.filter(v => v > mean(EN)).length;
+    const LETTRES = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept'];
+    /** @param {number} n */
+    const enLettres = n => LETTRES[n].charAt(0).toUpperCase() + LETTRES[n].slice(1);
+    // Premier N de 1 à 7 qui n'est aucun dénombrement de la série (seuils : M = 7).
+    const enCounts = counts(EN, [7]);
+    const faussesK = [ABOVE_MEAN_EN + 1, ABOVE_MEAN_EN + 2, ABOVE_MEAN_EN + 3].find(k => k <= 7 && !enCounts.includes(k)) || 0;
+    const effCounts = [2, E24.filter((v, i) => E25[i] > v).length, E24.filter((v, i) => E25[i] < v).length, ...counts(E24, [100, 7]), ...counts(E25, [100, 7])];
+    const convCounts = [1, ...counts(CONV, [3, 6])];
+
+    // `pool` : tout ce que la nouvelle lecture permet, de la sorte du nombre ; aucun ne donne `n`.
+    // `loose` : nombre en lettres, un avertissement suffit (la spec ne dit pas sa forme).
+    const signales = [
+      { data: 'travauxSous', title: 'L\'atelier dépense 1 120 k€, soit 74 k€ au-delà de son budget', n: '1 120', pool: [...among(TB, [3]), ...among(TR, [3]), ...TB.map(v => TB[3] - v), ...TR.map(v => TR[3] - v), TR[3] - TB[3], TB[3] + TR[3], ...aggs(TB), ...aggs(TR), sum(TR) - sum(TB)], what: '4. 1 120 n\'est ni le budget (960) ni le réalisé (1 034) de l\'atelier' },
+      { data: 'travauxSous', title: 'Les travaux atteignent 4,7 M€ pour un budget de 4,3 M€', n: '4,7', pool: [...TB, ...TR, ...aggs(TB), ...aggs(TR), ...TB.map((v, i) => v + TR[i])], what: '4. 4,7 M€ : le réalisé total est 4 490 k€' },
+      { data: 'effectifs', title: 'Six services sur sept dépassent 100 salariés en 2025', n: '6', loose: true, pool: effCounts, what: `6. seuil : ${E25.filter(v => v > 100).length} services dépassent 100 salariés en 2025` },
+      { data: 'conversion', title: 'Quatre canaux sur six convertissent au-delà de 3 %', n: '4', loose: true, pool: convCounts, what: `6. seuil : ${CONV.filter(v => v > 3).length} canaux au-delà de 3 %` },
+      { data: 'energie', title: `${enLettres(faussesK)} sites sur sept consomment plus que la moyenne`, n: String(faussesK), loose: true, pool: enCounts, what: `6. moyenne : ${ABOVE_MEAN_EN} sites au-dessus, ${faussesK} n'est aucun dénombrement` },
+      { data: 'region', title: 'Deux régions dominent sur un marché de 3 100 ventes', n: '3 100', pool: [...REGION, ...aggs(REGION)], what: '6. « deux … sur un » n\'est pas un comptage, et 3 100 reste faux (total 2 915)' },
+      { data: 'entrepots', title: 'Le Nord a dépensé 735 k€', n: '735', pool: [...among(ENT, [2]), ...ENT.map(v => ENT[2] - v), ...aggs(ENT)], what: '8. « a » ne nomme pas l\'Entrepôt A : 735 est le sien, le Nord a dépensé 1 622' },
+      { data: 'entrepots', title: 'Le Sud a dépensé 1 622 k€', n: '1 622', pool: [...among(ENT, [3]), ...ENT.map(v => ENT[3] - v), ...aggs(ENT)], what: '8. « Sud » (trois lettres) nomme l\'Entrepôt Sud : 1 622 est le Nord' },
+      { data: 'coutsKe', title: 'Déplacements et assurances ne pèsent que 180 k€ à eux deux', n: '180', pool: [...among(COUTS, [6, 7]), COUTS[6] + COUTS[7], ...aggs(COUTS)], what: '11. somme des deux postes nommés : 160, pas 180' }
+    ];
+    const silencieux = [
+      { data: 'travauxSous', title: 'L\'atelier dépense 1 034 k€, soit 74 k€ au-delà de son budget', n: '1 034', via: TR[3], n2: '~74', via2: TR[3] - TB[3], what: '4. budget nommé seul : le réalisé reste le sujet (exemple de la spec)' },
+      { data: 'travauxSous', title: 'Les travaux atteignent 4,5 M€ pour un budget de 4,3 M€', n: '4,5', via: sum(TR), n2: '4,3', via2: sum(TB), what: '4. total du réalisé, puis du budget nommé' },
+      { data: 'effectifs', title: 'Quatre services sur sept dépassent 100 salariés en 2025', n: '4', via: E25.filter(v => v > 100).length, n2: '7', via2: E25.length, what: '6. dénombrement par le seuil écrit (100)' },
+      { data: 'conversion', title: 'Trois canaux sur six convertissent au-delà de 3 %', n: '3', via: CONV.filter(v => v > 3).length, n2: '6', via2: CONV.length, what: '6. dénombrement par le seuil écrit (3 %)' },
+      { data: 'energie', title: `${enLettres(ABOVE_MEAN_EN)} sites sur sept consomment plus que la moyenne`, n: String(ABOVE_MEAN_EN), via: ABOVE_MEAN_EN, n2: '7', via2: EN.length, what: '6. dénombrement au-dessus de la moyenne' },
+      { data: 'region', title: 'Deux régions dominent sur un marché de 2 915 ventes', n: '2 915', via: sum(REGION), what: '6. M = 1 : pas un comptage' },
+      { data: 'region', title: 'Huit vendeurs sur deux sites portent le Sud à 1 080 ventes', n: '1 080', via: REGION[1], what: '6. N plus grand que M : pas un comptage' },
+      { data: 'entrepots', title: 'Le Nord a dépensé 1 622 k€', n: '1 622', via: ENT[2], what: '8. sujet par la fin « Nord », « a » mot courant' },
+      { data: 'entrepots', title: 'Le Sud a dépensé 960 k€', n: '960', via: ENT[3], what: '8. fin de trois lettres (« Sud »)' },
+      { data: 'coutsKe', title: 'Déplacements et assurances ne pèsent que 160 k€ à eux deux', n: '160', via: COUTS[6] + COUTS[7], what: '11. somme des deux postes nommés (exemple de la spec)' }
+    ];
+
+    const bad = [];
+    if (!faussesK) bad.push('énergie : aucun N de 1 à 7 hors des dénombrements');
+    for (const c of [...signales, ...silencieux]) {
+      const r = lint(c.data, c.title);
+      if (r.error || !r.values) bad.push(`« ${c.title} » : ${r.error ? `construction, ${r.error}` : 'forme non lue par l\'oracle'}`);
+    }
+    for (const c of signales) if (derivable(asValues(c.pool), c.n)) bad.push(`signalé « ${c.title} » : ${c.n} se déduit d'un calcul permis`);
+    for (const c of silencieux) {
+      const s = /** @type {any} */ (c);
+      if (!derivable(asValues([s.via]), c.n)) bad.push(`silencieux « ${c.title} » : ${c.n} ne vient pas de ${s.via}`);
+      if (s.n2 && !derivable(asValues([s.via2]), s.n2)) bad.push(`silencieux « ${c.title} » : ${s.n2} ne vient pas de ${s.via2}`);
+    }
+    check(bad.length === 0, `Jeux d'essai du bloc 22 cohérents : ${signales.length} signalés, ${silencieux.length} silencieux`, named(bad));
+
+    for (const c of signales) {
+      const r = lint(c.data, c.title);
+      const text = r.rule.length === 1 ? textOf(r.rule[0]) : '';
+      const fault = r.error ? `construction : ${r.error}`
+        : r.ruleErrors.length ? `${RULE} rangé en erreur`
+          : r.rule.length !== 1 ? `${r.rule.length} avertissement(s) ${RULE} (attendu : 1) : ${received(r)}`
+            : !c.loose && !numbersIn(text).some(t => t.value === valueOf(c.n)) ? `ne cite pas ${c.n} : « ${clip(text)} »`
+              : null;
+      check(!fault, `${c.what} : « ${c.title} » signalé`, fault || '');
     }
     for (const c of silencieux) {
       const r = lint(c.data, c.title);

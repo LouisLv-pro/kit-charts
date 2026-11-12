@@ -1,0 +1,527 @@
+{
+  "description": "Troisième jeu indépendant, écrit sans connaître le contrôle des chiffres du titre (aucune lecture de son code, de ses tests ni des jeux précédents). Cinq fichiers neufs dans jeu3/ : consommation d'énergie par site, ponctualité de lignes de bus (2024 et 2026), visites mensuelles d'un musée, écarts au plan de production par usine, budget et réalisé des travaux par bâtiment. 45 titres justes, 30 faux (erreurs d'agent ou d'analyste pressé : calcul, base d'un pourcentage, % et points, autre ligne, année ou colonne, arrondi, total, comptage, ordre de grandeur, chiffre inventé), 5 extérieurs (objectif, seuil, plafond ou tolérance nommés dans le titre). Chaque étiquette est recalculée depuis les CSV par un script indépendant du kit.",
+  "titres": [
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Brest consomme 519,8 MWh, le site le plus énergivore du réseau",
+      "sousTitre": "Consommation d’électricité par site, en MWh",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "Brest = 519,8 MWh, maximum des 7 sites."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Brest consomme 107 MWh de plus que Rennes",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "519,8 - 412,6 = 107,2, arrondi à 107."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Les 7 sites ont consommé 2 179 MWh",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "412,6 + 287,3 + 519,8 + 198,4 + 344,1 + 263,7 + 152,9 = 2 178,8, arrondi à 2 179 ; 7 sites."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Brest pèse 24 % de la consommation du réseau",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "519,8 / 2 178,8 = 23,86 %, arrondi à 24 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Brest consomme 3,4 fois plus que Vannes",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "519,8 / 152,9 = 3,40."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Trois sites sur sept consomment plus que la moyenne du réseau",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "Moyenne 2 178,8 / 7 = 311,3 MWh ; au-dessus : Brest, Rennes, Tours, soit 3 sur 7."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Vannes, le site le plus sobre, consomme 152,9 MWh",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "Vannes = 152,9 MWh, minimum des 7 sites."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Un site consomme en moyenne environ 311 MWh",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "2 178,8 / 7 = 311,26 MWh."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Rennes et Brest réunis font 43 % de la consommation",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "(412,6 + 519,8) / 2 178,8 = 932,4 / 2 178,8 = 42,79 %, arrondi à 43 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Brest consomme 117 MWh de plus que Rennes",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "faux",
+      "raison": "519,8 - 412,6 = 107,2, pas 117 (soustraction fausse). (Erreur : erreur de calcul.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Brest à lui seul représente 31 % de la consommation du réseau",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "faux",
+      "raison": "519,8 / 2 178,8 = 23,9 %. Le 31 % vient de 519,8 / (2 178,8 - 519,8) = 31,3 % : Brest rapporté aux autres sites, pas au total. (Erreur : mauvaise base d'un pourcentage.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Les sept sites cumulent 2 279 MWh de consommation",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "faux",
+      "raison": "Le total vaut 2 178,8, soit 2 179 ; 2 279 ajoute 100 de trop. (Erreur : total mal additionné.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Tours consomme 287 MWh sur la période",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "faux",
+      "raison": "Tours = 344,1 MWh ; 287,3 est la valeur d’Angers. (Erreur : chiffre d'une autre ligne.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Quatre sites sur sept consomment plus que la moyenne du réseau",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "faux",
+      "raison": "Moyenne 311,3 MWh : seuls Brest, Rennes et Tours la dépassent, soit 3 sites et non 4. (Erreur : mauvais comptage.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Brest consomme 4 fois plus que Vannes",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "faux",
+      "raison": "519,8 / 152,9 = 3,4 ; arrondir à 4 est trop généreux. (Erreur : arrondi trop généreux.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/energie-sites.csv",
+      "titre": "Brest dépasse de 20 MWh le plafond de 500 MWh prévu par son contrat",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "exterieur",
+      "raison": "Le plafond de 500 MWh vient du contrat, pas des données ; 519,8 - 500 = 19,8, arrondi à 20."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "La ligne 4 gagne 9,3 points de ponctualité depuis 2024",
+      "sousTitre": "Part des passages à l’heure, en %",
+      "etiquette": "juste",
+      "raison": "77,8 - 68,5 = 9,3 points."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "5 lignes sur 7 sont plus ponctuelles qu’en 2024",
+      "etiquette": "juste",
+      "raison": "En hausse : lignes 1, 2, 4, 5, 7, soit 5 sur 7."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "La ligne 3 reste la plus ponctuelle, à 89,6 %",
+      "sousTitre": "Part des passages à l’heure en 2026",
+      "etiquette": "juste",
+      "raison": "Ligne 3 en 2026 = 89,6 %, maximum de la colonne 2026."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "La ligne 6 recule à 71,4 % de passages à l’heure",
+      "etiquette": "juste",
+      "raison": "Ligne 6 : 73,1 en 2024, 71,4 en 2026."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "La ponctualité moyenne passe de 79,6 % à 82,5 %",
+      "etiquette": "juste",
+      "raison": "Moyenne 2024 = 557,4 / 7 = 79,63 ; moyenne 2026 = 577,3 / 7 = 82,47."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "La ligne 1 progresse de 7 % depuis 2024",
+      "etiquette": "juste",
+      "raison": "Hausse relative : (88,1 - 82,4) / 82,4 = 6,9 %, arrondi à 7 % (soit 5,7 points)."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "En 2026, 18 points séparent la ligne 3 de la ligne 6",
+      "etiquette": "juste",
+      "raison": "89,6 - 71,4 = 18,2 points, arrondi à 18."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "La ligne 4 passe de 68,5 % à 77,8 % de ponctualité",
+      "etiquette": "juste",
+      "raison": "Valeurs 2024 et 2026 de la ligne 4."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "Avec 5,7 points, la ligne 1 signe la deuxième progression du réseau",
+      "etiquette": "juste",
+      "raison": "Gains : ligne 4 = 9,3, ligne 1 = 5,7, ligne 7 = 5,3 ; la ligne 1 est deuxième."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "La ponctualité de la ligne 4 bondit de 9,3 % depuis 2024",
+      "etiquette": "faux",
+      "raison": "Le gain est de 9,3 points ; en pourcentage, (77,8 - 68,5) / 68,5 = 13,6 %. Écrire 9,3 % confond points et pourcentage. (Erreur : % confondu avec points.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "6 lignes sur 7 améliorent leur ponctualité depuis 2024",
+      "etiquette": "faux",
+      "raison": "Seules 5 lignes progressent (1, 2, 4, 5, 7) ; les lignes 3 et 6 reculent. (Erreur : mauvais comptage.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "La ligne 3 reste en tête, à 91,2 % de passages à l’heure",
+      "sousTitre": "Part des passages à l’heure en 2026",
+      "etiquette": "faux",
+      "raison": "En 2026 la ligne 3 est à 89,6 % ; 91,2 % est sa valeur de 2024. (Erreur : chiffre d'une autre année.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "La ponctualité moyenne du réseau gagne 3,8 points depuis 2024",
+      "etiquette": "faux",
+      "raison": "82,47 - 79,63 = 2,8 points, pas 3,8. (Erreur : erreur de calcul.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "En 2026, 20 points séparent la ligne 3 de la ligne 6",
+      "etiquette": "faux",
+      "raison": "89,6 - 71,4 = 18,2 points ; 20 est un arrondi trop large. (Erreur : arrondi trop généreux.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "La ligne 5 gagne 1,5 point de ponctualité depuis 2024",
+      "etiquette": "faux",
+      "raison": "86,2 - 85,7 = 0,5 point, pas 1,5. (Erreur : chiffre inventé plausible.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ponctualite-lignes.csv",
+      "titre": "Seules 2 lignes atteignent l’objectif de 88 % fixé par l’autorité organisatrice",
+      "sousTitre": "Part des passages à l’heure en 2026",
+      "etiquette": "exterieur",
+      "raison": "L’objectif de 88 % vient de l’autorité organisatrice ; en 2026, lignes 1 (88,1) et 3 (89,6) l’atteignent, soit 2."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "Août attire 25 391 visiteurs, record de l’année",
+      "sousTitre": "Visiteurs par mois en 2025",
+      "etiquette": "juste",
+      "raison": "Août 2025 = 25 391, maximum des 12 mois."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "Le musée a accueilli 169 322 visiteurs en 2025",
+      "etiquette": "juste",
+      "raison": "Somme des 12 mois = 169 322."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "Juillet et août concentrent 28 % des visites de l’année",
+      "etiquette": "juste",
+      "raison": "(22 746 + 25 391) / 169 322 = 48 137 / 169 322 = 28,4 %, arrondi à 28 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "Août attire trois fois plus de visiteurs que janvier",
+      "etiquette": "juste",
+      "raison": "25 391 / 8 412 = 3,02."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "La fréquentation chute de 46 % entre août et septembre",
+      "etiquette": "juste",
+      "raison": "(25 391 - 13 802) / 25 391 = 45,6 %, arrondi à 46 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "Près de 170 000 visiteurs ont franchi les portes du musée en 2025",
+      "etiquette": "juste",
+      "raison": "Total 169 322, à 0,4 % de 170 000."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "Avril gagne 3 715 visiteurs sur mars",
+      "etiquette": "juste",
+      "raison": "14 963 - 11 248 = 3 715."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "Le musée reçoit en moyenne 14 110 visiteurs par mois",
+      "etiquette": "juste",
+      "raison": "169 322 / 12 = 14 110,2."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "Après le creux de novembre, décembre remonte à 10 273 visiteurs",
+      "etiquette": "juste",
+      "raison": "Novembre 9 584, décembre 10 273."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "Le musée totalise 159 049 visiteurs sur l’année 2025",
+      "etiquette": "faux",
+      "raison": "Le total des 12 mois vaut 169 322 ; 159 049 oublie décembre (10 273). (Erreur : total mal additionné.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "L’été pèse 40 % des visites : juillet et août dominent l’année",
+      "etiquette": "faux",
+      "raison": "Juillet + août = 48 137, soit 28,4 % du total. 40 % vient de 48 137 / 121 185, les 10 autres mois pris comme base. (Erreur : mauvaise base d'un pourcentage.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "Entre août et septembre, la fréquentation baisse de 54 %",
+      "etiquette": "faux",
+      "raison": "La baisse vaut 45,6 %. 54 % est 13 802 / 25 391 = 54,4 %, la part conservée et non la baisse. (Erreur : erreur de calcul.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "Le musée franchit 1,7 million de visiteurs en 2025",
+      "etiquette": "faux",
+      "raison": "169 322 visiteurs = 0,17 million, pas 1,7 million (facteur 10). (Erreur : ordre de grandeur.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "Avril gagne 3 715 visiteurs sur février",
+      "etiquette": "faux",
+      "raison": "14 963 - 9 137 = 5 826 ; 3 715 est l’écart avec mars. (Erreur : chiffre d'une autre ligne.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "En moyenne, 15 393 visiteurs passent chaque mois au musée",
+      "etiquette": "faux",
+      "raison": "169 322 / 12 = 14 110 ; 15 393 divise par 11 mois au lieu de 12. (Erreur : mauvais comptage.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/visites-musee.csv",
+      "titre": "Le musée dépasse de 19 322 visiteurs son objectif annuel de 150 000",
+      "etiquette": "exterieur",
+      "raison": "L’objectif de 150 000 vient du projet d’établissement ; 169 322 - 150 000 = 19 322."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "Dole dépasse son plan de production de 11,2 %",
+      "sousTitre": "Écart entre production réelle et plan, en %",
+      "etiquette": "juste",
+      "raison": "Dole = +11,2."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "4 usines sur 8 produisent sous leur plan",
+      "etiquette": "juste",
+      "raison": "Négatifs : Valenciennes, Annecy, Roanne, Figeac, soit 4 sur 8."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "Roanne accuse le plus gros retard, à 9,5 % sous le plan",
+      "etiquette": "juste",
+      "raison": "Roanne = -9,5, minimum de la série."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "Entre Dole et Roanne, 20,7 points d’écart au plan",
+      "etiquette": "juste",
+      "raison": "11,2 - (-9,5) = 20,7."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "Figeac reste au plus près de son plan, à -1,1 %",
+      "etiquette": "juste",
+      "raison": "Figeac = -1,1, plus petit écart en valeur absolue."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "Saint-Nazaire dépasse son plan de 7,6 %, deuxième usine du groupe",
+      "etiquette": "juste",
+      "raison": "Saint-Nazaire = +7,6, deuxième après Dole (+11,2)."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "En moyenne, les 8 usines produisent 0,5 % au-dessus du plan",
+      "etiquette": "juste",
+      "raison": "Somme = -6,8 + 3,4 + 11,2 - 2,7 - 9,5 + 1,9 + 7,6 - 1,1 = 4,0 ; 4,0 / 8 = 0,5."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "Valenciennes produit 6,8 % de moins que prévu",
+      "etiquette": "juste",
+      "raison": "Valenciennes = -6,8."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "Cholet et Vierzon dépassent leur plan de 3,4 % et 1,9 %",
+      "etiquette": "juste",
+      "raison": "Cholet = +3,4 ; Vierzon = +1,9."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "Dole et Roanne ne sont séparées que de 1,7 point d’écart au plan",
+      "etiquette": "faux",
+      "raison": "11,2 - (-9,5) = 20,7 ; 1,7 oublie le signe de Roanne (11,2 - 9,5). (Erreur : erreur de calcul.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "5 usines sur 8 produisent au-dessus de leur plan",
+      "etiquette": "faux",
+      "raison": "Positifs : Cholet, Dole, Vierzon, Saint-Nazaire, soit 4 et non 5. (Erreur : mauvais comptage.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "Roanne accuse le plus gros retard, à 6,8 % sous le plan",
+      "etiquette": "faux",
+      "raison": "Roanne est à -9,5 ; -6,8 est Valenciennes. (Erreur : chiffre d'une autre ligne.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "Les 8 usines dépassent en moyenne leur plan de 4 %",
+      "etiquette": "faux",
+      "raison": "La somme des écarts vaut 4,0 ; la moyenne vaut 4,0 / 8 = 0,5 %. 4 % prend la somme pour la moyenne. (Erreur : erreur de calcul.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "Dole dépasse son plan de 12 %, meilleure usine du groupe",
+      "etiquette": "faux",
+      "raison": "Dole = +11,2, arrondi correct 11 ; 12 est trop généreux. (Erreur : arrondi trop généreux.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "Annecy produit 3,7 % de moins que prévu",
+      "etiquette": "faux",
+      "raison": "Annecy = -2,7, pas -3,7. (Erreur : chiffre inventé plausible.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/ecarts-production.csv",
+      "titre": "2 usines sortent de la tolérance de 8 % fixée par le contrat de groupe",
+      "etiquette": "exterieur",
+      "raison": "La tolérance de 8 % vient du contrat ; hors tolérance : Dole (+11,2) et Roanne (-9,5), soit 2."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "Le siège dépasse son budget de travaux de 142 k€",
+      "sousTitre": "Budget et réalisé des travaux par bâtiment, en k€",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "1 622 - 1 480 = 142."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "Les travaux coûtent 201 k€ de plus que prévu",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "Réalisé 4 490 - budget 4 289 = 201."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "Le réalisé dépasse le budget de travaux de 4,7 %",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "201 / 4 289 = 4,69 %, arrondi à 4,7 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "4 bâtiments sur 6 dépassent leur budget",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "Au-dessus : siège, entrepôt B, atelier, parking, soit 4 sur 6."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "L’entrepôt B dépasse son budget de 13 %",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "(579 - 512) / 512 = 13,1 %, arrondi à 13 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "Le laboratoire dépense 47 k€ de moins que prévu",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "388 - 341 = 47."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "Les travaux atteignent 4,5 M€ pour un budget de 4,3 M€",
+      "sousTitre": "Budget et réalisé des travaux par bâtiment, en k€",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "Réalisé 4 490 k€ = 4,49 M€, arrondi 4,5 ; budget 4 289 k€ = 4,29 M€, arrondi 4,3."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "Le siège absorbe 36 % des dépenses de travaux",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "1 622 / 4 490 = 36,1 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "L’atelier dépense 1 034 k€, soit 74 k€ au-delà de son budget",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "Réalisé 1 034 ; 1 034 - 960 = 74."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "Les travaux dépassent le budget de 4,5 %",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "faux",
+      "raison": "Dépassement 201 / budget 4 289 = 4,7 %. 4,5 % vient de 201 / 4 490, le réalisé pris comme base. (Erreur : mauvaise base d'un pourcentage.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "Les travaux coûtent 201 M€ de plus que prévu",
+      "sousTitre": "Budget et réalisé des travaux par bâtiment, en k€",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "faux",
+      "raison": "Les données sont en k€ : 201 k€ = 0,2 M€, pas 201 M€. (Erreur : ordre de grandeur.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "Le dérapage des travaux atteint 211 k€ sur l’ensemble des bâtiments",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "faux",
+      "raison": "Réalisé 4 490 - budget 4 289 = 201 ; 211 vient d’une addition fausse. (Erreur : total mal additionné.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "L’entrepôt B dépasse son budget de 67 %",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "faux",
+      "raison": "Le dépassement est de 67 k€, soit 13,1 % ; écrire 67 % prend un montant pour un pourcentage. (Erreur : % confondu avec points.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "Le laboratoire dépense 14 % de moins que prévu",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "faux",
+      "raison": "47 / 388 = 12,1 %, arrondi 12 %. 14 % vient de 47 / 341, le réalisé pris comme base. (Erreur : mauvaise base d'un pourcentage.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "L’atelier dépense 960 k€, soit 74 k€ au-delà de son budget",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "faux",
+      "raison": "L’atelier a dépensé 1 034 k€ ; 960 k€ est son budget. (Erreur : chiffre d'une autre colonne.)"
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu3/budget-travaux.csv",
+      "titre": "Le siège dépasse de 122 k€ le seuil de 1 500 k€ qui impose un vote du conseil",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "exterieur",
+      "raison": "Le seuil de 1 500 k€ vient du règlement intérieur ; 1 622 - 1 500 = 122."
+    }
+  ]
+}
