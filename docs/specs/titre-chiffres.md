@@ -25,31 +25,57 @@ des diaporamas ci-dessous.
 - Nouvelle règle du linter, `TITLE_NUMBER_UNVERIFIED`, de gravité avertissement (jamais bloquante).
   Elle lit le titre affiché (`layout.title`) et `formattedData`.
 - **Nombres lus dans le titre.** Les nombres écrits en chiffres, à la française ou non (« 1 234,5 »,
-  « 12,4 % », « 2.5 », « −3 »). Sont ignorés : les périodes (années, « T1 », « S2 », « M-1 »), les
-  rangs (« 6e », « 1re », « 2nd », « 3ème »), un nombre qui fait partie d'un libellé présent dans
-  les données (« Zone 51 », « Produit 3 »), et les nombres en toutes lettres.
+  « 12,4 % », « 2.5 », « −3 »), avec une unité collée k, M, Md, Mrd (« 1,8M€ »). Sont ignorés : les
+  périodes (années, « T1 », « S2 », « M-1 »), les rangs (« 6e », « 1re », « 3ème »), les dates
+  (« le 15 mars »), les durées (« en 6 mois », « sur 3 ans », « depuis 2 semaines »), « top 10 »,
+  un nombre collé à des lettres ou à une barre (« 5G », « 7j/7 », « B2B », « 24h »), un facteur
+  (« 2x », « ×3 »), un nombre qui fait partie d'un libellé des données (« Zone 51 »), et les
+  nombres en toutes lettres.
+- **Trois sortes de nombres.** Un nombre suivi de « % » (ou « pour cent ») se compare seulement à
+  un pourcentage : une part, une évolution, un écart à la cible en %, ou une valeur brute quand la
+  série est elle-même en % (« % » dans le sous-titre ou le nom de la série). Un nombre suivi de
+  « point(s) » ou « pt(s) » se compare seulement à un écart entre deux valeurs. Un nombre sans
+  unité ne se compare pas à une part ni à une évolution en %. Exemple : sur des ventes de 1 080
+  et 870, « +24 % » est juste (évolution), « +210 » aussi (écart), « +24 » ne l'est pas. Dans une
+  série en %, l'écart entre deux valeurs est en points, jamais en %.
 - **Valeurs que les données donnent.** Pour un tableau catégories × séries et un pont : chaque
-  valeur ; par série, la somme, la moyenne, la médiane, le minimum, le maximum, l'étendue ; l'écart
-  et le rapport entre deux valeurs d'une même série ; l'écart et le rapport entre deux séries au
-  même libellé ; l'évolution en pourcentage entre deux valeurs (dont première et dernière) ; la
-  part d'une valeur dans le total de sa série, et la part cumulée des plus grandes ; le total par
-  libellé ; le nombre de catégories, de séries, de valeurs positives et de valeurs négatives.
-  Pour une carte KPI : la valeur, la variation, la cible, la référence, et leurs écarts.
+  valeur ; par série, la somme, la moyenne, la médiane, le minimum, le maximum, l'étendue, la somme
+  des positifs, la somme des négatifs ; l'écart et le rapport entre deux valeurs d'une même série ;
+  l'écart et le rapport entre deux séries au même libellé ; l'écart entre les totaux de deux
+  séries ; l'évolution en pourcentage entre deux valeurs ; la part d'une valeur dans le total de
+  sa série, et la part cumulée des plus grandes et des plus petites ; le total par libellé ; le
+  nombre de catégories, de séries, de valeurs positives et négatives, et de libellés où une série
+  dépasse l'autre. Évolution temporelle (famille 05) : seules les paires de périodes voisines, la
+  première et la dernière, et le minimum et le maximum, dans le sens du temps. Pour une carte KPI :
+  la valeur, la variation, la cible, la référence, leurs écarts, la valeur rapportée à la cible
+  (148 500 pour 125 000 : 119 %), et la variation absolue déduite de la variation en % (+12,4 %
+  sur 148 500 € : +16 400 €).
+- **Libellés comparés.** Si le titre nomme au moins deux libellés (« Alpha vend 2 fois plus que
+  Zeta »), seules comptent les valeurs qui ne portent que sur ces libellés, et les agrégats. Un
+  seul libellé nommé ne restreint rien : dans « L'EBIT recule de 1,2 M€ malgré l'effet volume »,
+  l'effet volume est le contexte, pas le sujet du chiffre.
 - **Comparaison.** Un nombre du titre est reconnu s'il égale une de ces valeurs arrondie à la
   précision écrite dans le titre (« 15,7 » : une décimale), en valeur absolue (« recule de 1,2 »
   pour −1,2), et à un changement d'unité près d'un facteur 1 000 (« 1,2 M€ » pour 1 200 k€).
-  Après « près de », « environ », « presque », « plus de », « moins de », « autour de » : une
-  marge de 5 %.
+  Après « près de », « environ », « presque », « plus de », « moins de », « autour de »,
+  « dépasse », « franchit », « au-delà de » : une marge de 5 %.
 - **Avertissement.** Un par titre, qui cite chaque nombre non reconnu et, pour chacun, les deux
-  valeurs calculées les plus proches avec leur nom (« écart Sud − Nord : 725 »). Correctif en mots
-  simples, avec l'option à relancer : `--title`. Exemple de message :
-  « Le titre cite 290, que les données ne donnent pas. Le plus proche : écart Sud − Nord = 725. »
+  valeurs calculées les plus proches avec leur nom, de la même sorte que le nombre (un % reçoit
+  des %). La plus proche d'abord, affichée à la précision du titre, sans deux fois le même
+  nombre. Correctif en mots simples : recalculer ou retirer le chiffre puis relancer avec
+  `--title`, ou justifier ce chiffre dans le rapport s'il vient d'ailleurs (objectif, date).
+  Exemple : « Le titre cite 290, que les données ne donnent pas. Le plus proche : écart Sud − Nord
+  = 725. »
+- **Coût.** Moins de 0,1 s pour une série de 60 × 5 valeurs avec un titre faux (mesuré par le
+  test, audit complet).
 - **Silence dans le doute.** Formes de données non comprises (nuage de points, observations
   brutes, flux, hiérarchie, carte, tableau) : aucun contrôle. Plus de 60 valeurs dans une série :
   aucun contrôle des écarts et rapports deux à deux (valeurs, sommes et parts seulement).
 - **Sortie.** `make` et `update` affichent l'avertissement comme les autres. Coût en tokens : rien
   quand le titre est juste.
-- **Diaporamas.** La règle s'applique au titre que reçoit chaque graphique. Elle ne doit produire
+- **Diaporamas.** La règle s'applique au titre que reçoit chaque graphique. Repris par `deck`, le
+  correctif dit de corriger le titre de la diapositive dans `deck.json` puis de relancer
+  `kit-charts deck` (pas `kit-charts update`). Elle ne doit produire
   aucun avertissement nouveau sur les fixtures existantes de `test/fixtures/deck/` dont le titre
   est juste, et ne casser ni `node test/deck-tests.js` ni `node test/deck-benchmark.js --assert`.
   Si une diapositive à deux analyses ne peut pas être contrôlée (le chiffre vient de la
@@ -58,10 +84,25 @@ des diaporamas ci-dessous.
 
 ## Limites connues
 
-- Laissés passer : un petit entier qu'un compte ou un rapport donne par hasard (« 3 ans »), un
-  nombre collé à des lettres (« B2B »).
-- Peut parler à tort : une date (« le 15 mars »), un seuil extérieur aux données (« objectif de
-  1 200 »). L'avertissement n'est jamais bloquant, et son correctif dit qu'on peut le justifier.
+- Mesure réelle, sur un jeu indépendant (`test/fixtures/titre-chiffres/titres-independants.json`,
+  91 titres étiquetés à la main, chaque étiquette recalculée à part) : 26 faux signalés sur 32
+  (81 %), 1 juste signalé à tort sur 59. Avant cette version : 19 sur 32 et 11 sur 59. Le
+  seuil visé (85 % de faux signalés) n'est pas atteint. 3 titres « extérieurs » (chiffre d'un
+  objectif, d'un horaire) sont comptés à part : tous trois sont signalés, ce qui est voulu (le
+  correctif dit de les justifier) ; comptés comme justes, le taux de justes signalés à tort
+  serait de 4 sur 62. Le jeu de 20 titres écrit avec la règle (10 sur 10, 0 sur 10) ne mesure pas
+  la performance réelle.
+- Faux laissés passer, parce qu'un calcul plausible donne le chiffre par hasard : un petit entier
+  sur des données à une décimale (« L'EBIT recule de 3 M€ » : masse salariale −3,1) ; une part
+  qui tombe juste (« Le Sud devance l'Ouest de 30 % » : part de l'Ouest 29,9 %) ; une part
+  cumulée sur une série non additive (« Lille gagne 40 % de satisfaction ») ; un écart entre deux
+  autres libellés quand le titre n'en nomme qu'un (« Lille gagne 12 points » : Toulouse −
+  Bordeaux) ; un libellé abrégé, donc non reconnu (« les SI » pour « Systèmes d information »).
+- Juste signalé à tort : une fraction en mots (« une vente sur 8 »).
+- Un nom de produit avec espace (« iPhone 15 », « Peugeot 208 ») est lu comme un nombre, sauf si
+  le nom entier est un libellé des données. Un seuil extérieur aux données (« objectif de
+  1 200 ») est signalé. L'avertissement n'est jamais bloquant, et son correctif dit qu'on peut
+  le justifier.
 - La valeur proche citée n'est pas toujours la plus parlante.
 - Diaporama : une diapositive à deux graphiques n'est pas contrôlée (le chiffre peut venir de
   leur comparaison).
@@ -85,4 +126,12 @@ des diaporamas ci-dessous.
       `node test/token-benchmark.js --assert` restent verts
 - [x] Mesure : sur un jeu de 20 titres (10 justes, 10 faux) écrit par le test, nombre de faux
       signalés et de justes signalés à tort, dans le rapport
+- [x] Test : % contre pourcentages, points contre écarts, calculs ajoutés, correctif « justifier »,
+      valeurs proches, nombres collés, coût sous 0,1 s, aucune exception sur des données mal
+      formées
+- [ ] Mesure sur le jeu indépendant : au moins 85 % de faux signalés. Non atteint : 81 % (26 sur
+      32, contre 19 sur 32 avant). Le test garde le niveau mesuré (au moins 80 %) : aller plus loin
+      demanderait de régler la règle sur ce jeu, qui ne serait plus indépendant.
+- [x] Mesure sur le jeu indépendant : au plus 5 % de justes signalés à tort (1 sur 59, contre 11
+      sur 59 avant)
 - [x] `npm run check` passe

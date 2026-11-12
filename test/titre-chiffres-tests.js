@@ -190,7 +190,7 @@ function derivable(values, written) {
 
 // --- Jeux de données et lint d'un titre --------------------------------------------------
 
-/** @type {Record<string, {file: string, template?: string, mapping?: any, polarity?: string}>} */
+/** @type {Record<string, {file: string, template?: string, mapping?: any, polarity?: string, subtitle?: string}>} */
 const DATA = {
   region: { file: path.join(FIX, 'ventes-region.csv') }, // Nord 355, Sud 1 080, Est 610, Ouest 870
   mensuel: { file: path.join(FIX, 'ca-mensuel.csv') }, // 250 en janvier, 281 en juin : +12,4 %
@@ -200,7 +200,10 @@ const DATA = {
   agences: { file: path.join(FIX, 'ca-agences.csv') }, // en k€ : Lyon 1 240
   budget: { file: path.join(FIX, 'budget-realise.csv') }, // deux séries : Paris 1 200 puis 1 345
   filiales: { file: path.join(FIX, 'resultats-filiales.csv') }, // signé : 3 positives, 2 négatives sur 5
-  ecarts: { file: path.join(JUSTESSE, 'ecarts-budget.csv'), polarity: 'LOWER_IS_BETTER' }, // 4 positives sur 7
+  // 4 positives sur 7. Sous-titre « en % » : une valeur de la série se compare à un « % » du titre.
+  ecarts: { file: path.join(JUSTESSE, 'ecarts-budget.csv'), polarity: 'LOWER_IS_BETTER', subtitle: 'Écart au budget, en %' },
+  ecartsSansUnite: { file: path.join(JUSTESSE, 'ecarts-budget.csv'), polarity: 'LOWER_IS_BETTER' },
+  kpiObjectif: { file: path.join(FIX, 'mrr-objectif.json'), template: 'kpi-standard' }, // 148 500 €, +12,4 %, cible 125 000
   satisfaction: { file: path.join(JUSTESSE, 'satisfaction.csv') }, // Lille 68 puis 84
   pont: { file: path.join(JUSTESSE, 'ebit.csv') }, // 18,6 puis 17,4
   kpi: { file: path.join(JUSTESSE, 'mrr.json'), template: 'kpi-standard' } // variation 12,4
@@ -218,7 +221,7 @@ function lint(data, title, extra = {}) {
   const d = DATA[data];
   let res;
   try {
-    const opts = Object.assign({ data: d.file, title, polarity: d.polarity || 'HIGHER_IS_BETTER', template: d.template, mapping: d.mapping }, extra);
+    const opts = Object.assign({ data: d.file, title, subtitle: d.subtitle, polarity: d.polarity || 'HIGHER_IS_BETTER', template: d.template, mapping: d.mapping }, extra);
     res = auditSpec(buildSpec(opts).spec);
   } catch (e) {
     res = { error: firstLine(e), rule: [], ruleErrors: [], values: null };
@@ -539,6 +542,10 @@ try {
     const hits = j2 ? (j2.warnings || []).filter(/** @param {any} w */ w => w.ruleId === RULE && w.slide && w.slide.title === target.title) : [];
     const cites = hits.some(/** @param {any} w */ w => numbersIn(`${w.message} ${w.fix || ''}`).some(t => t.value === 450));
     check(r2.code === 0 && hits.length === 1 && cites, `deck, diapositive « ${target.title} » : un avertissement citant 450`, j2 ? `code ${r2.code} ; ${hits.length} avertissement(s) ${RULE} ; ${named(hits.map(/** @param {any} w */ w => clip(w.message)))}` : clip(r2.out));
+    // Constat 3 de la relecture. Mutation attrapée : correctif `kit-charts update <dossier>`
+    // affiché dans un diaporama, où le titre se corrige dans deck.json.
+    const fix = hits.length ? String(hits[0].fix || '') : '';
+    check(fix.includes('deck.json') && !fix.includes('kit-charts update') && /justifier/.test(fix), 'deck : correctif propre au diaporama (titre à corriger dans deck.json, ou chiffre à justifier), sans « kit-charts update »', `« ${clip(fix)} »`);
   });
 
   // Mutation attrapée : règle trop permissive (faux non signalés) ou trop stricte (justes
@@ -550,6 +557,227 @@ try {
     console.log(`  📏 faux signalés : ${caught} sur ${MESURE_FAUX.length} ; justes signalés à tort : ${wrong.length} sur ${MESURE_JUSTES.length}`);
     check(missed.length === 0, `Faux signalés : ${caught} sur ${MESURE_FAUX.length}`, named(missed.map(c => `« ${c.title} »`)));
     check(wrong.length === 0, `Justes signalés à tort : ${wrong.length} sur ${MESURE_JUSTES.length}`, named(wrong.map(c => `« ${c.title} » : ${received(lint(c.data, c.title))}`)));
+  });
+
+  // Sections 10 à 17 : défauts trouvés par la relecture du 2026-11-10 (un test par constat).
+
+  // Constat 1. Mutation attrapée : un « % » du titre comparé à un écart ou à une valeur brute
+  // (« 20 % » accepté parce qu'un écart vaut 20 k€) ; des « points » comparés à une évolution ;
+  // un nombre sans « % » comparé à une évolution en %.
+  section('10. Pourcentages et points : chaque nombre se compare à un calcul de même nature', () => {
+    const faux = [
+      { data: 'mensuel', title: 'Le CA progresse de 20 % en 6 mois', what: '« 20 % » (vrai : 12,4 %), alors qu\'un écart vaut 20 k€' },
+      { data: 'satisfaction', title: 'Lille gagne 10 points', what: '« 10 points » (vrai : 16), alors qu\'une évolution vaut 10 %' },
+      { data: 'region', title: 'Le Sud devance l\'Ouest de 24 ventes', what: '« 24 » sans % (24 % est l\'évolution, l\'écart vaut 210)' },
+      { data: 'ecartsSansUnite', title: 'Les SI dépassent leur budget de 15,7 %', what: 'valeur brute 15,7 sans unité « % » dans le sous-titre ni la série' }
+    ];
+    for (const c of faux) {
+      const r = lint(c.data, c.title);
+      check(!r.error && r.rule.length === 1, `${c.what} : « ${c.title} » signalé`, received(r));
+    }
+    const justes = [
+      { data: 'ecarts', title: 'Les SI dépassent leur budget de 15,7 %', what: 'série en % (sous-titre « en % ») : valeur brute comparée au « % »' },
+      { data: 'ecarts', title: 'Le service client économise 12,5 points', what: 'série en % : valeur brute comparée aux « points »' },
+      { data: 'satisfaction', title: 'Lille gagne 16 points', what: '« points » : écart entre deux valeurs' },
+      { data: 'region', title: 'Le Sud devance l\'Ouest de 24 %', what: '« % » : évolution entre deux valeurs' }
+    ];
+    for (const c of justes) {
+      const r = lint(c.data, c.title);
+      check(!r.error && r.rule.length === 0, `${c.what} : « ${c.title} » silencieux`, received(r));
+    }
+    // Couverture : un « n % » accepté doit venir d'une part ou d'une évolution (oracle à part).
+    const region = [355, 1080, 610, 870];
+    const sum = region.reduce((a, b) => a + b, 0);
+    /** @type {number[]} */
+    const pcts = region.map(v => (v / sum) * 100);
+    for (const order of [[...region].sort((a, b) => b - a), [...region].sort((a, b) => a - b)]) {
+      let cum = 0;
+      order.forEach(v => { cum += v; pcts.push((cum / sum) * 100); });
+    }
+    for (const a of region) for (const b of region) if (a !== b) pcts.push(Math.abs((a - b) / b) * 100);
+    const accepted = [];
+    for (let n = 1; n <= 100; n++) if (lint('region', `Le chiffre atteint ${n} %`).rule.length === 0) accepted.push(n);
+    const stray = accepted.filter(n => !pcts.some(p => Math.abs(p - n) <= 0.5 + 1e-9));
+    console.log(`  ℹ️  entiers de 1 à 100 suivis de « % » acceptés sur ventes-region.csv : ${accepted.length} (${accepted.join(', ')})`);
+    check(stray.length === 0, 'Entiers 1 à 100 suivis de « % » : seuls ceux qu\'une part ou une évolution donne sont acceptés', `acceptés sans part ni évolution : ${stray.join(', ')}`);
+  });
+
+  // Constat 2. Mutation attrapée : somme des valeurs positives ou négatives, écart entre les totaux
+  // de deux séries, part cumulée des plus petites, carte KPI rapportée à sa cible, variation absolue
+  // déduite de la variation en % : oubliés par la règle.
+  section('11. Calculs courants ajoutés : titres justes silencieux, titres faux signalés', () => {
+    const justes = [
+      { data: 'filiales', title: 'Les pertes atteignent 1,8 M€', what: 'somme des valeurs négatives (−800 − 1 000)' },
+      { data: 'filiales', title: 'Les 3 filiales bénéficiaires gagnent 2,7 M€', what: 'somme des valeurs positives (900 + 700 + 1 100)' },
+      { data: 'budget', title: 'Le réalisé dépasse le budget de 162 k€ au total', what: 'écart entre les totaux de deux séries (2 862 − 2 700)' },
+      { data: 'budget', title: 'Le réalisé dépasse le budget de 6 % au total', what: 'évolution entre les totaux de deux séries' },
+      { data: 'marques', title: 'Les 3 dernières marques font 32 % des ventes', what: 'part cumulée des plus petites (32,5 %)' },
+      { data: 'kpiObjectif', title: 'Le MRR atteint 119 % de son objectif', what: 'carte KPI : valeur rapportée à la cible (118,8 %)' },
+      { data: 'kpiObjectif', title: 'Le MRR dépasse son objectif de 19 %', what: 'carte KPI : écart à la cible en % (18,8 %)' },
+      { data: 'kpiObjectif', title: 'Le MRR gagne 16 400 € en un mois', what: 'carte KPI : variation absolue déduite de +12,4 % (16 383 €)' }
+    ];
+    for (const c of justes) {
+      const r = lint(c.data, c.title);
+      check(!r.error && r.rule.length === 0, `${c.what} : « ${c.title} » silencieux`, received(r));
+    }
+    const faux = [
+      { data: 'filiales', title: 'Les pertes atteignent 2,3 M€', n: '2,3' },
+      { data: 'budget', title: 'Le réalisé dépasse le budget de 210 k€ au total', n: '210' },
+      { data: 'kpiObjectif', title: 'Le MRR atteint 130 % de son objectif', n: '130' },
+      { data: 'kpiObjectif', title: 'Le MRR gagne 21 000 € en un mois', n: '21 000' }
+    ];
+    for (const c of faux) {
+      const r = lint(c.data, c.title);
+      const ok = !r.error && r.rule.length === 1 && numbersIn(r.rule[0].message).some(t => t.value === valueOf(c.n));
+      check(ok, `« ${c.title} » signalé, ${c.n} cité`, received(r));
+    }
+  });
+
+  // Constat 3. Mutation attrapée : correctif qui ne dit pas qu'un chiffre extérieur aux données
+  // (date, objectif) peut se justifier (promis par la spec). Diaporama : section 8.
+  section('12. Correctif : recalculer, retirer, ou justifier le chiffre', () => {
+    const r = lint('region', 'Le Sud devance le Nord de 290 ventes');
+    const fix = r.rule.length ? String(r.rule[0].suggestion || '') : '';
+    check(fix.includes('--title') && /justifier ce chiffre dans le rapport/.test(fix), 'make : correctif avec --title et « justifier ce chiffre dans le rapport »', `« ${clip(fix)} »`);
+  });
+
+  // Constat 4. Mutation attrapée : valeur proche choisie par les libellés avant la distance
+  // (« Sud = 1 080 » pour 9) ; valeur affichée plus précise que le titre (« 41,5 % » pour un
+  // titre sans décimale) ; nombre répété cité deux fois.
+  section('13. Valeurs proches : la plus proche d\'abord, à la précision du titre, sans doublon', () => {
+    const t1 = 'Le Sud mène les ventes avec 9 vendeurs';
+    const r1 = lint('region', t1);
+    const m1 = r1.rule.length ? r1.rule[0].message : '';
+    check(r1.rule.length === 1 && !numbersIn(m1).some(t => t.value === 1080), `« ${t1} » : la valeur proche n'est pas « Sud = 1 080 » (distance d'abord)`, `« ${clip(m1)} »`);
+    const t2 = 'La Gare prend 44 % des commandes';
+    const r2 = lint('boutiques', t2);
+    const m2 = r2.rule.length ? norm(r2.rule[0].message) : '';
+    check(r2.rule.length === 1 && m2.includes('part de Gare = 42 %') && !m2.includes('41,5'), `« ${t2} » : « part de Gare = 42 % » (41,5 % arrondi comme le titre)`, `« ${clip(m2)} »`);
+    const t3 = 'L\'Est réalise 480 ventes, 480 de moins que prévu';
+    const r3 = lint('region', t3);
+    const m3 = r3.rule.length ? r3.rule[0].message : '';
+    check(r3.rule.length === 1 && /^Le titre cite 480, que/.test(m3), `« ${t3} » : 480 cité une seule fois`, `« ${clip(m3)} »`);
+  });
+
+  // Constat 5. Mutation attrapée : nombre collé à des lettres ou à « / » (« 5G », « B2B »,
+  // « 24h », « 7j/7 », « CO2 ») ou après « top » lu comme un chiffre à vérifier ; unité collée
+  // (« 1,5M€ ») ignorée à tort ; durée de la période (« sur 12 mois ») ou date (« le 15 mars »)
+  // lue comme un chiffre des données.
+  section('14. Nombres collés, « top 10 », durées et dates : ignorés', () => {
+    const ignored = [
+      { data: 'region', title: 'Le Sud mène les forfaits 5G' },
+      { data: 'region', title: 'Le Sud mène les ventes B2B' },
+      { data: 'region', title: 'Le Sud livre en 24h' },
+      { data: 'region', title: 'Le Sud réduit son CO2 plus vite' },
+      { data: 'region', title: 'Le Sud mène le top 10 des ventes' },
+      { data: 'boutiques', title: 'La Gare prend 42 % des commandes, ouverte 7j/7' },
+      { data: 'region', title: 'Le Sud mène depuis le 15 mars' },
+      { data: 'region', title: 'Le Sud mène les ventes sur 12 mois' }
+    ];
+    for (const c of ignored) {
+      const r = lint(c.data, c.title);
+      check(!r.error && r.rule.length === 0, `« ${c.title} » silencieux`, received(r));
+    }
+    const glued = lint('agences', 'Lyon réalise 1,8M€ de chiffre d\'affaires');
+    check(glued.rule.length === 1, '« 1,8M€ » (unité collée) reste lu et signalé (Lyon : 1 240 k€)', received(glued));
+    const gluedOk = lint('agences', 'Lyon réalise 1,24M€ de chiffre d\'affaires');
+    check(gluedOk.rule.length === 0, '« 1,24M€ » (unité collée) reconnu', received(gluedOk));
+  });
+
+  // Constat 6. Mutation attrapée : score des libellés recalculé pour chaque valeur calculée
+  // (0,46 s pour 60 × 5 valeurs avant correction).
+  section('15. Coût : moins de 0,1 s pour 60 libellés × 5 séries et un titre faux', () => {
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const labels = Array.from({ length: 60 }, (_, i) => `Produit ${i}`);
+    const datasets = Array.from({ length: 5 }, (_, k) => ({ label: `Série ${k}`, data: labels.map(() => Math.round(rnd() * 1000)) }));
+    /** @param {string} title */
+    const spec = title => ({
+      targetTemplateId: 'bar-chart-vertical',
+      layout: { title, subtitle: 'Ventes, en unités' },
+      colorStrategy: { themeName: 'colorbrewer-accessible', metricPolarity: 'NEUTRAL_CATEGORICAL' },
+      formattedData: { labels, datasets }
+    });
+    /** @param {string} title */
+    const time = title => {
+      let best = Infinity;
+      for (let i = 0; i < 3; i++) {
+        const t0 = process.hrtime.bigint();
+        validateChartSpec(spec(title));
+        best = Math.min(best, Number(process.hrtime.bigint() - t0) / 1e6);
+      }
+      return best;
+    };
+    const base = time('Le Produit trois mène les ventes');
+    const wrongTitle = 'Le Produit 3 vend 123 456,7 unités, 12,3 % de plus, 7 fois';
+    const ms = time(wrongTitle);
+    const flagged = (validateChartSpec(spec(wrongTitle)).warnings || []).some(/** @param {any} w */ w => w.ruleId === RULE);
+    console.log(`  ⏱️  règle sur 60 × 5 valeurs, titre faux : ${(ms - base).toFixed(1)} ms (audit complet ${ms.toFixed(1)} ms, sans chiffre ${base.toFixed(1)} ms)`);
+    check(flagged && ms - base < 100, `Titre faux sur 60 × 5 valeurs : signalé en moins de 100 ms (${(ms - base).toFixed(1)} ms)`, flagged ? '' : 'non signalé');
+  });
+
+  // Constat 7. Mutation attrapée : règle réglée sur ses propres titres d'essai. Jeu indépendant :
+  // titres réalistes de la relecture et titres écrits comme un agent les écrirait, étiquetés
+  // juste ou faux par un calcul fait à la main (champ « raison »), jamais par le code de la règle.
+  // « exterieur » : chiffre qui ne vient pas des données (objectif, horaire), compté à part.
+  section('16. Mesure sur le jeu indépendant (titres-independants.json)', () => {
+    const set = JSON.parse(fs.readFileSync(path.join(FIX, 'titres-independants.json'), 'utf8'));
+    /** @param {any} c */
+    const run = c => {
+      try {
+        return auditSpec(buildSpec({ data: path.join(ROOT, c.donnees), title: c.titre, subtitle: c.sousTitre, polarity: c.polarite || 'HIGHER_IS_BETTER', template: c.template }).spec);
+      } catch (e) {
+        return { error: firstLine(e), rule: [], ruleErrors: [], values: null };
+      }
+    };
+    const rows = set.titres.map(/** @param {any} c */ c => ({ c, r: run(c) }));
+    const broken = rows.filter(/** @param {any} x */ x => x.r.error || !['juste', 'faux', 'exterieur'].includes(x.c.etiquette) || !x.c.raison);
+    check(broken.length === 0, `Jeu indépendant lisible : ${rows.length} titres, chacun étiqueté avec sa raison`, named(broken.map(/** @param {any} x */ x => `« ${x.c.titre} » : ${x.r.error || 'étiquette ou raison absente'}`)));
+    const faux = rows.filter(/** @param {any} x */ x => x.c.etiquette === 'faux');
+    const justes = rows.filter(/** @param {any} x */ x => x.c.etiquette === 'juste');
+    const ext = rows.filter(/** @param {any} x */ x => x.c.etiquette === 'exterieur');
+    const missed = faux.filter(/** @param {any} x */ x => x.r.rule.length === 0);
+    const wrong = justes.filter(/** @param {any} x */ x => x.r.rule.length > 0);
+    const caught = faux.length - missed.length;
+    console.log(`  📏 titres indépendants : faux signalés ${caught} sur ${faux.length} ; justes signalés à tort ${wrong.length} sur ${justes.length}`);
+    console.log(`  ℹ️  chiffres extérieurs aux données (non comptés) : ${ext.filter(/** @param {any} x */ x => x.r.rule.length).length} signalés sur ${ext.length}`);
+    console.log(`  ℹ️  faux non signalés : ${named(missed.map(/** @param {any} x */ x => `« ${x.c.titre} »`)) || 'aucun'}`);
+    console.log(`  ℹ️  justes signalés à tort : ${named(wrong.map(/** @param {any} x */ x => `« ${x.c.titre} » : ${received(x.r)}`)) || 'aucun'}`);
+    // Garde-fou au niveau mesuré (26 sur 32, 81 %). La cible de 85 % n'est pas atteinte : les faux
+    // restants égalent par hasard un calcul plausible, et régler la règle sur ce jeu lui ôterait
+    // son indépendance (docs/specs/titre-chiffres.md, § Limites connues).
+    check(faux.length >= 20 && caught >= 0.8 * faux.length, `Faux signalés : ${caught} sur ${faux.length}, au moins 80 % (cible 85 % non atteinte)`, named(missed.map(/** @param {any} x */ x => `« ${x.c.titre} »`)));
+    check(justes.length >= 40 && wrong.length <= 0.05 * justes.length, `Justes signalés à tort : ${wrong.length} sur ${justes.length}, au plus 5 %`, named(wrong.map(/** @param {any} x */ x => `« ${x.c.titre} »`)));
+  });
+
+  // Mutation attrapée : exception ou erreur bloquante sur une forme inattendue (null, chaînes,
+  // tableaux imbriqués, carte KPI sans valeur) au lieu du silence.
+  section('17. Formes inattendues : jamais d\'exception, jamais d\'erreur', () => {
+    const odd = [
+      { labels: ['a', 'b'], datasets: [{ label: 'x', data: [null, 3] }] },
+      { labels: ['a', 'b'], datasets: [{ label: 'x', data: ['1', '2'] }] },
+      { labels: ['a', 'b'], datasets: [{ label: 'x', data: [[1, 2], [3, 4]] }] },
+      { labels: [null, {}], datasets: [{ label: null, data: [1, 2] }] },
+      { labels: ['a', 'b'], datasets: [null] },
+      { labels: [], datasets: [{ label: 'x', data: [] }] },
+      { labels: ['a'], datasets: [{ label: 'x', data: [0] }] },
+      { labels: ['(a+', ')b['], datasets: [{ label: '[x', data: [1, 2] }] },
+      { labels: ['a', 'b'], datasets: [{ label: 'x', data: [1e308, 1e308] }] },
+      { value: null }, { value: '12' }, { value: 12, historical: null }, { value: 12, budget: 'x' }, { value: 12, target: null }, { value: 12, delta: -100 }, { title: 'KPI sans valeur' }
+    ];
+    // Règle appelée seule : d'autres contrôles du linter, hors de cette spec, peuvent lever sur ces
+    // formes (datasets: [null]).
+    const { checkTitleNumbers } = require(path.join(SCRIPTS, 'title-numbers.js'));
+    const bad = [];
+    for (const fd of odd) {
+      try {
+        const w = checkTitleNumbers({ title: 'Le a vend 42 de plus en 2025, soit 12 %', subtitle: 'En %', formattedData: fd, templateId: fd.labels ? 'bar-chart-vertical' : 'kpi-standard', family: fd.labels ? '01-comparaison' : '00-kpi-card', periodTokens: /(?:19|20)\d{2}/gu });
+        if (w && w.severity !== 'WARNING') bad.push(`${clip(JSON.stringify(fd), 60)} : gravité ${w.severity}`);
+      } catch (e) {
+        bad.push(`${clip(JSON.stringify(fd), 60)} : exception ${firstLine(e)}`);
+      }
+    }
+    check(bad.length === 0, `${odd.length} formes inattendues : ni exception ni erreur ${RULE}`, named(bad));
   });
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

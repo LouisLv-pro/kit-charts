@@ -344,7 +344,7 @@ function buildProof(entry, ctx) {
       errors.push(issue(e.ruleId, 'ERROR', entry, prefix + e.message, e.suggestion || 'corriger la diapositive (template, focus, labels)'));
     });
     // Deux analyses : le chiffre du titre peut venir de leur comparaison, non contrôlable graphique par graphique.
-    report.warnings.filter(w => built.length === 1 || w.ruleId !== 'TITLE_NUMBER_UNVERIFIED').forEach(w => entry.audit.push({ ruleId: w.ruleId, message: prefix + w.message, fix: w.suggestion || '' }));
+    report.warnings.filter(w => built.length === 1 || w.ruleId !== 'TITLE_NUMBER_UNVERIFIED').forEach(w => entry.audit.push({ ruleId: w.ruleId, message: prefix + w.message, fix: w.deckSuggestion || w.suggestion || '' }));
     entry.parts.push(part);
   });
   return { errors, notes };

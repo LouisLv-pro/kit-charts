@@ -903,7 +903,7 @@ function validateChartSpec(spec, options = {}) {
 
   // 5.4 TITLE_NUMBER_UNVERIFIED : un nombre du titre qu'aucun calcul simple sur les données ne donne.
   const titleNumbers = checkTitleNumbers({
-    title: shownTitle, formattedData: providedData, templateId: String(templateId || ''),
+    title: shownTitle, subtitle: layout.subtitle || spec.subtitle, formattedData: providedData, templateId: String(templateId || ''),
     family: templateMeta ? templateMeta.family : null, periodTokens: TITLE_PERIOD_TOKENS
   });
   if (titleNumbers) warnings.push(titleNumbers);
