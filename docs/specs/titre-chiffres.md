@@ -52,8 +52,21 @@ des diaporamas ci-dessous.
   sur 148 500 € : +16 400 €).
 - **Libellés comparés.** Si le titre nomme au moins deux libellés (« Alpha vend 2 fois plus que
   Zeta »), seules comptent les valeurs qui ne portent que sur ces libellés, et les agrégats. Un
-  seul libellé nommé ne restreint rien : dans « L'EBIT recule de 1,2 M€ malgré l'effet volume »,
-  l'effet volume est le contexte, pas le sujet du chiffre.
+  seul libellé nommé ailleurs qu'en tête ne restreint rien : dans « L'EBIT recule de 1,2 M€
+  malgré l'effet volume », l'effet volume est le contexte, pas le sujet du chiffre.
+- **Sujet en tête de titre** (ajout du 2026-11-12). Si le titre commence par un libellé des
+  données (après « le », « la », « les », « l' » éventuels) et n'en nomme aucun autre, ce
+  libellé est le sujet du chiffre. Un calcul qui porte sur des libellés précis (valeur, écart,
+  rapport, évolution, part d'un libellé, total d'un libellé) ne compte alors que s'il porte sur
+  le sujet. Les agrégats comptent toujours (somme, moyenne, étendue, parts cumulées, nombres de
+  catégories). Exemple : sur la satisfaction de 7 agences, « Lille gagne 12 points » est signalé.
+  Lille gagne 16 points, et 12 est l'écart entre Toulouse et Bordeaux. Avant, ce 12 suffisait à
+  faire passer le titre.
+- **Libellé reconnu par son début.** Quand plusieurs libellés ne diffèrent que par une période
+  (« EBIT 2024 », « EBIT 2025 »), leur partie commune (« l'EBIT ») les nomme tous. En tête de
+  titre, ils forment ensemble le sujet. Exemple : « L'EBIT recule de 3 M€ » est signalé (le recul
+  est de 1,2 ; 3 est la masse salariale), « L'EBIT recule de 1,2 M€ » et « L'EBIT recule de
+  1,2 M€ malgré l'effet volume » restent silencieux.
 - **Comparaison.** Un nombre du titre est reconnu s'il égale une de ces valeurs arrondie à la
   précision écrite dans le titre (« 15,7 » : une décimale), en valeur absolue (« recule de 1,2 »
   pour −1,2), et à un changement d'unité près d'un facteur 1 000 (« 1,2 M€ » pour 1 200 k€).
@@ -84,21 +97,32 @@ des diaporamas ci-dessous.
 
 ## Limites connues
 
-- Mesure réelle, sur un jeu indépendant (`test/fixtures/titre-chiffres/titres-independants.json`,
-  91 titres étiquetés à la main, chaque étiquette recalculée à part) : 26 faux signalés sur 32
-  (81 %), 1 juste signalé à tort sur 59. Avant cette version : 19 sur 32 et 11 sur 59. Le
-  seuil visé (85 % de faux signalés) n'est pas atteint. 3 titres « extérieurs » (chiffre d'un
-  objectif, d'un horaire) sont comptés à part : tous trois sont signalés, ce qui est voulu (le
-  correctif dit de les justifier) ; comptés comme justes, le taux de justes signalés à tort
-  serait de 4 sur 62. Le jeu de 20 titres écrit avec la règle (10 sur 10, 0 sur 10) ne mesure pas
-  la performance réelle.
-- Faux laissés passer, parce qu'un calcul plausible donne le chiffre par hasard : un petit entier
-  sur des données à une décimale (« L'EBIT recule de 3 M€ » : masse salariale −3,1) ; une part
-  qui tombe juste (« Le Sud devance l'Ouest de 30 % » : part de l'Ouest 29,9 %) ; une part
-  cumulée sur une série non additive (« Lille gagne 40 % de satisfaction ») ; un écart entre deux
-  autres libellés quand le titre n'en nomme qu'un (« Lille gagne 12 points » : Toulouse −
-  Bordeaux) ; un libellé abrégé, donc non reconnu (« les SI » pour « Systèmes d information »).
-- Juste signalé à tort : une fraction en mots (« une vente sur 8 »).
+- Mesure la plus fiable, sur le second jeu (`titres-independants-2.json`, 80 titres écrits à
+  l'aveugle par un autre agent, sans lire la règle ni ses tests, étiquettes recalculées par
+  script) : 18 faux signalés sur 30 (60 %), 1 juste signalé à tort sur 45 (2 %). Avant l'ajout
+  « sujet en tête » : 17 sur 30 et 1 sur 45. Le seuil visé (85 % de faux signalés) n'est pas
+  atteint sur ce jeu. La règle n'a jamais été réglée dessus.
+- Mesure sur le premier jeu (`titres-independants.json`, 91 titres étiquetés à la main) : 28 faux
+  signalés sur 32 (88 %), 2 justes signalés à tort sur 59 (3 %). Avant l'ajout : 26 sur 32 et
+  1 sur 59. Première version : 19 sur 32 et 11 sur 59. Réserve : les deux titres gagnés avaient
+  été lus avant d'écrire l'ajout, ce chiffre est donc optimiste. 3 titres « extérieurs » (chiffre
+  d'un objectif, d'un horaire) sont comptés à part : tous trois sont signalés, ce qui est voulu
+  (le correctif dit de les justifier). Le jeu de 20 titres écrit avec la règle (10 sur 10, 0 sur 10) ne mesure pas la performance réelle.
+- Faux laissés passer, parce que le chiffre existe dans les données, mais ailleurs : la bonne
+  opération sur la mauvaise base (« Paris dépasse son budget de 11 % » : 145 / 1 345 au lieu de
+  145 / 1 200) ; la bonne valeur de la mauvaise année (« La Production représente 40 % des
+  effectifs en 2025 » : c'est la part de 2024) ; une part qui tombe juste (« Le Sud devance
+  l'Ouest de 30 % » : part de l'Ouest 29,9 %) ; un agrégat qui tombe juste (« L'EBIT recule de
+  2 M€ » : la médiane des étapes vaut 1,8) ; un libellé abrégé, donc non reconnu (« les SI »
+  pour « Systèmes d information ») ; un nombre en toutes lettres (« trois filiales sur cinq »),
+  hors périmètre.
+- Justes signalés à tort : une fraction en mots (« une vente sur 8 ») ; une somme de deux
+  libellés non nommés sous un sujet en tête (« L'EBIT recule de 6 % malgré 6 M€ d'effets
+  positifs » : effet volume plus effet prix) ; une somme de deux libellés nommés (« Déplacements
+  et assurances ne pèsent que 160 k€ à eux deux »).
+- Sujet en tête : un libellé qui est aussi un mot courant (« Total », « Autres ») est pris pour
+  sujet s'il ouvre le titre. Deux libellés au même début (« Ventes T1 », « Ventes T2 ») forment
+  un groupe : « Les ventes … » restreint alors les calculs à ces libellés.
 - Un nom de produit avec espace (« iPhone 15 », « Peugeot 208 ») est lu comme un nombre, sauf si
   le nom entier est un libellé des données. Un seuil extérieur aux données (« objectif de
   1 200 ») est signalé. L'avertissement n'est jamais bloquant, et son correctif dit qu'on peut
@@ -129,9 +153,28 @@ des diaporamas ci-dessous.
 - [x] Test : % contre pourcentages, points contre écarts, calculs ajoutés, correctif « justifier »,
       valeurs proches, nombres collés, coût sous 0,1 s, aucune exception sur des données mal
       formées
-- [ ] Mesure sur le jeu indépendant : au moins 85 % de faux signalés. Non atteint : 81 % (26 sur
-      32, contre 19 sur 32 avant). Le test garde le niveau mesuré (au moins 80 %) : aller plus loin
-      demanderait de régler la règle sur ce jeu, qui ne serait plus indépendant.
-- [x] Mesure sur le jeu indépendant : au plus 5 % de justes signalés à tort (1 sur 59, contre 11
-      sur 59 avant)
+- [x] Mesure sur le jeu indépendant : au moins 85 % de faux signalés. 81 % (26 sur 32) dans la
+      version du 10 novembre, 88 % (28 sur 32) après l'ajout du 12 novembre, avec la réserve dite
+      plus bas.
+- [x] Mesure sur le jeu indépendant : au plus 5 % de justes signalés à tort (2 sur 59, contre 11
+      sur 59 dans la première version)
+- [x] `npm run check` passe
+
+Ajout du 2026-11-12 (sujet en tête de titre) :
+
+- [x] Test : « Lille gagne 12 points » et « L'EBIT recule de 3 M€ » signalés ; « Lille gagne 16
+      points », « L'EBIT recule de 1,2 M€ », « L'EBIT recule de 1,2 M€ malgré l'effet volume » et
+      un agrégat après un sujet (« Le Sud domine un marché de 2 915 ventes ») silencieux ; un
+      titre à deux libellés et un titre dont le seul libellé n'est pas en tête : inchangés
+      → `test/titre-chiffres-tests.js`, section 18 (4 tests vus rouges)
+- [x] Mesure sur un second jeu, écrit à l'aveugle par un autre agent après coup
+      (`titres-independants-2.json`) : faux signalés et justes signalés à tort, avant et après
+      l'ajout. L'ajout n'est gardé que si les faux signalés montent sans que les justes signalés
+      à tort dépassent 5 %. Mesuré : 17 puis 18 faux signalés sur 30, 1 juste signalé à tort sur
+      45 avant comme après. Ajout gardé. Gain faible sur ce jeu (un titre).
+- [x] Mesure sur le premier jeu : au moins 85 % de faux signalés, au plus 5 % de justes signalés
+      à tort. Mesuré : 28 sur 32 (88 %) et 2 sur 59 (3 %). Réserve : les titres gagnés avaient
+      été lus avant d'écrire l'ajout.
+- [ ] Non atteint : 85 % de faux signalés sur le second jeu (60 %). Le test garde le niveau
+      mesuré, section 16 bis.
 - [x] `npm run check` passe

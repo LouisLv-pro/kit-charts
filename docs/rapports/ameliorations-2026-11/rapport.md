@@ -7,18 +7,24 @@ outillage pour les agents (CLI et skill), exploration à l'écran. Dix améliora
 retenues, codées et prouvées (six le 10 novembre, quatre ensuite). Tout est sur une branche à
 part, rien n'a été poussé.
 
-| Amélioration                                         | Nature                          | Avant                                                      | Après                                                                      |
-| ---------------------------------------------------- | ------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 1. Un graphique juste par défaut                     | cognitif, esthétique            | 5 graphiques faux ou trompeurs sur 6 cas, « 0 erreur »     | 6 graphiques justes sur 6, mêmes commandes                                 |
-| 2. Une sortie reproductible                          | déterminisme                    | deux `make` identiques, deux pages différentes             | pages identiques octet pour octet                                          |
-| 3. Un contrôle de rendu plus rapide                  | vitesse                         | `check` : 1,29 s                                           | 0,96 s (26 % de moins, 10 % hors ligne)                                    |
-| 4. Un skill plus léger                               | coût en tokens                  | 2 445 tokens, 69 659 lus sur 9 cas                         | 2 324 tokens, 66 392 lus (4,7 % de moins)                                  |
-| 5. Un test d'export réparé                           | fiabilité des preuves           | `test:export` 6 sur 7                                      | 7 sur 7                                                                    |
-| 6. Une diapositive chiffre-clé lisible               | esthétique, cognitif            | chiffre de 67 px dans une carte bordée                     | chiffre de 168 px, sans carte, 3 styles                                    |
-| 7. Un chiffre faux dans un titre est signalé         | cognitif                        | aucun contrôle                                             | 26 titres faux signalés sur 32, 1 juste signalé à tort sur 59              |
-| 8. Des graphiques lisibles en salle                  | esthétique, cognitif            | graduations 22 px, valeurs 20 px                           | 24 px, 28 px en style projection                                           |
-| 9. Des evals qui jugent le vrai parcours             | fiabilité des preuves           | 6 essais réussis sur 18 (correcteurs périmés)              | 22 sur 26 à code égal, et les 4 échecs désignent un vrai défaut (point 10) |
-| 10. Un compte rendu même quand Chrome ne démarre pas | coût, fiabilité pour les agents | 22 essais réussis sur 26, 6,4 tours et 0,121 USD par essai | 25 sur 26, 4,9 tours et 0,108 USD par essai                                |
+| Amélioration                                         | Nature                          | Avant                                                      | Après                                                                         |
+| ---------------------------------------------------- | ------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| 1. Un graphique juste par défaut                     | cognitif, esthétique            | 5 graphiques faux ou trompeurs sur 6 cas, « 0 erreur »     | 6 graphiques justes sur 6, mêmes commandes                                    |
+| 2. Une sortie reproductible                          | déterminisme                    | deux `make` identiques, deux pages différentes             | pages identiques octet pour octet                                             |
+| 3. Un contrôle de rendu plus rapide                  | vitesse                         | `check` : 1,29 s                                           | 0,96 s (26 % de moins, 10 % hors ligne)                                       |
+| 4. Un skill plus léger                               | coût en tokens                  | 2 445 tokens, 69 659 lus sur 9 cas                         | 2 324 tokens, 66 392 lus (4,7 % de moins)                                     |
+| 5. Un test d'export réparé                           | fiabilité des preuves           | `test:export` 6 sur 7                                      | 7 sur 7                                                                       |
+| 6. Une diapositive chiffre-clé lisible               | esthétique, cognitif            | chiffre de 67 px dans une carte bordée                     | chiffre de 168 px, sans carte, 3 styles                                       |
+| 7. Un chiffre faux dans un titre est signalé         | cognitif                        | aucun contrôle                                             | 6 titres faux signalés sur 10 (jeu écrit à l'aveugle), 2 % de fausses alertes |
+| 8. Des graphiques lisibles en salle                  | esthétique, cognitif            | graduations 22 px, valeurs 20 px                           | 24 px, 28 px en style projection                                              |
+| 9. Des evals qui jugent le vrai parcours             | fiabilité des preuves           | 6 essais réussis sur 18 (correcteurs périmés)              | 22 sur 26 à code égal, et les 4 échecs désignent un vrai défaut (point 10)    |
+| 10. Un compte rendu même quand Chrome ne démarre pas | coût, fiabilité pour les agents | 22 essais réussis sur 26, 6,4 tours et 0,121 USD par essai | 25 sur 26, 4,9 tours et 0,108 USD par essai                                   |
+
+**Comment lire les preuves.** Chaque ligne a sa propre mesure avant et après, détaillée dans sa
+section : un compte de graphiques justes, une durée, un nombre de tokens, une taille en pixels. Le
+jeu d'eval de 13 cas, lui, ne mesure que le point 10. Il rend 22 essais réussis sur 26 avant comme
+après les points 1 à 8, parce que ses cas imposent presque tous le graphique à tracer : il ne
+peut pas voir ces gains. Ce n'est pas une preuve qu'ils existent, ni qu'ils manquent.
 
 Trois planches montrent l'avant et l'après, côte à côte : [planche.png](planche.png) (six cas de
 graphiques), [planche-diapositives.png](planche-diapositives.png) (diapositive chiffre-clé, trois
@@ -276,25 +282,44 @@ Le même titre avec « 40 » ne dit rien. Un pourcentage ne se compare qu'à un 
 « points » qu'à un écart. Un chiffre qui vient d'ailleurs (un objectif) peut être justifié dans
 le rapport.
 
-**Preuves.** Mesure sur 91 titres écrits et étiquetés à la main, à part de la règle
-(`test/fixtures/titre-chiffres/titres-independants.json`) :
+**Ajout du 12 novembre : le sujet du titre.** Quand le titre commence par un libellé des données
+(« Lille gagne 12 points »), le chiffre doit porter sur ce libellé. Avant, 12 passait : c'est
+l'écart entre Toulouse et Bordeaux. Lille gagne 16 points. De même, « l'EBIT » désigne « EBIT
+2024 » et « EBIT 2025 » : « L'EBIT recule de 3 M€ » est signalé (le recul est de 1,2).
 
-| Mesure                                      | Première version (10 nov.) | Version livrée   |
-| ------------------------------------------- | -------------------------- | ---------------- |
-| Titres faux signalés                        | 19 sur 32 (59 %)           | 26 sur 32 (81 %) |
-| Titres justes signalés à tort               | 11 sur 59 (19 %)           | 1 sur 59 (2 %)   |
-| Durée sur un grand tableau (60 × 5 valeurs) | 585 ms                     | 12 à 27 ms       |
+**Preuves.** Deux jeux de titres étiquetés à part de la règle, dans
+`test/fixtures/titre-chiffres/`. Le premier (91 titres) a servi à relire les ratés. Le second
+(80 titres) a été écrit après coup par un autre agent, qui n'a lu ni la règle ni ses tests. La
+règle n'a jamais été réglée dessus : c'est la mesure la plus fiable.
 
-- Tests : `test/titre-chiffres-tests.js`, 99 tests, vus rouges avant le code.
+| Mesure                                      | Première version (10 nov.) | Avant l'ajout    | Version livrée   |
+| ------------------------------------------- | -------------------------- | ---------------- | ---------------- |
+| Second jeu, à l'aveugle : faux signalés     | non mesuré                 | 17 sur 30 (57 %) | 18 sur 30 (60 %) |
+| Second jeu : justes signalés à tort         | non mesuré                 | 1 sur 45 (2 %)   | 1 sur 45 (2 %)   |
+| Premier jeu : faux signalés                 | 19 sur 32 (59 %)           | 26 sur 32 (81 %) | 28 sur 32 (88 %) |
+| Premier jeu : justes signalés à tort        | 11 sur 59 (19 %)           | 1 sur 59 (2 %)   | 2 sur 59 (3 %)   |
+| Durée sur un grand tableau (60 × 5 valeurs) | 585 ms                     | 12 à 27 ms       | inchangée        |
+
+- Tests : `test/titre-chiffres-tests.js`, 114 tests. Ceux de l'ajout ont été vus rouges avant
+  le code (4 échecs), et les deux mesures sont rejouées à chaque `npm test`.
 - Aucun avertissement nouveau sur les titres justes des fixtures et des cas d'eval.
 
 **Limites.**
 
-- La cible que je m'étais fixée, 85 % de titres faux signalés, n'est pas atteinte (81 %). Les
-  6 faux restants égalent par hasard un autre calcul plausible. Exemple : « Le Sud devance
-  l'Ouest de 30 % » alors que 30 % est la part de l'Ouest. Je n'ai pas réglé la règle sur ce jeu
-  pour gagner les points manquants : il ne mesurerait plus rien.
-- Le titre juste encore signalé à tort : « Le Nord ne fait qu'une vente sur 8 » (fraction en mots).
+- Le chiffre à retenir est celui du second jeu : la règle signale 6 titres faux sur 10. La cible
+  que je m'étais fixée, 85 %, n'y est pas atteinte. Les 88 % du premier jeu sont optimistes :
+  les deux titres gagnés par l'ajout avaient été lus avant de l'écrire.
+- L'ajout du 12 novembre rapporte peu sur le second jeu : un titre faux de plus (« Marseille
+  perd 5 points de satisfaction »), aucune fausse alerte de plus. Il est gardé parce qu'il
+  remplit le critère écrit avant la mesure, pas parce qu'il change la donne.
+- Ce qui échappe encore, sur le second jeu : un chiffre qui existe dans les données, mais
+  ailleurs. Exemples : « Paris dépasse son budget de 11 % » (l'écart divisé par le réel au lieu
+  du budget, qui donne 12 %), « La Production représente 40 % des effectifs en 2025 » (c'est la
+  part de 2024). La règle vérifie qu'un chiffre se retrouve, pas qu'il répond à la phrase.
+- Titres justes signalés à tort : « Le Nord ne fait qu'une vente sur 8 » (fraction en mots),
+  « L'EBIT recule de 6 % malgré 6 M€ d'effets positifs » (somme de deux effets non nommés,
+  nouvelle fausse alerte de l'ajout), « Déplacements et assurances ne pèsent que 160 k€ à eux
+  deux ».
 - 3 titres citent un chiffre extérieur aux données (objectif, horaire). Ils sont signalés, ce
   qui est voulu, et comptés à part. Comptés comme justes, le taux d'erreur serait de 4 sur 62.
 - La valeur proche proposée n'est pas toujours la plus parlante. Une diapositive à deux
@@ -517,17 +542,17 @@ utilisé. Non vérifié sur un Linux à plusieurs comptes ni sous Windows.
 
 Relancées le 12 novembre sur le code livré, dans le worktree, après le dernier changement :
 
-| Commande              | Résultat                                                                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run check`       | format, lint (0 erreur), typage et tests verts                                                                                        |
-| `npm test`            | intégration 118, parcours `make` 40, justesse 43, titre 99, reproductible 6, pool 20, diaporama 205, 584 snapshots, 2 bancs de tokens |
-| `npm run test:render` | 73 pages rendues sur 73                                                                                                               |
-| `npm run test:deck`   | 440 sur 440, 207 sur 207 (chiffre-clé), 98 sur 98 (textes des graphiques)                                                             |
-| `npm run test:export` | 7 sur 7                                                                                                                               |
-| `npm run test:narrow` | 15 sur 15                                                                                                                             |
-| `npm run test:cli`    | conforme                                                                                                                              |
+| Commande              | Résultat                                                                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`       | format, lint (0 erreur), typage et tests verts                                                                                         |
+| `npm test`            | intégration 118, parcours `make` 40, justesse 43, titre 114, reproductible 6, pool 20, diaporama 205, 584 snapshots, 2 bancs de tokens |
+| `npm run test:render` | 73 pages rendues sur 73                                                                                                                |
+| `npm run test:deck`   | 440 sur 440, 207 sur 207 (chiffre-clé), 98 sur 98 (textes des graphiques)                                                              |
+| `npm run test:export` | 7 sur 7                                                                                                                                |
+| `npm run test:narrow` | 15 sur 15                                                                                                                              |
+| `npm run test:cli`    | conforme                                                                                                                               |
 
-476 tests ont été ajoutés (43, 99, 6, 20, 207, 98 et 3). Les tests existants du diaporama n'ont pas
+491 tests ont été ajoutés (43, 114, 6, 20, 207, 98 et 3). Les tests existants du diaporama n'ont pas
 changé de résultat.
 
 ## Limites et points non prouvés
@@ -536,8 +561,11 @@ changé de résultat.
   quelle que soit la version. Le point 10 corrige la réponse du kit à cette panne, pas la panne.
 - Les evals du 12 novembre comptent 2 essais par cas. Elles montrent des tendances, pas des
   écarts sûrs cas par cas.
-- La règle du chiffre du titre signale 81 % des titres faux du jeu indépendant. La cible de 85 %
-  n'est pas atteinte (point 7).
+- La règle du chiffre du titre signale 60 % des titres faux du jeu écrit à l'aveugle (88 % sur
+  le premier jeu, chiffre optimiste). La cible de 85 % n'est pas atteinte (point 7).
+- Les points 1 à 8 ne sont pas mesurés par le jeu d'eval de 13 cas, qui rend le même score avant
+  et après. Leur preuve est la mesure propre à chaque point, et les essais sur quatre demandes
+  libres (3 livrables justes sur 12, puis 12 sur 12, avec la réserve dite en tête).
 - Petits écrans (390 px) : libellés coupés sur les barres horizontales et le pont. Vu sur
   l'« après », non comparé à l'« avant ».
 - Quatre templates (`bar-target-overlay`, `pareto-chart`, `stacked-total-line`,
@@ -571,8 +599,10 @@ le Nord de 290 ventes » de la fixture `complet` était faux. Il est juste : 410
 4. **Correcteurs d'eval encore fragiles.** Ils lisent la trace de l'agent par motifs de texte.
    Un agent qui passe par une variable (`$KC make`) ou qui coupe la sortie (`| tail`) peut
    échouer à tort.
-5. **Règle du chiffre du titre** : lire les fractions en mots (« une vente sur 8 »), reconnaître
-   un libellé abrégé, contrôler une diapositive à deux graphiques.
+5. **Règle du chiffre du titre** : vérifier que le chiffre répond à la phrase (bonne base d'un
+   pourcentage, bonne année), lire les fractions et les nombres en mots (« une vente sur 8 »,
+   « trois filiales sur cinq »), reconnaître un libellé abrégé, contrôler une diapositive à deux
+   graphiques. C'est le plus gros gain restant : 12 titres faux sur 30 passent encore.
 6. **Tailles de texte écrites en dur** dans quelques templates (courbes multiples, radar, totaux
    des barres empilées) : à passer par le plancher du style.
 7. **`describe-deck`** liste 35 codes d'erreur sans les seuils qui éviteraient la correction.
@@ -589,6 +619,7 @@ le Nord de 290 ventes » de la fixture `complet` était faux. Il est juste : 410
   (3,07, 3,15 et 2,81 USD de coût agent).
 - Sous-agents : 4 audits (3 Opus, 1 Haiku), des écritures de tests, implémentations, correctifs
   et relectures confiés à Opus pour chaque point, des captures et vérifications au navigateur
-  confiées à Haiku.
+  confiées à Haiku. Pour l'ajout du 12 novembre au point 7 : trois sous-agents Opus (second jeu
+  de titres, tests, code), environ 270 000 tokens.
 - Le passage du contexte à 1 M n'a pas pu être fait par la session elle-même : l'application
   réserve ce choix au menu des modèles.

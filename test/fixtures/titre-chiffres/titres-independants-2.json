@@ -1,0 +1,524 @@
+{
+  "description": "Second jeu de titres écrit à l'aveugle, sans lire la règle du chiffre du titre, ses tests, sa spec, le premier jeu ni les rapports, et sans lancer le kit. Trois fichiers de données neufs (jeu2/effectifs-services, jeu2/conversion-canaux, jeu2/couts-postes) et les fichiers existants de titre-chiffres et de justesse. Chaque titre est écrit comme un agent IA l'écrirait. Étiquettes : juste quand chaque nombre se déduit des données à la précision écrite (arrondi au plus proche ; près de, plus de, environ tolèrent 5 %) ; faux quand au moins un nombre ne s'en déduit pas ; exterieur quand le nombre vient d'ailleurs (objectif, cible, plafond). Les seuils de comptage (« dépassent 100 salariés ») sont choisis par l'auteur du titre : seul le compte est vérifié. Chaque étiquette a été recalculée par un script Node puis relue une seconde fois.",
+  "titres": [
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "La R&D gagne 17 postes en un an",
+      "sousTitre": "Nombre de salariés par service",
+      "etiquette": "juste",
+      "raison": "R&D : 104 - 87 = 17."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "Les effectifs de la R&D progressent de 20 % en 2025",
+      "etiquette": "juste",
+      "raison": "(104 - 87) / 87 = 19,54 %, arrondi à 20 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "La R&D progresse de 16 % en 2025",
+      "etiquette": "faux",
+      "raison": "Évolution calculée sur la mauvaise base : 17 / 104 = 16,35 %. La bonne évolution est 17 / 87 = 19,54 %, soit 20 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "La Production perd 22 personnes entre 2024 et 2025",
+      "etiquette": "juste",
+      "raison": "Production : 296 - 318 = -22."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "La part de la Production dans l'effectif recule de 4 % en un an",
+      "etiquette": "faux",
+      "raison": "Confusion entre % et points. Part 2024 : 318 / 801 = 39,70 % ; part 2025 : 296 / 824 = 35,92 %. Recul de 3,78 points (4 points), soit -9,5 % en relatif. Écrire 4 % est faux."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "L'entreprise compte 824 salariés en 2025",
+      "etiquette": "juste",
+      "raison": "157 + 296 + 104 + 71 + 133 + 27 + 36 = 824."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "L'effectif total atteint 842 salariés en 2025",
+      "etiquette": "faux",
+      "raison": "Total mal additionné (chiffres inversés) : le total 2025 est 824."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "La Production pèse 36 % des effectifs en 2025",
+      "etiquette": "juste",
+      "raison": "296 / 824 = 35,92 %, arrondi à 36 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "La Production représente 40 % des effectifs en 2025",
+      "etiquette": "faux",
+      "raison": "Chiffre lu sur la mauvaise année : 40 % est la part de 2024 (318 / 801 = 39,70 %). En 2025, 296 / 824 = 35,92 %, soit 36 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "L'effectif total gagne 23 personnes, soit +2,9 %",
+      "etiquette": "juste",
+      "raison": "Total 2024 = 801, total 2025 = 824. 824 - 801 = 23 ; 23 / 801 = 2,87 %, arrondi à 2,9 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "Quatre services sur sept dépassent 100 salariés en 2025",
+      "etiquette": "juste",
+      "raison": "Sept services. Au-dessus de 100 en 2025 : Production 296, Commercial 157, Logistique 133, R&D 104, soit 4."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "Six services sur sept renforcent leurs équipes en 2025",
+      "etiquette": "faux",
+      "raison": "Mauvais comptage : progressent Commercial (+15), R&D (+17), Support client (+8), Logistique (+4), Ressources humaines (+3), soit 5. Production (-22) et Finance (-2) reculent."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "Le Support client gagne 12 postes en 2025",
+      "etiquette": "faux",
+      "raison": "Support client : 71 - 63 = 8 postes. Le 12 vient de l'évolution en % (8 / 63 = 12,70 %) prise pour un nombre de postes."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "La taille moyenne d'un service passe de 114 à 118 salariés",
+      "etiquette": "juste",
+      "raison": "Moyenne 2024 : 801 / 7 = 114,43, soit 114. Moyenne 2025 : 824 / 7 = 117,71, soit 118."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "Le Commercial reste sous l'objectif de 170 commerciaux fixé pour 2025",
+      "etiquette": "exterieur",
+      "raison": "170 est un objectif, absent des données (Commercial 2025 = 157)."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/effectifs-services.csv",
+      "titre": "Après la R&D, le Support client affiche la plus forte hausse : +13 %",
+      "etiquette": "juste",
+      "raison": "Évolutions : R&D 19,54 %, Support client 12,70 %, Ressources humaines 12,50 %, Commercial 10,56 %. Support client deuxième, 12,70 % arrondi à 13 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/conversion-canaux.csv",
+      "titre": "L'e-mail convertit à 4,7 %, le meilleur taux de tous les canaux",
+      "sousTitre": "Taux de conversion, en %",
+      "polarite": "HIGHER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "E-mail = 4,7, valeur maximale."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/conversion-canaux.csv",
+      "titre": "L'e-mail convertit 3,4 points de plus que les réseaux sociaux",
+      "sousTitre": "Taux de conversion, en %",
+      "etiquette": "juste",
+      "raison": "4,7 - 1,3 = 3,4 points."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/conversion-canaux.csv",
+      "titre": "L'e-mail convertit 3,6 fois mieux que les réseaux sociaux",
+      "sousTitre": "Taux de conversion, en %",
+      "etiquette": "juste",
+      "raison": "4,7 / 1,3 = 3,615, arrondi à 3,6."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/conversion-canaux.csv",
+      "titre": "La recherche payante convertit près de deux fois mieux que l'affiliation",
+      "sousTitre": "Taux de conversion, en %",
+      "etiquette": "faux",
+      "raison": "Arrondi trop généreux : 3,8 / 2,1 = 1,81. L'écart à 2 est de 10,5 %, au-delà des 5 % tolérés par « près de »."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/conversion-canaux.csv",
+      "titre": "Le taux moyen des six canaux s'établit à 2,95 %",
+      "sousTitre": "Taux de conversion, en %",
+      "etiquette": "juste",
+      "raison": "Six canaux. (3,8 + 2,6 + 4,7 + 1,3 + 2,1 + 3,2) / 6 = 17,7 / 6 = 2,95."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/conversion-canaux.csv",
+      "titre": "Le taux moyen des canaux atteint 3,2 %",
+      "sousTitre": "Taux de conversion, en %",
+      "etiquette": "faux",
+      "raison": "Chiffre lu sur une autre ligne : 3,2 est l'accès direct. La moyenne est 2,95, soit 3,0 à une décimale."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/conversion-canaux.csv",
+      "titre": "Trois canaux sur six convertissent au-delà de 3 %",
+      "sousTitre": "Taux de conversion, en %",
+      "etiquette": "juste",
+      "raison": "Six canaux. Au-dessus de 3 : e-mail 4,7, recherche payante 3,8, accès direct 3,2, soit 3."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/conversion-canaux.csv",
+      "titre": "Quatre canaux dépassent 2,5 % de conversion",
+      "sousTitre": "Taux de conversion, en %",
+      "etiquette": "juste",
+      "raison": "Au-dessus de 2,5 : 4,7, 3,8, 3,2, 2,6, soit 4."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/conversion-canaux.csv",
+      "titre": "Deux canaux sur six dépassent 4 % de conversion",
+      "sousTitre": "Taux de conversion, en %",
+      "etiquette": "faux",
+      "raison": "Mauvais comptage : seul l'e-mail (4,7) dépasse 4. La recherche payante est à 3,8."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/conversion-canaux.csv",
+      "titre": "Les réseaux sociaux restent sous la cible de 2 % fixée par le marketing",
+      "sousTitre": "Taux de conversion, en %",
+      "etiquette": "exterieur",
+      "raison": "2 % est une cible, absente des données (réseaux sociaux = 1,3)."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/conversion-canaux.csv",
+      "titre": "Le référencement naturel convertit deux fois mieux que les réseaux sociaux",
+      "sousTitre": "Taux de conversion, en %",
+      "etiquette": "juste",
+      "raison": "2,6 / 1,3 = 2,0."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/conversion-canaux.csv",
+      "titre": "La recherche payante convertit 1,4 point de plus que le référencement naturel",
+      "sousTitre": "Taux de conversion, en %",
+      "etiquette": "faux",
+      "raison": "Mauvais calcul : 3,8 - 2,6 = 1,2 point."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/conversion-canaux.csv",
+      "titre": "L'e-mail devance la recherche payante de 1,5 point",
+      "sousTitre": "Taux de conversion, en %",
+      "etiquette": "faux",
+      "raison": "Mauvaise paire : 4,7 - 3,8 = 0,9 point. Le 1,5 est l'écart entre e-mail et accès direct (4,7 - 3,2)."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/couts-postes.csv",
+      "titre": "Les salaires pèsent 48 % des coûts",
+      "sousTitre": "Coûts par poste, en k€",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "Total = 3 870. 1 847 / 3 870 = 47,73 %, arrondi à 48 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/couts-postes.csv",
+      "titre": "Les salaires absorbent 52 % des coûts",
+      "sousTitre": "Coûts par poste, en k€",
+      "etiquette": "faux",
+      "raison": "Chiffre inventé : 1 847 / 3 870 = 47,73 %, soit 48 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/couts-postes.csv",
+      "titre": "Les coûts atteignent 3,9 M€ au total",
+      "sousTitre": "Coûts par poste, en k€",
+      "etiquette": "juste",
+      "raison": "1 847 + 593 + 412 + 354 + 268 + 236 + 87 + 73 = 3 870 k€ = 3,87 M€, arrondi à 3,9 M€."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/couts-postes.csv",
+      "titre": "Les coûts totaux s'élèvent à 3,7 M€",
+      "sousTitre": "Coûts par poste, en k€",
+      "etiquette": "faux",
+      "raison": "Total mal additionné : 3 870 k€, soit 3,9 M€."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/couts-postes.csv",
+      "titre": "Les salaires coûtent trois fois plus que la sous-traitance",
+      "sousTitre": "Coûts par poste, en k€",
+      "etiquette": "juste",
+      "raison": "1 847 / 593 = 3,11, arrondi à 3."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/couts-postes.csv",
+      "titre": "Les salaires coûtent 3,5 fois la sous-traitance",
+      "sousTitre": "Coûts par poste, en k€",
+      "etiquette": "faux",
+      "raison": "Mauvais calcul : 1 847 / 593 = 3,11, soit 3,1."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/couts-postes.csv",
+      "titre": "Les trois premiers postes concentrent 74 % des coûts",
+      "sousTitre": "Coûts par poste, en k€",
+      "etiquette": "juste",
+      "raison": "1 847 + 593 + 412 = 2 852 ; 2 852 / 3 870 = 73,70 %, arrondi à 74 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/couts-postes.csv",
+      "titre": "Les deux premiers postes concentrent 70 % des coûts",
+      "sousTitre": "Coûts par poste, en k€",
+      "etiquette": "faux",
+      "raison": "1 847 + 593 = 2 440 ; 2 440 / 3 870 = 63,05 %, soit 63 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/couts-postes.csv",
+      "titre": "Déplacements et assurances ne pèsent que 160 k€ à eux deux",
+      "sousTitre": "Coûts par poste, en k€",
+      "etiquette": "juste",
+      "raison": "87 + 73 = 160."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/couts-postes.csv",
+      "titre": "Les loyers dépassent le plafond de 400 k€ voté au budget",
+      "sousTitre": "Coûts par poste, en k€",
+      "etiquette": "exterieur",
+      "raison": "400 k€ est un plafond budgétaire, absent des données (loyers = 412)."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/couts-postes.csv",
+      "titre": "Le coût moyen par poste s'élève à 484 k€",
+      "sousTitre": "Coûts par poste, en k€",
+      "etiquette": "juste",
+      "raison": "3 870 / 8 = 483,75, arrondi à 484."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/couts-postes.csv",
+      "titre": "Le coût moyen par poste ressort à 553 k€",
+      "sousTitre": "Coûts par poste, en k€",
+      "etiquette": "faux",
+      "raison": "Mauvais dénominateur : 3 870 / 7 = 552,86. Il y a huit postes : 3 870 / 8 = 483,75, soit 484."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/jeu2/couts-postes.csv",
+      "titre": "Quatre postes sur huit coûtent moins de 300 k€",
+      "sousTitre": "Coûts par poste, en k€",
+      "etiquette": "juste",
+      "raison": "Huit postes. Sous 300 : énergie 268, informatique 236, déplacements 87, assurances 73, soit 4."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ventes-region.csv",
+      "titre": "Le Sud réalise 37 % des ventes, loin devant le Nord",
+      "etiquette": "juste",
+      "raison": "Total = 355 + 1 080 + 610 + 870 = 2 915. 1 080 / 2 915 = 37,05 %, arrondi à 37 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ventes-region.csv",
+      "titre": "Le Sud vend trois fois plus que le Nord",
+      "etiquette": "juste",
+      "raison": "1 080 / 355 = 3,04, arrondi à 3."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ventes-region.csv",
+      "titre": "L'Ouest vend 310 de moins que le Sud",
+      "etiquette": "faux",
+      "raison": "Mauvais calcul : 1 080 - 870 = 210."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ca-agences.csv",
+      "titre": "Lyon génère près de deux fois le CA de Nice",
+      "etiquette": "juste",
+      "raison": "1 240 / 640 = 1,94, à 3,1 % de 2 : dans la tolérance de 5 % de « près de »."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ca-agences.csv",
+      "titre": "Lyon dépasse Lille de 360 k€",
+      "etiquette": "faux",
+      "raison": "Mauvais calcul : 1 240 - 980 = 260."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ca-agences.csv",
+      "titre": "Le réseau totalise 2,86 M€ de chiffre d'affaires",
+      "etiquette": "juste",
+      "raison": "1 240 + 980 + 640 = 2 860 k€ = 2,86 M€."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ca-mensuel.csv",
+      "titre": "Le CA progresse de 12 % entre janvier et juin",
+      "polarite": "HIGHER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "(281 - 250) / 250 = 12,4 %, arrondi à 12 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ca-mensuel.csv",
+      "titre": "Le CA progresse de 11 % de janvier à juin",
+      "etiquette": "faux",
+      "raison": "Évolution calculée sur la mauvaise base : 31 / 281 = 11,03 %. Sur la base de janvier : 31 / 250 = 12,4 %, soit 12 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ca-mensuel.csv",
+      "titre": "Seul avril recule, de 4 k€ par rapport à mars",
+      "etiquette": "juste",
+      "raison": "Écarts mensuels : +4, +9, -4, +11, +11. Seul avril baisse : 259 - 263 = -4."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ca-mensuel.csv",
+      "titre": "Le premier semestre cumule 1,6 M€ de CA",
+      "etiquette": "juste",
+      "raison": "250 + 254 + 263 + 259 + 270 + 281 = 1 577 k€ = 1,577 M€, arrondi à 1,6 M€."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ca-mensuel.csv",
+      "titre": "Juin bat le record du semestre à 291 k€",
+      "etiquette": "faux",
+      "raison": "Chiffre inventé : juin = 281."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/budget-realise.csv",
+      "titre": "Paris dépasse son budget de 145 k€",
+      "polarite": "LOWER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "1 345 - 1 200 = 145."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/budget-realise.csv",
+      "titre": "Paris dépasse son budget de 11 %",
+      "etiquette": "faux",
+      "raison": "Mauvaise base : 145 / 1 345 = 10,78 %. Par rapport au budget : 145 / 1 200 = 12,08 %, soit 12 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/budget-realise.csv",
+      "titre": "Lyon reste 5 % sous son budget",
+      "etiquette": "juste",
+      "raison": "(815 - 860) / 860 = -5,23 %, arrondi à 5 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/budget-realise.csv",
+      "titre": "Au total, le réalisé dépasse le budget de 262 k€",
+      "etiquette": "faux",
+      "raison": "Total mal additionné : réalisé 2 862, budget 2 700, écart 162."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/resultats-filiales.csv",
+      "titre": "Le groupe dégage 900 k€ de résultat malgré deux filiales en perte",
+      "etiquette": "juste",
+      "raison": "900 - 800 + 700 - 1 000 + 1 100 = 900. En perte : Lyon et Nantes, soit 2."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/resultats-filiales.csv",
+      "titre": "Trois filiales sur cinq sont en perte",
+      "etiquette": "faux",
+      "raison": "Mauvais comptage : seules Lyon (-800) et Nantes (-1 000) sont négatives, soit 2 sur 5."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/resultats-filiales.csv",
+      "titre": "Rennes et Nantes s'opposent : 2,1 M€ d'écart",
+      "etiquette": "juste",
+      "raison": "1 100 - (-1 000) = 2 100 k€ = 2,1 M€."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/livraisons-zones.csv",
+      "titre": "La zone 12 assure 40 % des livraisons",
+      "etiquette": "juste",
+      "raison": "Total = 340 + 410 + 275 = 1 025. 410 / 1 025 = 40,0 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/livraisons-zones.csv",
+      "titre": "La zone 7 livre 35 colis de moins que la zone 51",
+      "etiquette": "faux",
+      "raison": "Mauvais calcul : 340 - 275 = 65."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ventes-marques.csv",
+      "titre": "Alpha capte 27 % des ventes",
+      "etiquette": "juste",
+      "raison": "Total = 1 000. 270 / 1 000 = 27 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ventes-marques.csv",
+      "titre": "Alpha vend 4,5 fois plus que Zeta",
+      "etiquette": "juste",
+      "raison": "270 / 60 = 4,5."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ventes-marques.csv",
+      "titre": "Les trois premières marques font 70 % des ventes",
+      "etiquette": "faux",
+      "raison": "Arrondi trop généreux : (270 + 215 + 190) / 1 000 = 67,5 %, soit 68 %."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/ventes-marques.csv",
+      "titre": "Alpha et Beta franchissent le seuil de référencement de 200 ventes",
+      "etiquette": "exterieur",
+      "raison": "200 est un seuil commercial, absent des données (Alpha 270, Beta 215)."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/commandes-boutiques.csv",
+      "titre": "La boutique de la Gare prend 117 commandes de plus que le Centre",
+      "etiquette": "juste",
+      "raison": "291 - 174 = 117."
+    },
+    {
+      "donnees": "test/fixtures/titre-chiffres/commandes-boutiques.csv",
+      "titre": "La Gare réalise 45 % des commandes",
+      "etiquette": "faux",
+      "raison": "Total = 291 + 174 + 236 = 701. 291 / 701 = 41,51 %, soit 42 %."
+    },
+    {
+      "donnees": "test/fixtures/justesse/satisfaction.csv",
+      "titre": "Lille gagne 16 points de satisfaction en deux ans",
+      "polarite": "HIGHER_IS_BETTER",
+      "etiquette": "juste",
+      "raison": "84 - 68 = 16 points, de 2023 à 2025."
+    },
+    {
+      "donnees": "test/fixtures/justesse/satisfaction.csv",
+      "titre": "La satisfaction moyenne passe de 72 à 77",
+      "etiquette": "juste",
+      "raison": "Moyenne 2023 : 505 / 7 = 72,14, soit 72. Moyenne 2025 : 541 / 7 = 77,29, soit 77."
+    },
+    {
+      "donnees": "test/fixtures/justesse/satisfaction.csv",
+      "titre": "Marseille perd 5 points de satisfaction",
+      "etiquette": "faux",
+      "raison": "Mauvais calcul : 70 - 74 = -4 points."
+    },
+    {
+      "donnees": "test/fixtures/justesse/satisfaction.csv",
+      "titre": "Cinq agences sur sept progressent depuis 2023",
+      "etiquette": "juste",
+      "raison": "Sept agences. Hausse : Lille +16, Lyon +9, Strasbourg +9, Toulouse +1, Bordeaux +8, soit 5. Nantes -3 et Marseille -4."
+    },
+    {
+      "donnees": "test/fixtures/justesse/satisfaction.csv",
+      "titre": "Lille et Lyon dépassent la note cible de 80 en 2025",
+      "etiquette": "exterieur",
+      "raison": "80 est une note cible, absente des données (Lille 84, Lyon 81)."
+    },
+    {
+      "donnees": "test/fixtures/justesse/ebit.csv",
+      "titre": "L'EBIT recule de 1,2 M€ en 2025",
+      "sousTitre": "En M€",
+      "etiquette": "juste",
+      "raison": "17,4 - 18,6 = -1,2."
+    },
+    {
+      "donnees": "test/fixtures/justesse/ebit.csv",
+      "titre": "L'EBIT recule de 6,9 % en 2025",
+      "sousTitre": "En M€",
+      "etiquette": "faux",
+      "raison": "Mauvaise base : 1,2 / 17,4 = 6,90 %. Sur la base 2024 : 1,2 / 18,6 = 6,45 %, soit 6,5 %."
+    },
+    {
+      "donnees": "test/fixtures/justesse/ebit.csv",
+      "titre": "La masse salariale coûte 3,1 M€, le plus lourd des vents contraires",
+      "sousTitre": "En M€",
+      "etiquette": "juste",
+      "raison": "Effets négatifs : -2,7, -3,1, -1,4. Le plus fort est la masse salariale, 3,1."
+    },
+    {
+      "donnees": "test/fixtures/justesse/ebit.csv",
+      "titre": "Les hausses de coûts amputent l'EBIT de 6,2 M€",
+      "sousTitre": "En M€",
+      "etiquette": "faux",
+      "raison": "Total mal additionné : 2,7 + 3,1 + 1,4 = 7,2."
+    },
+    {
+      "donnees": "test/fixtures/justesse/ecarts-budget.csv",
+      "titre": "Les systèmes d'information dépassent leur budget de 15,7 %",
+      "sousTitre": "Écart au budget, en %",
+      "etiquette": "juste",
+      "raison": "Systèmes d information = 15,7."
+    },
+    {
+      "donnees": "test/fixtures/justesse/ecarts-budget.csv",
+      "titre": "Le service client reste 15,7 % sous son budget",
+      "sousTitre": "Écart au budget, en %",
+      "etiquette": "faux",
+      "raison": "Chiffre lu sur une autre ligne : 15,7 est l'écart des systèmes d'information. Service client = -12,5."
+    },
+    {
+      "donnees": "test/fixtures/justesse/ecarts-budget.csv",
+      "titre": "Quatre services sur sept dépassent leur budget",
+      "sousTitre": "Écart au budget, en %",
+      "etiquette": "juste",
+      "raison": "Sept services. Écarts positifs : 8,3, 2,2, 15,7, 5,4, soit 4."
+    }
+  ]
+}

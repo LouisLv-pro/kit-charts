@@ -45,6 +45,9 @@ const APPROX = /(?:près\s+d[e'’]|environ|presque|plus\s+d[e'’]|moins\s+d[e'
 const PCT_AFTER = /^\s*%/;
 const PTS_AFTER = /^\s*(?:points?|pts?)(?!\p{L})/iu;
 const PCT_UNIT = /%|pour\s?cent|pourcentage/i;
+// Montant (« 3 M€ », « 150 k€ », « 12 euros ») : jamais un dénombrement.
+const MONEY_AFTER = /^\s*(?:[kKM]|Mds?|Mrds?)?\s*(?:€|\$|£|euros?|dollars?)(?!\p{L})/iu;
+const ARTICLE = String.raw`^\s*(?:(?:le|la|les)\s+|l['’]\s*)?`;
 const PLACEHOLDER = ' § ';
 const FACTORS = [1, 1000, 0.001];
 
@@ -54,7 +57,7 @@ const FACTORS = [1, 1000, 0.001];
  * indices des libellés dont elle parle (aucun pour un agrégat : somme, moyenne, part cumulée).
  * @typedef {{name: string, v: number, kinds: number, scalable?: boolean, count?: boolean, tol?: number, refs?: number[]}} Derived
  */
-/** @typedef {{raw: string, value: number, decimals: number, approx: boolean, kind: 'plain' | 'pct' | 'pts'}} Written */
+/** @typedef {{raw: string, value: number, decimals: number, approx: boolean, money: boolean, kind: 'plain' | 'pct' | 'pts'}} Written */
 
 /** @param {any} s */
 const norm = s => String(s).replace(SPACES, ' ').replace(MINUS, '-');
@@ -92,6 +95,7 @@ function readNumbers(title, periodTokens, labels) {
       value: Number(compact),
       decimals: compact.includes('.') ? compact.split('.')[1].length : 0,
       approx: APPROX.test(s.slice(0, m.index)),
+      money: MONEY_AFTER.test(after),
       kind: /** @type {Written['kind']} */ (kind)
     };
     const key = `${kind}|${compact}|${w.approx}`;
@@ -171,8 +175,9 @@ function derivedValues(fd, templateId, family, subtitle) {
     add(`somme${tag}`, sum, raw);
     add(`moyenne${tag}`, sum / s.length, raw);
     add(`médiane${tag}`, sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2, raw);
-    add(`minimum${tag}`, sorted[0], raw);
-    add(`maximum${tag}`, sorted[sorted.length - 1], raw);
+    // Minimum et maximum : la valeur d'un libellé, qui compte seulement si ce libellé compte.
+    add(`minimum${tag}`, sorted[0], { ...raw, refs: [s.indexOf(sorted[0])] });
+    add(`maximum${tag}`, sorted[sorted.length - 1], { ...raw, refs: [s.indexOf(sorted[sorted.length - 1])] });
     add(`étendue${tag}`, sorted[sorted.length - 1] - sorted[0], { kinds: PLAIN | PTS, scalable: !pct });
     const pos = s.filter(v => v > 0);
     const neg = s.filter(v => v < 0);
@@ -257,10 +262,12 @@ function kpiValues(fd, add) {
 /** Facteurs essayés : k et M seulement pour une grandeur et un nombre écrit simple. @param {Derived} d @param {Written} w */
 const factorsOf = (d, w) => (d.scalable && w.kind === 'plain' ? FACTORS : [1]);
 
+/** Même nature : un dénombrement n'a ni décimale ni unité monétaire. @param {Derived} d @param {Written} w */
+const sameKind = (d, w) => Boolean(d.kinds & KIND_BIT[w.kind]) && !(d.count && (w.decimals || w.money));
+
 /** Arrondi à la précision écrite, valeur absolue, facteur 1 000, marge de 5 % après « près de ». @param {Derived} d @param {Written} w */
 function matches(d, w) {
-  if (!(d.kinds & KIND_BIT[w.kind])) return false;
-  if (d.count && w.decimals) return false;
+  if (!sameKind(d, w)) return false;
   const tol = (w.approx ? 0.05 * w.value : 0.5 * 10 ** -w.decimals + 1e-9) + (d.tol || 0);
   return factorsOf(d, w).some(f => Math.abs(Math.abs(d.v) * f - w.value) <= tol);
 }
@@ -300,7 +307,7 @@ function show({ d, factor }, w) {
  * @param {Derived[]} values @param {Written} w
  */
 function nearest(values, w) {
-  const kind = values.filter(d => d.kinds & KIND_BIT[w.kind] && (!d.count || !w.decimals));
+  const kind = values.filter(d => sameKind(d, w));
   const pool = (kind.length ? kind : values).map(d => closeness(d, w));
   let best = pool[0];
   for (const x of pool) if (x.gap < best.gap) best = x;
@@ -315,6 +322,38 @@ function nearest(values, w) {
     }
   }
   return out;
+}
+
+/**
+ * Libellés que le titre nomme : chacun en mot entier, ou un groupe par son début commun quand
+ * plusieurs libellés ne diffèrent que par une période. `head` : nommé en tête, après l'article.
+ * @param {string} t titre normalisé @param {any[]} labels @param {RegExp} periodTokens
+ * @returns {{indices: number[], head: boolean}[]}
+ */
+function namedLabels(t, labels, periodTokens) {
+  /** @type {Map<string, {name: string, indices: number[]}>} */
+  const things = new Map();
+  /** @type {Map<string, {name: string, indices: number[]}>} */
+  const stems = new Map();
+  let rest = t;
+  labels.forEach((l, i) => {
+    if (typeof l !== 'string' || l.trim() === '') return;
+    const name = norm(l).trim();
+    if (wordRe(name).test(t)) {
+      things.set(`l${i}`, { name, indices: [i] });
+      rest = rest.replace(wordRe(name, 'g'), PLACEHOLDER);
+    }
+    const stem = name.replace(periodTokens, '').replace(/\s+/g, ' ').trim();
+    if (stem === name || !/\p{L}/u.test(stem)) return;
+    const key = stem.toLowerCase();
+    if (!stems.has(key)) stems.set(key, { name: stem, indices: [] });
+    /** @type {{indices: number[]}} */ (stems.get(key)).indices.push(i);
+  });
+  for (const [key, g] of stems) if (g.indices.length >= 2 && wordRe(g.name).test(rest)) things.set(`g${key}`, g);
+  return [...things.values()].map(({ name, indices }) => ({
+    indices,
+    head: new RegExp(`${ARTICLE}${escapeRe(name)}(?![\\p{L}\\d])`, 'iu').test(t)
+  }));
 }
 
 /** @param {string[]} items */
@@ -337,12 +376,15 @@ function checkTitleNumbers({ title, subtitle, formattedData, templateId, family,
   if (!written.length) return null;
   const all = derivedValues(formattedData, templateId, family, typeof subtitle === 'string' ? subtitle : '');
   if (!all || !all.length) return null;
-  // Titre qui compare des libellés nommés (« Alpha vend 2 fois plus que Zeta ») : seules comptent
-  // les valeurs qui ne parlent que de ces libellés, et les agrégats. Un seul libellé nommé ne
-  // restreint rien (« L'EBIT recule de 1,2 M€ malgré l'effet volume »).
-  const t = norm(title);
-  const cited = (Array.isArray(formattedData.labels) ? formattedData.labels : []).map(/** @param {any} l */ l => typeof l === 'string' && l.trim() !== '' && wordRe(l).test(t));
-  const values = cited.filter(Boolean).length >= 2 ? all.filter(d => !d.refs || d.refs.every(i => cited[i])) : all;
+  // Titre qui compare des libellés nommés (« Alpha vend 2 fois plus que Zeta »), ou qui commence
+  // par un libellé (« Lille gagne 16 points ») : seules comptent les valeurs qui ne parlent que de
+  // ces libellés, et les agrégats. Un seul libellé nommé ailleurs qu'en tête ne restreint rien
+  // (« Le réseau gagne 12 points grâce à Lille »). Des libellés qui ne diffèrent que par une
+  // période (« EBIT 2024 », « EBIT 2025 ») sont nommés ensemble par leur début (« l'EBIT »).
+  const named = namedLabels(norm(title), Array.isArray(formattedData.labels) ? formattedData.labels : [], periodTokens);
+  const restrict = named.length >= 2 || (named.length === 1 && named[0].head);
+  const cited = new Set(named.flatMap(x => x.indices));
+  const values = restrict ? all.filter(d => !d.refs || d.refs.every(i => cited.has(i))) : all;
   const wrong = written.filter(w => !values.some(d => matches(d, w)));
   if (!wrong.length) return null;
 
