@@ -1,3 +1,4 @@
+// @ts-check
 // Juge de façon déterministe les livrables des 8 cas du banc à l'aveugle (voir criteres.md).
 // Usage : node juger.js <res.json> <racine du kit de cette version> <dossier de travail>
 // Pour chaque essai : retrouve la dernière spec.json écrite par l'agent (dossier gardé par

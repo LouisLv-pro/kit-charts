@@ -1,3 +1,4 @@
+// @ts-check
 // Génère <dossier>/cas/<nom>/ (prompt.md, case.yaml, graders/01-make-appele.md) pour les 8 cas
 // du banc à l'aveugle (voir criteres.md).
 // Usage : node generer-cas.js <dossier de sortie>

@@ -4,21 +4,22 @@
 
 Quatre audits ont cherché ce qui gêne le plus la transmission du message : graphiques, diapositives,
 outillage pour les agents (CLI et skill), exploration à l'écran. Dix améliorations ont été
-retenues, codées et prouvées (six le 10 novembre, quatre ensuite). Tout est sur une branche à
-part, rien n'a été poussé.
+retenues, codées et prouvées (six le 10 novembre, quatre ensuite). Rien n'a été poussé. Les 26
+premiers commits sont déjà sur `feat/diaporamas`, les suivants sur une branche à part (voir
+« Où est le travail »).
 
-| Amélioration                                         | Nature                          | Avant                                                      | Après                                                                             |
-| ---------------------------------------------------- | ------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| 1. Un graphique juste par défaut                     | cognitif, esthétique            | 5 graphiques faux ou trompeurs sur 6 cas, « 0 erreur »     | 6 graphiques justes sur 6, mêmes commandes                                        |
-| 2. Une sortie reproductible                          | déterminisme                    | deux `make` identiques, deux pages différentes             | pages identiques octet pour octet                                                 |
-| 3. Un contrôle de rendu plus rapide                  | vitesse                         | `check` : 1,29 s                                           | 0,96 s (26 % de moins, 10 % hors ligne)                                           |
-| 4. Un skill plus léger                               | coût en tokens                  | 2 445 tokens, 69 659 lus sur 9 cas                         | 2 324 tokens, 66 392 lus (4,7 % de moins)                                         |
-| 5. Un test d'export réparé                           | fiabilité des preuves           | `test:export` 6 sur 7                                      | 7 sur 7                                                                           |
-| 6. Une diapositive chiffre-clé lisible               | esthétique, cognitif            | chiffre de 67 px dans une carte bordée                     | chiffre de 168 px, sans carte, 3 styles                                           |
-| 7. Un chiffre faux dans un titre est signalé         | cognitif                        | aucun contrôle                                             | 11 titres faux signalés sur 15 (jeu neuf, jamais lu), aucune fausse alerte sur 20 |
-| 8. Des graphiques lisibles en salle                  | esthétique, cognitif            | graduations 22 px, valeurs 20 px                           | 24 px, 28 px en style projection                                                  |
-| 9. Des evals qui jugent le vrai parcours             | fiabilité des preuves           | 6 essais réussis sur 18 (correcteurs périmés)              | 22 sur 26 à code égal, et les 4 échecs désignent un vrai défaut (point 10)        |
-| 10. Un compte rendu même quand Chrome ne démarre pas | coût, fiabilité pour les agents | 22 essais réussis sur 26, 6,4 tours et 0,121 USD par essai | 25 sur 26, 4,9 tours et 0,108 USD par essai                                       |
+| Amélioration                                         | Nature                          | Avant                                                      | Après                                                                                             |
+| ---------------------------------------------------- | ------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 1. Un graphique juste par défaut                     | cognitif, esthétique            | 5 graphiques faux ou trompeurs sur 6 cas, « 0 erreur »     | 6 graphiques justes sur 6, mêmes commandes                                                        |
+| 2. Une sortie reproductible                          | déterminisme                    | deux `make` identiques, deux pages différentes             | pages identiques octet pour octet                                                                 |
+| 3. Un contrôle de rendu plus rapide                  | vitesse                         | `check` : 1,29 s                                           | 0,96 s (26 % de moins, 10 % hors ligne)                                                           |
+| 4. Un skill plus léger                               | coût en tokens                  | 2 445 tokens, 69 659 lus sur 9 cas                         | 2 324 tokens, 66 392 lus (4,7 % de moins)                                                         |
+| 5. Un test d'export réparé                           | fiabilité des preuves           | `test:export` 6 sur 7                                      | 7 sur 7                                                                                           |
+| 6. Une diapositive chiffre-clé lisible               | esthétique, cognitif            | chiffre de 67 px dans une carte bordée                     | chiffre de 168 px, sans carte, 3 styles                                                           |
+| 7. Un chiffre faux dans un titre est signalé         | cognitif                        | aucun contrôle                                             | 11 titres faux signalés sur 15 (jeu neuf, fermé jusqu'à la décision), aucune fausse alerte sur 20 |
+| 8. Des graphiques lisibles en salle                  | esthétique, cognitif            | graduations 22 px, valeurs 20 px                           | 24 px, 28 px en style projection                                                                  |
+| 9. Des evals qui jugent le vrai parcours             | fiabilité des preuves           | 6 essais réussis sur 18 (correcteurs périmés)              | 22 sur 26 à code égal, et les 4 échecs désignent un vrai défaut (point 10)                        |
+| 10. Un compte rendu même quand Chrome ne démarre pas | coût, fiabilité pour les agents | 22 essais réussis sur 26, 6,4 tours et 0,121 USD par essai | 25 sur 26, 4,9 tours et 0,108 USD par essai                                                       |
 
 **Comment lire les preuves.** Chaque ligne a sa propre mesure avant et après, détaillée dans sa
 section : un compte de graphiques justes, une durée, un nombre de tokens, une taille en pixels. Le
@@ -40,9 +41,10 @@ cas d'eval historiques, eux, ne montrent ni régression ni gain : ils imposent p
 graphique.
 
 **Contre-épreuve à l'aveugle.** Huit demandes neuves, écrites par un autre agent qui ne savait
-pas ce qui avait changé : 24 livrables justes sur 24 avec l'ancienne version, 24 sur 24 avec la
-nouvelle. Pas de régression, pas de gain de justesse prouvé sur des demandes quelconques. Le coût
-par essai baisse de 0,104 à 0,097 USD.
+pas ce qui avait changé : 24 livrables justes sur 24 avec l'ancienne version, 24 sur 24 avec
+celle de 16 h le 12 novembre (`2254e30`). Pas de régression, pas de gain de justesse prouvé sur
+des demandes quelconques. Le coût par essai baisse de 0,104 à 0,097 USD. Aucun essai avec de
+vrais agents n'a tourné sur les derniers ajouts à la règle du titre (point 7).
 
 Une réserve à lire avant le reste : le gain de vitesse vient surtout du cache des scripts, pas de
 la création du profil Chrome (voir le point 3).
@@ -66,10 +68,12 @@ session).
 - `catalog-bundle.js` est généré : en cas de conflit, le refaire avec `npm run build` plutôt que
   le résoudre à la main.
 - Vu dans le dossier principal, non touché : 33 fichiers non suivis sous
-  `.agents/skills/kit-charts/evals/*/graders/`, réapparus le 12 novembre à 21 h 12. Ce sont les
-  anciens correcteurs d'eval, supprimés par le commit `d7c777b` (point 9). Je ne les ai pas
-  recréés. S'ils reviennent d'une synchronisation ou d'une autre session, ils peuvent être
-  supprimés : les correcteurs à jour sont suivis par git.
+  `.agents/skills/kit-charts/evals/*/graders/`. Ce sont les anciens correcteurs d'eval,
+  supprimés par le commit `d7c777b` (point 9) : mêmes chemins, mêmes contenus, octet pour octet.
+  Leurs dossiers ont été modifiés le 12 novembre vers 21 h 12. Cause inconnue : aucune session
+  Claude de ce projet n'a lancé de commande à cette heure-là (journaux relus). Une
+  synchronisation du Bureau est possible, sans preuve. Les correcteurs à jour sont suivis par
+  git. À toi de voir s'il faut supprimer ces copies.
 - Traces laissées sur la machine : une ligne `node_modules` dans `.git/info/exclude` (pour le lien
   du worktree), le dossier des profils Chrome réutilisés dans le dossier temporaire
   (`kc-chrome-profiles`, 4 profils au plus) et une quarantaine de dossiers d'essai d'eval gardés pour juger les
@@ -338,7 +342,8 @@ passée de 585 ms à moins de 100 ms, plafond tenu par un test.
 
 - Le gain le plus net est ailleurs que prévu. Sur des données neuves, la règle de 16 h
   criait au loup une fois sur cinq (10 titres justes signalés sur 45). La version livrée : zéro
-  sur 45. Un agent qui reçoit une fausse alerte perd un tour à « corriger » un titre juste.
+  sur 45. Une fausse alerte pousse l'agent à « corriger » un titre juste (effet attendu, non
+  mesuré avec de vrais agents).
 - Critère de décision, écrit avant la mesure : garder les ajouts si, sur la moitié fermée, les
   faux signalés ne baissent pas et les fausses alertes baissent, sans recul sur les deux premiers
   jeux. Tenu.
@@ -622,7 +627,8 @@ utilisé. Non vérifié sur un Linux à plusieurs comptes ni sous Windows.
 
 ## Vérifications finales
 
-Relancées le 12 novembre sur le code livré, dans le worktree, après le dernier changement :
+Toutes relancées le 12 novembre au soir sur le code livré (`3560862`), dans le worktree, après le
+dernier changement de code :
 
 | Commande              | Résultat                                                                                                                               |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -634,10 +640,6 @@ Relancées le 12 novembre sur le code livré, dans le worktree, après le dernie
 | `npm run test:narrow` | 15 sur 15                                                                                                                              |
 | `npm run test:cli`    | conforme                                                                                                                               |
 
-`npm run check` et `npm test` ont été relancés sur la version livrée (`3560862`). Les cinq
-commandes suivantes datent de la version de 16 h (`2254e30`) et n'ont pas été relancées : le
-dernier changement ne touche que la règle du titre, qu'elles n'exercent pas.
-
 607 tests ont été ajoutés (43, 230, 6, 20, 207, 98 et 3). Les tests existants du diaporama n'ont pas
 changé de résultat.
 
@@ -647,13 +649,14 @@ changé de résultat.
   quelle que soit la version. Le point 10 corrige la réponse du kit à cette panne, pas la panne.
 - Les evals du 12 novembre comptent 2 essais par cas. Elles montrent des tendances, pas des
   écarts sûrs cas par cas.
-- La règle du chiffre du titre signale 73 % des titres faux d'un jeu neuf jamais lu (11 sur 15).
-  La cible de 85 % n'est pas atteinte. Les 87 % et 97 % des deux autres jeux sont optimistes
-  (point 7).
+- La règle du chiffre du titre signale 73 % des titres faux d'un jeu neuf, fermé jusqu'à la
+  décision (11 sur 15). La cible de 85 % n'est pas atteinte. Les 87 % et 97 % des deux autres
+  jeux sont optimistes (point 7).
 - Le banc à l'aveugle de huit demandes plafonne (24 sur 24 avant comme après) : il ne prouve
   aucun gain de justesse sur des demandes quelconques.
-- `test:render`, `test:deck`, `test:export`, `test:narrow` et `test:cli` n'ont pas été relancés
-  après le dernier commit (règle du titre seule).
+- Aucun essai avec de vrais agents n'a tourné sur la version livrée (`3560862`). Les evals et le
+  banc à l'aveugle s'arrêtent à la version de 16 h (`2254e30`). Les derniers ajouts à la règle
+  du titre sont prouvés par les jeux de titres et les tests, pas par des agents.
 - Les points 1 à 8 ne sont pas mesurés par le jeu d'eval de 13 cas, qui rend le même score avant
   et après. Leur preuve est la mesure propre à chaque point, et les essais sur quatre demandes
   libres (3 livrables justes sur 12, puis 12 sur 12, avec la réserve dite en tête).
