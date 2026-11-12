@@ -25,6 +25,13 @@ style `projection`, fait pour la salle obscure, avait les mêmes tailles que les
 - Un `style.json` sans plancher valide arrête la compilation avec un message qui nomme le fichier
   et donne un exemple.
 - Le plancher de 18 px de `docs/specs/diaporama.md` devient celui du style.
+- Correctif du 2026-11-12. Un axe à borne écrite (échelle commune d'une comparaison, posée par
+  `compile-chart.js` après la création du graphique) reçoit `ticks.includeBounds: false`, dans le
+  crochet `beforeUpdate` du même script. Sans cela, la police plus grande fait passer Chart.js à
+  un pas plus grand (50 puis 100), et il ajoute la borne hors pas : sur `complet`,
+  `institutionnel`, diapositive 7, « 450 » s'affichait à 31 px de « 400 » (écart normal 62 px).
+  L'axe garde sa borne, sans graduation dessus, comme avant le plancher. Un template qui fixe
+  lui-même `includeBounds` garde son choix.
 
 ## Raisons
 
@@ -53,9 +60,11 @@ style `projection`, fait pour la salle obscure, avait les mêmes tailles que les
     `projection`, 26° à 28° en `institutionnel`, 0° en `editorial`).
   - Aucune graduation de catégorie sautée, aucun canvas hors de sa zone, aucun chevauchement
     nouveau d'étiquettes de valeur.
+- Sur `complet` et `long`, trois styles, les 60 axes des 30 graphiques de preuve affichent les
+  mêmes graduations qu'avant le plancher.
 - Le zoom vaut 2 à trois endroits : `diaporama.css`, `_moteur/moteur.js` et `CHART_ZOOM` de
   `deck-style.js`. Les trois changent ensemble.
-- Revenir en arrière : retirer `withFloor`, `floored`, `MIN` et le bloc des étiquettes de valeur
-  du script de `deck-style.js` (`withFamily` reprend sa place), retirer `chart` des trois
+- Revenir en arrière : retirer `withFloor`, `floored`, `MIN`, le bloc des étiquettes de valeur et
+  le crochet `beforeUpdate` du script de `deck-style.js` (`withFamily` reprend sa place), retirer `chart` des trois
   `style.json`, et remettre « au moins 18 px » dans `docs/specs/diaporama.md`. Le test
   `test/textes-graphiques-tests-chrome.js` tombe alors en rouge, comme attendu.

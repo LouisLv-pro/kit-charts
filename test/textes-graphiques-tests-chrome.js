@@ -49,6 +49,8 @@ const FLOOR_FIELD = 'chart.minFontPx';
 /** Zoom des zones graphiques (gabarits/_commun/diaporama.css, .kc-chart-zoom : scale(2)). La spec l'interdit de changer. */
 const DECK_ZOOM = 2;
 const TOL_PX = 0.5;
+/** Écart minimal entre deux graduations voisines d'un axe linéaire, en part de l'écart médian de l'axe. */
+const MIN_GAP_RATIO = 0.6;
 
 let passed = 0;
 let failed = 0;
@@ -160,7 +162,7 @@ const MEASURE = (/** @type {number | null} */ n) => `(function (n) {
       var chart = window.Chart && Chart.getChart(c);
       var zone = c.closest('.kc-slide-chart');
       var res = { hasChart: !!chart, zoom: c.clientWidth ? c.getBoundingClientRect().width / c.clientWidth / s : null,
-        canvas: rel(c), zone: rel(zone), zoomBox: rel(zone ? zone.querySelector('.kc-chart-zoom') : null), texts: [], drawn: [], categories: [] };
+        canvas: rel(c), zone: rel(zone), zoomBox: rel(zone ? zone.querySelector('.kc-chart-zoom') : null), texts: [], drawn: [], categories: [], linear: [] };
       if (!chart) return res;
       res.type = chart.config.type;
       Object.keys(chart.scales).forEach(function (k) {
@@ -171,6 +173,19 @@ const MEASURE = (/** @type {number | null} */ n) => `(function (n) {
         items.forEach(function (it) { res.texts.push({ kind: 'graduations ' + k, text: str(it.label), px: it.font.size }); });
         if (o.display !== false && o.title && o.title.display && o.title.text) res.texts.push({ kind: 'titre d’axe ' + k, text: str(o.title.text), px: sizeOf(o.title.font) });
         if (sc.type === 'category') res.categories.push({ axis: k, shown: shown, labels: sc.getLabels().length, ticks: (sc.ticks || []).length, drawn: items.length });
+        // Axe linéaire : position (px du canvas) et largeur de chaque graduation affichée, dans l'ordre de l'axe.
+        if (sc.type === 'linear' && shown) {
+          var lin = { axis: k, horizontal: sc.isHorizontal(), ticks: [] };
+          items.forEach(function (it, i) {
+            chart.ctx.save();
+            chart.ctx.font = it.font.string;
+            var w = Math.max.apply(null, [].concat(it.label).map(function (l) { return chart.ctx.measureText(String(l)).width; }));
+            chart.ctx.restore();
+            lin.ticks.push({ text: str(it.label), at: sc.getPixelForTick(i), w: w, size: it.font.size });
+          });
+          lin.ticks.sort(function (a, b) { return a.at - b.at; });
+          res.linear.push(lin);
+        }
       });
       var lg = chart.legend;
       if (lg && lg.options && lg.options.display && lg.legendItems && lg.legendItems.length) {
@@ -413,6 +428,11 @@ async function main() {
         /** @type {string[]} */
         const lost = [];
         let categoryAxes = 0;
+        let linearAxes = 0;
+        /** @type {string[]} */
+        const uneven = [];
+        /** @type {string[]} */
+        const tickOverlaps = [];
         /** @type {string[]} */
         const collisions = [];
         let labelsSeen = 0;
@@ -497,6 +517,22 @@ async function main() {
                 if (a.drawn !== a.labels || a.ticks !== a.labels) lost.push(`${name} axe ${a.axis} : ${a.drawn} étiquette(s) dessinée(s), ${a.ticks} graduation(s), ${a.labels} libellé(s)`);
               });
 
+            // 4 bis. Axe linéaire : graduations régulières, libellés voisins sans chevauchement.
+            c.linear.forEach((/** @type {any} */ a) => {
+              linearAxes++;
+              const t = a.ticks;
+              const gaps = t.slice(1).map((/** @type {any} */ x, /** @type {number} */ j) => x.at - t[j].at);
+              const sorted = [...gaps].sort((p, q) => p - q);
+              const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+              gaps.forEach((g, j) => {
+                const [p, q] = [t[j], t[j + 1]];
+                if (g < MIN_GAP_RATIO * median) uneven.push(`${name} axe ${a.axis} : « ${p.text} » et « ${q.text} » à ${r1(g * zoom)} px, écart médian ${r1(median * zoom)} px`);
+                // Libellés centrés sur leur graduation : en hauteur (axe vertical) ou en largeur (axe horizontal).
+                const need = a.horizontal ? (p.w + q.w) / 2 : (p.size + q.size) / 2;
+                if (g < need) tickOverlaps.push(`${name} axe ${a.axis} : « ${p.text} » et « ${q.text} » se chevauchent (${r1(g * zoom)} px pour ${r1(need * zoom)} px)`);
+              });
+            });
+
             // 5. Étiquettes de valeur sans chevauchement (boîtes des textes dessinés).
             const labels = c.drawn.filter((/** @type {any} */ d) => d.phase === 'etiquettes');
             labelsSeen += labels.length;
@@ -523,6 +559,10 @@ async function main() {
         check(zooms.length === 0, `${tag}zoom des graphiques inchangé (× ${DECK_ZOOM}, diaporama.css)`, zooms.slice(0, 3).join(' ; '));
         // Mutation : police agrandie sans place en plus, Chart.js saute une étiquette de catégorie sur deux (autoSkip).
         check(categoryAxes > 0 && lost.length === 0, `${tag}chaque axe de catégories dessine tous ses libellés (${categoryAxes} axe(s))`, lost.slice(0, 4).join(' ; ') || 'aucun axe de catégories trouvé');
+        // Mutation : police agrandie, Chart.js passe à un pas plus grand et ajoute la borne max hors pas
+        // (includeBounds) : « 450 » collée à « 400 » sur un axe 0 à 450 (comparaison à échelle commune).
+        check(linearAxes > 0 && uneven.length === 0, `${tag}graduations régulières sur chaque axe linéaire (aucun écart sous ${MIN_GAP_RATIO} fois l'écart médian, ${linearAxes} axe(s))`, uneven.slice(0, 4).join(' ; ') || 'aucun axe linéaire trouvé');
+        check(linearAxes > 0 && tickOverlaps.length === 0, `${tag}aucun libellé de graduation linéaire n'en chevauche un voisin`, tickOverlaps.slice(0, 4).join(' ; ') || 'aucun axe linéaire trouvé');
         // Mutation : étiquettes agrandies sans recalcul de place (barres serrées, « 1 200 » et « 1 350 » se recouvrent).
         check(labelsSeen > 0 && collisions.length === 0, `${tag}aucune étiquette de valeur n'en chevauche une autre (${labelsSeen} étiquette(s) dessinée(s))`, collisions.slice(0, 4).join(' ; ') || 'aucune étiquette de valeur capturée');
 

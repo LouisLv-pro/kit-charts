@@ -29,7 +29,9 @@ Dans une diapositive de preuve (un ou deux graphiques), en mode présentation 19
 - **Rien n'est perdu.** Sur les fixtures `complet` et `long`, dans les trois styles : aucun
   graphique ne déborde de sa zone ; aucune étiquette de catégorie visible avant ne disparaît
   (pas de graduation sautée en plus) ; deux étiquettes de valeur ne se chevauchent pas plus
-  qu'avant.
+  qu'avant. Sur un axe de valeurs, les graduations restent régulières : une borne écrite (échelle
+  commune d'une comparaison, 0 à 450 par exemple) ne reçoit pas de graduation hors pas, collée à
+  sa voisine (« 450 » à 30 px de « 400 »).
 - **Hors diaporama, rien ne change** : une page compilée par `make` garde ses tailles, les 584
   snapshots ne bougent pas.
 - Les cartes KPI et les tableaux (rendus en HTML, pas en canvas) ne sont pas concernés ici. La
@@ -52,9 +54,12 @@ Dans une diapositive de preuve (un ou deux graphiques), en mode présentation 19
       lancé par `npm run test:deck`
 - [x] Test Chrome : aucun débordement de zone, même nombre d'étiquettes de catégorie visibles
       qu'avant le changement
+- [x] Test Chrome : sur chaque axe linéaire, aucun écart entre deux graduations voisines sous
+      0,6 fois l'écart médian de l'axe, et aucun libellé de graduation qui chevauche son voisin
+      (vu rouge sur `complet`, `institutionnel`, diapositive 7)
 - [x] `npm run test:deck` (440 et 96 tests existants) reste vert ; `node test/deck-tests.js` vert ;
       diaporamas identiques octet pour octet d'une compilation à l'autre
 - [x] Snapshots : `node test/snapshot-configs.js --check` vert sans régénération
-- [ ] Captures avant et après d'une diapositive de graphique et d'une diapositive de comparaison,
-      trois styles, dans `docs/rapports/ameliorations-2026-11/diapositives/`
+- [x] Captures avant et après d'une diapositive de graphique et d'une diapositive de comparaison,
+      trois styles, dans `docs/rapports/ameliorations-2026-11/diapositives/` (`textes-*.png`)
 - [x] `npm run check` passe

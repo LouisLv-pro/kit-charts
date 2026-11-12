@@ -302,6 +302,18 @@ function browserScript(style, themeName) {
         ((cfg.data && cfg.data.datasets) || []).forEach(function (d) {
           if (d && (d.type === undefined ? cfg.type === 'bar' : d.type === 'bar')) d.borderRadius = 0;
         });
+      },
+      // Borne écrite, même après la création (échelle commune d'une comparaison, compile-chart.js) : avec le
+      // plancher, le pas grandit et Chart.js ajouterait la borne hors pas (« 450 » collée à « 400 »).
+      // L'axe garde sa borne, sans graduation dessus. Config brute : chart.options résout les défauts.
+      beforeUpdate: function (chart) {
+        var scales = (chart.config.options && chart.config.options.scales) || {};
+        Object.keys(scales).forEach(function (id) {
+          var sc = scales[id];
+          if (!sc || typeof sc !== 'object' || (typeof sc.max !== 'number' && typeof sc.min !== 'number')) return;
+          sc.ticks = sc.ticks || {};
+          if (sc.ticks.includeBounds === undefined) sc.ticks.includeBounds = false;
+        });
       }
     });
   })();`;

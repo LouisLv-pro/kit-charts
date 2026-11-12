@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>kit-charts : textes des graphiques en diapositive, avant et après</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 40px 48px 56px;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        color: #0f172a;
+        background: #f8fafc;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: 34px;
+      }
+
+      .lead {
+        margin: 0 0 28px;
+        font-size: 18px;
+        color: #475569;
+      }
+
+      .head,
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+      }
+
+      .head div {
+        font-size: 20px;
+        font-weight: 700;
+        padding: 8px 14px;
+        border-radius: 8px;
+      }
+
+      .head .before {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .head .after {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      h2 {
+        margin: 30px 0 12px;
+        font-size: 22px;
+      }
+
+      img,
+      .crop {
+        width: 100%;
+        display: block;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        background-color: #fff;
+      }
+
+      .crop {
+        height: 300px;
+        background-repeat: no-repeat;
+        background-size: 1920px 1080px;
+        background-position: -100px -290px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Diapositives : les chiffres des graphiques se lisent de plus loin</h1>
+    <p class="lead">
+      Même diaporama, mêmes diapositives, en mode présentation 1920×1080. Les graduations passent de
+      22 px à 24 px et les étiquettes de valeur de 20 px à 24 px (28 px dans le style projection).
+      Les barres et la mise en page ne bougent pas.
+    </p>
+    <div class="head">
+      <div class="before">Avant</div>
+      <div class="after">Après</div>
+    </div>
+
+    <h2>Détail à taille réelle, style éditorial</h2>
+    <div class="row">
+      <div
+        class="crop"
+        role="img"
+        aria-label="Avant, détail"
+        style="background-image: url('diapositives/textes-avant-editorial-graphique.png')"
+      ></div>
+      <div
+        class="crop"
+        role="img"
+        aria-label="Après, détail"
+        style="background-image: url('diapositives/textes-apres-editorial-graphique.png')"
+      ></div>
+    </div>
+
+    <h2>Détail à taille réelle, style projection</h2>
+    <div class="row">
+      <div
+        class="crop"
+        role="img"
+        aria-label="Avant, détail"
+        style="background-image: url('diapositives/textes-avant-projection-graphique.png')"
+      ></div>
+      <div
+        class="crop"
+        role="img"
+        aria-label="Après, détail"
+        style="background-image: url('diapositives/textes-apres-projection-graphique.png')"
+      ></div>
+    </div>
+
+    <h2>Un graphique, style éditorial</h2>
+    <div class="row">
+      <img src="diapositives/textes-avant-editorial-graphique.png" alt="Avant, style éditorial" />
+      <img src="diapositives/textes-apres-editorial-graphique.png" alt="Après, style éditorial" />
+    </div>
+
+    <h2>Deux graphiques côte à côte, style institutionnel</h2>
+    <div class="row">
+      <img
+        src="diapositives/textes-avant-institutionnel-comparaison.png"
+        alt="Avant, institutionnel"
+      />
+      <img
+        src="diapositives/textes-apres-institutionnel-comparaison.png"
+        alt="Après, institutionnel"
+      />
+    </div>
+
+    <h2>Un graphique, style projection</h2>
+    <div class="row">
+      <img src="diapositives/textes-avant-projection-graphique.png" alt="Avant, style projection" />
+      <img src="diapositives/textes-apres-projection-graphique.png" alt="Après, style projection" />
+    </div>
+  </body>
+</html>
