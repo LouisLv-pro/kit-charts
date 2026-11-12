@@ -120,40 +120,48 @@ des diaporamas ci-dessous.
      « Quatre sites sur sept » est signalé ; sur 7 services dont 4 ont plus de 100 salariés,
      « Quatre services sur sept dépassent 100 salariés » reste silencieux.
 - **Données neuves** (troisième ajout du 2026-11-12). Sur le troisième jeu, écrit à l'aveugle sur
-  cinq fichiers neufs, la règle du matin signale 18 titres faux sur 30 et, surtout, 10 titres
+  cinq fichiers neufs, la règle d'avant (commit `2254e30`) signale 18 titres faux sur 30 et, surtout, 10 titres
   justes sur 45 (22 %). Le jeu est coupé en deux : une moitié lue pour comprendre (titres de rang
   pair), une moitié gardée fermée pour mesurer (rang impair). Dans la moitié lue, les 6 justes
   signalés à tort ont une seule cause : des données en pourcentage dont rien ne dit l'unité.
-  Quatre règles de plus, numérotées à la suite. 7. _Pourcentages non déclarés._ Une série est en pourcentage si son nom ou le sous-titre le dit
-  (« % », « pour cent », « pourcentage »). Elle ne l'est pas si son nom ou le sous-titre donne
-  une autre unité (monnaie, « k€ », « M€ »). Si rien n'est dit et que toutes ses valeurs sont
-  entre −100 et 100, le doute profite au titre : la valeur d'un libellé, la moyenne, la
-  médiane, le minimum et le maximum valident aussi un nombre écrit avec « % ». La somme, non.
-  Exemple : écarts au plan de 8 usines, sans unité, Roanne à −9,5. « Roanne accuse le plus
-  gros retard, à 9,5 % sous le plan » reste silencieux ; « à 8,5 % » est signalé. Sur des
-  consommations de 152 à 520 MWh, « Tours pèse 344 % » reste signalé. 8. _Libellés au début commun._ Quand tous les libellés commencent par le même mot (« Usine de
-  Cholet », « Usine d Annecy »), la fin du libellé suffit à le nommer, mots de liaison retirés
-  (de, d, du, des, le, la, l), si elle compte au moins trois caractères dont une lettre et ne
-  désigne qu'un libellé (« Entrepôt A » ne se nomme pas « A »). Cela
-  vaut pour le sujet en tête comme pour les libellés nommés ailleurs. Exemple : « Roanne
-  accuse le plus gros retard, à 6,8 % sous le plan » est signalé (6,8 est l'écart de
-  Valenciennes) ; « Cholet et Vierzon dépassent leur plan de 3,4 % et 1,9 % » reste
-  silencieux. « Ligne 1 », « Ligne 2 » : la fin est un nombre seul, rien ne change. 9. _Écart sans nom._ Quand le titre ne nomme aucun libellé, un écart, un rapport ou une
-  évolution entre deux libellés d'une même série ne compte que si l'un des deux est le plus
-  grand ou le plus petit de la série (hors série temporelle, où les règles existantes ne
-  changent pas). Entre deux séries, l'écart, le rapport et l'évolution entre leurs moyennes
-  sont calculés, comme ils le sont déjà entre leurs totaux. Exemple : ponctualité de 7
-  lignes ; « La ponctualité moyenne gagne 3,8 points » est signalé (2,8 en vrai ; 3,8 est
-  l'écart entre deux lignes du milieu) ; « gagne 2,8 points » et « La meilleure ligne devance
-  la moins bonne de 22,7 points » restent silencieux. 10. _Échelle écrite._ Le titre écrit une échelle par « k », « M », « Md » ou « Mrd » devant
-  une monnaie, ou par « millier(s) », « million(s) », « milliard(s) ». Les données en disent
-  une quand le sous-titre ou le nom de la série porte « k€ », « M€ », « Md€ », « milliers »,
-  « millions » ou « milliards ». Quand les deux sont dites, le facteur est fixé. Quand les
-  données n'en disent pas, rien ne change (facteur 1 000 toléré). Exemple : travaux en k€
-  (sous-titre « en k€ »), 201 de dépassement. « Les travaux coûtent 201 M€ de plus que
-  prévu » est signalé ; « 201 k€ de plus » et « 0,2 M€ de plus » restent silencieux. 11. _Somme des libellés nommés._ Quand le titre nomme deux libellés ou plus, leur somme est
-  une valeur calculée, par série. Exemple : coûts par poste, Déplacements 87 et Assurances 73. « Déplacements et assurances ne pèsent que 160 k€ à eux deux » reste silencieux ;
-  « 180 k€ à eux deux » est signalé.
+  Cinq règles de plus, numérotées à la suite.
+
+  7. _Pourcentages non déclarés._ Une série est en pourcentage si son nom ou le sous-titre le
+     dit (« % », « pour cent », « pourcentage »). Elle ne l'est pas si son nom ou le sous-titre
+     donne une autre unité (monnaie, « k€ », « M€ »). Si rien n'est dit et que toutes ses valeurs
+     sont entre −100 et 100, le doute profite au titre : la valeur d'un libellé, la moyenne, la
+     médiane, le minimum et le maximum valident aussi un nombre écrit avec « % ». La somme, non.
+     Exemple : écarts au plan de 8 usines, sans unité, Roanne à −9,5. « Roanne accuse le plus
+     gros retard, à 9,5 % sous le plan » reste silencieux ; « à 8,5 % » est signalé. Sur des
+     consommations de 152 à 520 MWh, « Tours pèse 344 % » reste signalé.
+  8. _Libellés au début commun._ Quand tous les libellés commencent par le même mot (« Usine de
+     Cholet », « Usine d Annecy »), la fin du libellé suffit à le nommer, mots de liaison retirés
+     (de, d, du, des, le, la, l), si elle compte au moins trois caractères dont une lettre et ne
+     désigne qu'un libellé (« Entrepôt A » ne se nomme pas « A »). Cela vaut pour le sujet en
+     tête comme pour les libellés nommés ailleurs. Exemple : « Roanne accuse le plus gros retard,
+     à 6,8 % sous le plan » est signalé (6,8 est l'écart de Valenciennes) ; « Cholet et Vierzon
+     dépassent leur plan de 3,4 % et 1,9 % » reste silencieux. « Ligne 1 », « Ligne 2 » : la fin
+     est un nombre seul, rien ne change.
+  9. _Écart sans nom._ Quand le titre ne nomme aucun libellé, un écart, un rapport ou une
+     évolution entre deux libellés d'une même série ne compte que si l'un des deux est le plus
+     grand ou le plus petit de la série (hors série temporelle, où les règles existantes ne
+     changent pas). Entre deux séries, l'écart, le rapport et l'évolution entre leurs moyennes
+     sont calculés, comme ils le sont déjà entre leurs totaux. Exemple : ponctualité de 7
+     lignes ; « La ponctualité moyenne gagne 3,8 points » est signalé (2,8 en vrai ; 3,8 est
+     l'écart entre deux lignes du milieu) ; « gagne 2,8 points » et « La meilleure ligne devance
+     la moins bonne de 22,7 points » restent silencieux.
+  10. _Échelle écrite._ Le titre écrit une échelle par « k », « M », « Md » ou « Mrd » devant
+      une monnaie, ou par « millier(s) », « million(s) », « milliard(s) ». Les données en disent
+      une quand le sous-titre ou le nom de la série porte « k€ », « M€ », « Md€ », « milliers »,
+      « millions » ou « milliards ». Quand les deux sont dites, le facteur est fixé. Quand les
+      données n'en disent pas, rien ne change (facteur 1 000 toléré). Exemple : travaux en k€
+      (sous-titre « en k€ »), 201 de dépassement. « Les travaux coûtent 201 M€ de plus que
+      prévu » est signalé ; « 201 k€ de plus » et « 0,2 M€ de plus » restent silencieux.
+  11. _Somme des libellés nommés._ Quand le titre nomme deux libellés ou plus, leur somme est
+      une valeur calculée, par série. Exemple : coûts par poste, Déplacements 87 et Assurances 73.
+      « Déplacements et assurances ne pèsent que 160 k€ à eux deux » reste silencieux ; « 180 k€
+      à eux deux » est signalé.
+
 - **Comparaison.** Un nombre du titre est reconnu s'il égale une de ces valeurs arrondie à la
   précision écrite dans le titre (« 15,7 » : une décimale), en valeur absolue (« recule de 1,2 »
   pour −1,2), et à un changement d'unité près d'un facteur 1 000 (« 1,2 M€ » pour 1 200 k€).
@@ -186,8 +194,8 @@ des diaporamas ci-dessous.
 
 - Mesure la plus fiable : la moitié fermée du troisième jeu (`titres-independants-3.json`, 80
   titres écrits à l'aveugle sur cinq fichiers neufs ; titres de rang impair, jamais lus avant la
-  décision). 11 faux signalés sur 15 (73 %), aucun juste signalé à tort sur 20. Avec la règle du
-  matin : 10 sur 15 et 4 sur 20. Le seuil visé (85 % de faux signalés) n'y est pas atteint.
+  décision). 11 faux signalés sur 15 (73 %), aucun juste signalé à tort sur 20. Avec la règle
+  d'avant : 10 sur 15 et 4 sur 20. Le seuil visé (85 % de faux signalés) n'y est pas atteint.
   L'échantillon est petit : un titre pèse 7 points.
 - Troisième jeu entier : 24 sur 30 (80 %) et 0 sur 45, contre 18 sur 30 et 10 sur 45. La moitié
   lue (13 sur 15, 0 sur 25) a servi à écrire les règles 7 à 11 : elle est optimiste.
@@ -221,7 +229,7 @@ des diaporamas ci-dessous.
 - Justes signalés à tort : une somme de deux libellés non nommés sous un sujet en tête
   (« L'EBIT recule de 6 % malgré 6 M€ d'effets positifs » : effet volume plus effet prix).
 - Chiffres extérieurs aux données (objectif, seuil réglementaire) : 3 signalés sur 5 dans le
-  troisième jeu, contre 4 sur 5 le matin. Les deux qui passent : « Seules 2 lignes atteignent
+  troisième jeu, contre 4 sur 5 avant. Les deux qui passent : « Seules 2 lignes atteignent
   l'objectif de 88 % » (le seuil écrit sert à compter, et 88 tombe sur une valeur) et « 2 usines
   sortent de la tolérance de 8 % » (sans unité dite, 1,9 et 7,6 s'arrondissent à 2 et 8). Le
   doute de la règle 7 a ce prix.
@@ -320,4 +328,4 @@ Troisième ajout du 2026-11-12 (données neuves) :
       11 faux signalés (le comptage par rapport à la moyenne accepte les deux sens).
 - [ ] Non atteint : la cible sur la moitié fermée (85 % de faux signalés). Mesuré : 73 % (11 sur 15) et 0 % de justes signalés à tort. Jeu entier : 80 % (24 sur 30) et 0 sur 45.
 - [x] Le test garde les niveaux mesurés sur les trois jeux (sections 16, 16 bis, 16 ter)
-- [ ] `npm run check` passe
+- [x] `npm run check` passe
