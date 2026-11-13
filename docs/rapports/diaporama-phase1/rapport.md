@@ -206,7 +206,8 @@ Fixture de test : comparaison à échelle commune (0 à 450 sur les deux graphiq
   `ca_2026`), graduations en `3.8000000000000007` sur une courbe, décimales avec un point.
 - **Prettier** : les nouveaux scripts sont dans des dossiers encore listés dans
   `.prettierignore` (dette gelée, décision 0001).
-- **Copies macOS à supprimer** : `vendor/* 2/` et `docs/specs/lecture-guidee 2.md`.
+- **Copies macOS** : `vendor/* 2/` et `docs/specs/lecture-guidee 2.md`, supprimées depuis
+  (13 novembre 2026).
 
 ## 8. Décisions à valider
 
