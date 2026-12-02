@@ -1292,8 +1292,8 @@ assert(!nullChartPage.valid && nullChartPage.errors.some(e => e.ruleId === 'INVA
 // 17.3 Bug parseColor alpha non numérique + warning WCAG_SEMANTIC_CONTRAST
 const badAlphaColor = parseColor('rgba(10, 20, 30, nope)');
 assert(badAlphaColor.a === 1 && !Number.isNaN(badAlphaColor.a), `parseColor alpha non numérique retombe sur 1 (reçu ${badAlphaColor.a})`);
-themeTokens.THEMES['__test-low-sem__'] = Object.assign({}, themeTokens.THEMES['colorbrewer-accessible'], {
-  name: '__test-low-sem__',
+themeTokens.THEMES['test-low-sem'] = Object.assign({}, themeTokens.THEMES['colorbrewer-accessible'], {
+  name: 'test-low-sem',
   bg: '#FFFFFF',
   semantic: { positive: '#2E7D32', negative: '#C62828', warning: '#FDE725' }
 });
@@ -1302,13 +1302,23 @@ try {
   lowSemContrast = validateChartSpec({
     targetTemplateId: 'bar-chart-vertical',
     layout: { title: 'Ventes en hausse de 10 %', subtitle: 'En €' },
-    colorStrategy: { themeName: '__test-low-sem__', metricPolarity: 'HIGHER_IS_BETTER' },
+    colorStrategy: { themeName: 'test-low-sem', metricPolarity: 'HIGHER_IS_BETTER' },
     formattedData: { labels: ['A', 'B', 'C'], datasets: [{ label: 'CA (€)', data: [10, 20, 30] }] }
   });
 } finally {
-  delete themeTokens.THEMES['__test-low-sem__'];
+  delete themeTokens.THEMES['test-low-sem'];
 }
 assert(lowSemContrast.valid && lowSemContrast.warnings.some(w => w.ruleId === 'WCAG_SEMANTIC_CONTRAST'), 'WCAG_SEMANTIC_CONTRAST signale un avertissement non bloquant sur couleur sémantique < 4.5:1');
+const lowOfficialThemes = Object.keys(themeTokens.THEMES).filter(tName => {
+  const rep = validateChartSpec({
+    targetTemplateId: 'bar-chart-horizontal',
+    layout: { title: 'C domine avec 30 €', subtitle: 'En €' },
+    colorStrategy: { themeName: tName, metricPolarity: 'HIGHER_IS_BETTER' },
+    formattedData: { labels: ['A', 'B', 'C'], datasets: [{ label: 'CA (€)', data: [10, 20, 30] }] }
+  });
+  return rep.warnings.some(w => w.ruleId === 'WCAG_SEMANTIC_CONTRAST');
+});
+assert(lowOfficialThemes.length === 0, `Aucun des ${Object.keys(themeTokens.THEMES).length} thèmes officiels ne déclenche WCAG_SEMANTIC_CONTRAST${lowOfficialThemes.length ? ' : ' + lowOfficialThemes.join(', ') : ''}`);
 
 // 17.4 Allègement HTML : stat-helpers conditionnel + thème filtré exécutable + taille < raw theme-tokens
 const rawThemeSize = fs.statSync(path.join(__dirname, '../themes/theme-tokens.js')).size;

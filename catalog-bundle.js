@@ -3,7 +3,7 @@
  * @description All kit-charts template generators pre-bundled for instant zero-CORS execution.
  * Allows index.html and npm consumers to render every catalog chart immediately on file://, http://, and Node.js.
  * @version 1.0.0
- * @generated 2026-11-10T13:17:47.255Z
+ * @generated 2026-12-02T09:56:25.657Z
  */
 
 (function(global) {
@@ -278,7 +278,7 @@
       ? (tokens.semantic?.positive || '#2E7D32')
       : (st.near ? (tokens.palette[0] || '#2B8CBE') : (tokens.semantic?.negative || '#C62828'));
 
-    const badgeBg = hexToRgba(statusColor, tokens.isDark ? 0.18 : 0.10);
+    const badgeBg = hexToRgba(statusColor, tokens.isDark ? 0.12 : 0.10);
     const badgeBorder = hexToRgba(statusColor, tokens.isDark ? 0.35 : 0.25);
 
     el.innerHTML = `
@@ -288,7 +288,7 @@
         border-radius: 14px;
         padding: 1.25rem 1.4rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        font-family: ${tokens.fontFamily};
+        font-family: ${String(tokens.fontFamily || 'sans-serif').replace(/"/g, "'")};
         color: ${tokens.textPrimary};
         display: flex;
         flex-direction: column;
@@ -320,7 +320,7 @@
             white-space: nowrap;
             font-variant-numeric: tabular-nums;
             background: ${badgeBg};
-            color: ${readableText(statusColor, (tokens.surfaceRaised || tokens.surface), tokens.isDark ? 0.18 : 0.10)};
+            color: ${readableText(statusColor, (tokens.surfaceRaised || tokens.surface), tokens.isDark ? 0.12 : 0.10)};
             border: 1px solid ${badgeBorder};
           ">
             <span style="display: block; text-align: center;">${attainment}%</span>
@@ -581,12 +581,12 @@
 
     const histValence = hist.deltaAbs >= 0 ? 1 : -1;
     const histColor = getValenceColor(tokens, histValence, data.metricType || 'gain');
-    const histBg = hexToRgba(histColor, isDark ? 0.18 : 0.10);
+    const histBg = hexToRgba(histColor, isDark ? 0.12 : 0.10);
     const histBorder = hexToRgba(histColor, isDark ? 0.35 : 0.25);
 
     const budValence = bud.deltaAbs >= 0 ? 1 : -1;
     const budColor = getValenceColor(tokens, budValence, data.metricType || 'gain');
-    const budBg = hexToRgba(budColor, isDark ? 0.18 : 0.10);
+    const budBg = hexToRgba(budColor, isDark ? 0.12 : 0.10);
     const budBorder = hexToRgba(budColor, isDark ? 0.35 : 0.25);
 
     function formatRefValue(val, unit) {
@@ -615,7 +615,7 @@
         border-radius: 14px;
         padding: 1.25rem 1.4rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        font-family: ${tokens.fontFamily};
+        font-family: ${String(tokens.fontFamily || 'sans-serif').replace(/"/g, "'")};
         color: ${tokens.textPrimary};
         display: flex;
         flex-direction: column;
@@ -906,7 +906,7 @@
     const isPositive = data.delta >= 0;
     const valence = isPositive ? 1 : -1;
     const valenceColor = getValenceColor(tokens, valence, data.metricType || 'gain');
-    const badgeBg = hexToRgba(valenceColor, isDark ? 0.18 : 0.10);
+    const badgeBg = hexToRgba(valenceColor, isDark ? 0.12 : 0.10);
     const badgeBorder = hexToRgba(valenceColor, isDark ? 0.35 : 0.25);
 
     // Génération des 3 colonnes drivers
@@ -936,7 +936,7 @@
         border-radius: 14px;
         padding: 1.25rem 1.4rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        font-family: ${tokens.fontFamily};
+        font-family: ${String(tokens.fontFamily || 'sans-serif').replace(/"/g, "'")};
         color: ${tokens.textPrimary};
         display: flex;
         flex-direction: column;
@@ -964,7 +964,7 @@
             font-weight: 700;
             font-variant-numeric: tabular-nums;
             background: ${badgeBg};
-            color: ${readableText(valenceColor, (tokens.surfaceRaised || tokens.surface), isDark ? 0.18 : 0.10)};
+            color: ${readableText(valenceColor, (tokens.surfaceRaised || tokens.surface), isDark ? 0.12 : 0.10)};
             border: 1px solid ${badgeBorder};
           ">
             <span>${isPositive ? '▲' : '▼'}</span>
@@ -1188,7 +1188,7 @@
     const isPositive = data.delta >= 0;
     const valence = isPositive ? 1 : -1;
     const valenceColor = getValenceColor(tokens, valence, data.metricType || 'gain');
-    const badgeBg = hexToRgba(valenceColor, isDark ? 0.18 : 0.10);
+    const badgeBg = hexToRgba(valenceColor, isDark ? 0.12 : 0.10);
     const badgeBorder = hexToRgba(valenceColor, isDark ? 0.35 : 0.25);
 
     // Construction de la barre segmentée HTML pure (ultra-rapide, zéro-latence)
@@ -1220,7 +1220,7 @@
         border-radius: 14px;
         padding: 1.25rem 1.4rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        font-family: ${tokens.fontFamily};
+        font-family: ${String(tokens.fontFamily || 'sans-serif').replace(/"/g, "'")};
         color: ${tokens.textPrimary};
         display: flex;
         flex-direction: column;
@@ -1502,7 +1502,7 @@
     const isPositive = data.delta >= 0;
     const valence = isPositive ? 1 : -1;
     const valenceColor = getValenceColor(tokens, valence, data.metricType || 'gain');
-    const badgeBg = hexToRgba(valenceColor, tokens.isDark ? 0.18 : 0.10);
+    const badgeBg = hexToRgba(valenceColor, tokens.isDark ? 0.12 : 0.10);
     const badgeBorder = hexToRgba(valenceColor, tokens.isDark ? 0.35 : 0.25);
     const arrowGlyph = isPositive ? '▲' : '▼';
 
@@ -1513,7 +1513,7 @@
         border-radius: 14px;
         padding: 1.25rem 1.4rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        font-family: ${tokens.fontFamily};
+        font-family: ${String(tokens.fontFamily || 'sans-serif').replace(/"/g, "'")};
         color: ${tokens.textPrimary};
         display: flex;
         flex-direction: column;
@@ -1752,7 +1752,7 @@
     const isPositive = data.delta >= 0;
     const valence = isPositive ? 1 : -1;
     const valenceColor = getValenceColor(tokens, valence, data.metricType || 'gain');
-    const badgeBg = hexToRgba(valenceColor, tokens.isDark ? 0.18 : 0.10);
+    const badgeBg = hexToRgba(valenceColor, tokens.isDark ? 0.12 : 0.10);
     const badgeBorder = hexToRgba(valenceColor, tokens.isDark ? 0.35 : 0.25);
     const arrowGlyph = isPositive ? '▲' : '▼';
 
@@ -1763,7 +1763,7 @@
         border-radius: 14px;
         padding: 1.25rem 1.4rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        font-family: ${tokens.fontFamily};
+        font-family: ${String(tokens.fontFamily || 'sans-serif').replace(/"/g, "'")};
         color: ${tokens.textPrimary};
         display: flex;
         flex-direction: column;
@@ -2152,7 +2152,7 @@
       }
     }
 
-    const badgeBg = hexToRgba(statusColor, isDark ? 0.18 : 0.10);
+    const badgeBg = hexToRgba(statusColor, isDark ? 0.12 : 0.10);
     const badgeBorder = hexToRgba(statusColor, isDark ? 0.35 : 0.25);
 
     el.innerHTML = `
@@ -2162,7 +2162,7 @@
         border-radius: 14px;
         padding: 1.25rem 1.4rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        font-family: ${tokens.fontFamily};
+        font-family: ${String(tokens.fontFamily || 'sans-serif').replace(/"/g, "'")};
         color: ${tokens.textPrimary};
         display: flex;
         flex-direction: column;
@@ -2193,7 +2193,7 @@
             font-weight: 700;
             font-variant-numeric: tabular-nums;
             background: ${badgeBg};
-            color: ${readableText(statusColor, (tokens.surfaceRaised || tokens.surface), isDark ? 0.18 : 0.10)};
+            color: ${readableText(statusColor, (tokens.surfaceRaised || tokens.surface), isDark ? 0.12 : 0.10)};
             border: 1px solid ${badgeBorder};
           ">
             <span>${statusIcon}</span>
@@ -17848,7 +17848,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
       },
       plugins: {
         legend: {
-          display: true && !isTufte,
+          display: !isTufte,
           position: 'top',
           align: 'end',
           reverse: true,
@@ -18197,7 +18197,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
       },
       plugins: {
         legend: {
-          display: true && !isTufte,
+          display: !isTufte,
           position: 'top',
           align: 'end',
           labels: {
@@ -20821,7 +20821,6 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
     type: 'scatter',
     data: chartData,
     options: {
-      scales: {},
       ...defaultOpts,
       animation: getAccessibleAnimationOptions(tokens, {
         duration: (isTufte || reduceMotion) ? 0 : 400,
@@ -21181,7 +21180,6 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
     }],
     data: chartData,
     options: {
-      scales: {},
       ...defaultOpts,
       animation: getAccessibleAnimationOptions(tokens, {
         duration: (isTufte || reduceMotion) ? 0 : 400,
@@ -22113,7 +22111,6 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
     type: 'scatter',
     data: chartData,
     options: {
-      scales: {},
       ...defaultOpts,
       layout: { padding: { top: 8, bottom: 22, left: 6, right: 6 } },
       animation: getAccessibleAnimationOptions(tokens, {
@@ -23836,8 +23833,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
       const textPrimary = tokens.textPrimary || (isDark ? '#ECEFF4' : '#0F172A');
       const textSecondary = tokens.textSecondary || (isDark ? '#D8DEE9' : '#475569');
       const textMuted = tokens.textMuted || (isDark ? '#9EABC0' : '#64748B');
-      const fontSans = tokens.fontFamily || "'Inter', sans-serif";
-      const fontMono = tokens.fontMono || "'JetBrains Mono', monospace";
+      const fontSans = String(tokens.fontFamily || "'Inter', sans-serif").replace(/"/g, "'");
+      const fontMono = String(tokens.fontMono || "'JetBrains Mono', monospace").replace(/"/g, "'");
 
       // Calcul du maximum absolu pour calibrer l'échelle de toutes les barres de la colonne
       const maxRevenueCol = Math.max(...data.rows.map(r => r.revenue || 0));
@@ -24292,8 +24289,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
       const textPrimary = tokens.textPrimary || (isDark ? '#ECEFF4' : '#0F172A');
       const textSecondary = tokens.textSecondary || (isDark ? '#D8DEE9' : '#475569');
       const textMuted = tokens.textMuted || (isDark ? '#9EABC0' : '#64748B');
-      const fontSans = tokens.fontFamily || "'Inter', sans-serif";
-      const fontMono = tokens.fontMono || "'JetBrains Mono', monospace";
+      const fontSans = String(tokens.fontFamily || "'Inter', sans-serif").replace(/"/g, "'");
+      const fontMono = String(tokens.fontMono || "'JetBrains Mono', monospace").replace(/"/g, "'");
 
       const barScalePct = Math.max(5, Math.ceil(Math.max(...data.rows.map(r => r.budget !== 0 ? Math.abs((r.actual - r.budget) / Math.abs(r.budget)) * 100 : 0)) / 5) * 5);
 
@@ -24682,8 +24679,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
       const textPrimary = tokens.textPrimary || (isDark ? '#ECEFF4' : '#0F172A');
       const textSecondary = tokens.textSecondary || (isDark ? '#D8DEE9' : '#475569');
       const textMuted = tokens.textMuted || (isDark ? '#9EABC0' : '#64748B');
-      const fontSans = tokens.fontFamily || "'Inter', sans-serif";
-      const fontMono = tokens.fontMono || "'JetBrains Mono', monospace";
+      const fontSans = String(tokens.fontFamily || "'Inter', sans-serif").replace(/"/g, "'");
+      const fontMono = String(tokens.fontMono || "'JetBrains Mono', monospace").replace(/"/g, "'");
       let sequentialPalette = tokens.sequential || ['#EFF3FF', '#C6DBEF', '#9ECAE1', '#6BAED6', '#3182BD', '#08519C'];
       // Le premier cran ne doit pas se confondre avec le fond de la carte (thèmes sombres)
       if (isDark && sequentialPalette.length > 2 && String(sequentialPalette[0]).toLowerCase() === String(tokens.surface || '').toLowerCase()) {
@@ -25318,8 +25315,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
       const textPrimary = tokens.textPrimary || (isDark ? '#ECEFF4' : '#0F172A');
       const textSecondary = tokens.textSecondary || (isDark ? '#D8DEE9' : '#475569');
       const textMuted = tokens.textMuted || (isDark ? '#9EABC0' : '#64748B');
-      const fontSans = tokens.fontFamily || "'Inter', sans-serif";
-      const fontMono = tokens.fontMono || "'JetBrains Mono', monospace";
+      const fontSans = String(tokens.fontFamily || "'Inter', sans-serif").replace(/"/g, "'");
+      const fontMono = String(tokens.fontMono || "'JetBrains Mono', monospace").replace(/"/g, "'");
 
       const flatRows = flattenTree(data.items, expandedStateMap);
 
@@ -25913,8 +25910,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
       const textPrimary = tokens.textPrimary || (isDark ? '#ECEFF4' : '#0F172A');
       const textSecondary = tokens.textSecondary || (isDark ? '#D8DEE9' : '#475569');
       const textMuted = tokens.textMuted || (isDark ? '#9EABC0' : '#64748B');
-      const fontSans = tokens.fontFamily || "'Inter', sans-serif";
-      const fontMono = tokens.fontMono || "'JetBrains Mono', monospace";
+      const fontSans = String(tokens.fontFamily || "'Inter', sans-serif").replace(/"/g, "'");
+      const fontMono = String(tokens.fontMono || "'JetBrains Mono', monospace").replace(/"/g, "'");
 
       // Tri des lignes si requis
       let displayRows = [...data.rows];
@@ -26376,8 +26373,8 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
       const textPrimary = tokens.textPrimary || (isDark ? '#ECEFF4' : '#0F172A');
       const textSecondary = tokens.textSecondary || (isDark ? '#D8DEE9' : '#475569');
       const textMuted = tokens.textMuted || (isDark ? '#9EABC0' : '#64748B');
-      const fontSans = tokens.fontFamily || "'Inter', sans-serif";
-      const fontMono = tokens.fontMono || "'JetBrains Mono', monospace";
+      const fontSans = String(tokens.fontFamily || "'Inter', sans-serif").replace(/"/g, "'");
+      const fontMono = String(tokens.fontMono || "'JetBrains Mono', monospace").replace(/"/g, "'");
 
       // Tri des lignes
       let displayRows = [...data.rows];

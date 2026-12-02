@@ -19,7 +19,8 @@ const ROOT_DIR = path.resolve(__dirname, '../../../..');
 const GABARITS_DIR = path.join(ROOT_DIR, 'gabarits');
 const themeTokens = require(path.join(ROOT_DIR, 'themes/theme-tokens.js'));
 const { buildSpec, slugify, loadSource } = require('./make-chart.js');
-const { prepareChart, assemblePage, escapeHtml, loadRegistry } = require('./compile-chart.js');
+const { prepareChart, assemblePage } = require('./compile-chart.js');
+const { escapeHtml, loadRegistry, getTemplateEntry } = require('./shared.js');
 const { validateChartSpec, LENGTH_ENCODED_TEMPLATES } = require('./validate-chart.js');
 const VD = require('./validate-deck.js');
 const { resolveAnalyses, rowsToKpiObject, resolveUserPath } = require('./deck-data.js');
@@ -65,20 +66,9 @@ const text = v => (typeof v === 'string' && v.trim() ? v.trim() : null);
 /** @param {any} o */
 const clone = o => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
 
-let registryCache = null;
-/** @type {Map<string, any> | null} */
-let registryById = null;
-function registry() {
-  if (!registryCache) {
-    registryCache = loadRegistry();
-    registryById = new Map(registryCache.templates.map(t => [t.id, t]));
-  }
-  return registryCache;
-}
 /** @param {string} id */
 const familyOf = id => {
-  registry();
-  const t = registryById && registryById.get(id);
+  const t = getTemplateEntry(id);
   return (t && t.family) || null;
 };
 
@@ -573,7 +563,7 @@ async function compileDeck(deck, bytes, o) {
   if (deck.style !== undefined && !styles.has(deck.style)) {
     errors.push(issue('DECK_STYLE_UNKNOWN', 'ERROR', null, `Style inconnu « ${String(deck.style).slice(0, 40)} ». Styles : ${DS.stylesLine()}`, 'choisir un de ces styles, ou retirer « style »', 'style'));
   }
-  const templateIds = new Set(registry().templates.map(t => t.id));
+  const templateIds = new Set(loadRegistry().templates.map(t => t.id));
   proofs.forEach(e => {
     const s = e.src;
     ['template', 'intent'].forEach(k => {
@@ -632,7 +622,7 @@ async function compileDeck(deck, bytes, o) {
   });
 
   // 7. Enchaînement du plan.
-  const flow = VD.validatePlan(plan, { registry: registry() });
+  const flow = VD.validatePlan(plan, { registry: loadRegistry() });
   errors.push(...flow.errors);
   warnings.push(...flow.warnings);
   result.redThread = redThread(plan);

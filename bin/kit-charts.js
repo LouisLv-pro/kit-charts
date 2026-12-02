@@ -30,7 +30,7 @@ const { spawnSync } = require('child_process');
 const PKG_ROOT = path.resolve(__dirname, '..');
 const SKILL_DIR = path.join(PKG_ROOT, '.agents/skills/kit-charts');
 const SCRIPTS = path.join(SKILL_DIR, 'scripts');
-const REGISTRY_PATH = path.join(SKILL_DIR, 'registry.json');
+const { loadRegistry, getTemplateEntry } = require(path.join(SCRIPTS, 'shared.js'));
 
 const HELP = `kit-charts : templates Chart.js fondés sur les sciences cognitives, pour agents.
 
@@ -72,16 +72,10 @@ Pas à pas :
 Options communes : --json (sortie machine), --help.
 Codes de sortie : 0 conforme, 1 non conforme ou erreur, 2 usage ou prérequis manquant.`;
 
-let registryCache = null;
-function loadRegistry() {
-  if (!registryCache) registryCache = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));
-  return registryCache;
-}
-
 function findTemplate(id) {
-  const registry = loadRegistry();
-  const t = registry.templates.find(x => x.id === id);
+  const t = getTemplateEntry(id);
   if (!t) {
+    const registry = loadRegistry();
     const close = registry.templates.filter(x => x.id.includes(id) || id.includes(x.id.split('-')[0])).map(x => x.id).slice(0, 5);
     fail(`Template inconnu "${id}".${close.length ? ` Proches : ${close.join(', ')}.` : ''} Voir : kit-charts list`, 2);
   }

@@ -18,21 +18,19 @@ const path = require('path');
 
 const SCRIPTS = __dirname;
 const ROOT_DIR = path.resolve(SCRIPTS, '../../../..');
-const { compileChart, loadRegistry, hasSignedBars } = require('./compile-chart.js');
+const { compileChart, hasSignedBars } = require('./compile-chart.js');
+const { POLARITIES, getTemplateEntry, readTemplateSchema } = require('./shared.js');
 const { validateChartSpec, isOrdinalLabel } = require('./validate-chart.js');
 const { profileData, recommendTemplates, isTemporalLabel, INTENTS } = require('./recommend-template.js');
 const { loadTableFile, parseTable, tableToFormattedData, shapeOfTemplate, hasPlanningColumns } = require('./table-import.js');
 const { focusFromTitle, focusMode, isNoFocus } = require('./focus.js');
 const { rowsToKpiObject } = require('./deck-data.js');
 
-const POLARITIES = ['HIGHER_IS_BETTER', 'LOWER_IS_BETTER', 'TARGET_BASED', 'NEUTRAL_CATEGORICAL'];
 const EXPORT_FORMATS = ['png', 'svg', 'pdf'];
 const MAKE_META = 'make.json';
 const KPI_FAMILY = '00-kpi-card';
 
-let registryById = null;
 const shapeCache = new Map();
-const schemaCache = new Map();
 
 class MakeError extends Error {
   constructor(message, details = {}) {
@@ -71,10 +69,7 @@ function loadSource(source) {
 }
 
 function templateMeta(id) {
-  if (!registryById) {
-    registryById = new Map(loadRegistry().templates.map(x => [x.id, x]));
-  }
-  const t = registryById.get(id);
+  const t = getTemplateEntry(id);
   if (!t) throw new MakeError(`Template inconnu "${id}". Voir : kit-charts list`);
   return t;
 }
@@ -409,10 +404,8 @@ function fillRequiredTexts(spec) {
   const fd = spec.formattedData;
   if (!fd || typeof fd !== 'object' || Array.isArray(fd)) return;
   const t = templateMeta(spec.targetTemplateId);
-  if (!schemaCache.has(t.id)) {
-    schemaCache.set(t.id, JSON.parse(fs.readFileSync(path.join(ROOT_DIR, t.paths.schema), 'utf8')).properties.formattedData || {});
-  }
-  const schema = schemaCache.get(t.id);
+  const fullSchema = readTemplateSchema(t);
+  const schema = (fullSchema && fullSchema.properties && fullSchema.properties.formattedData) || {};
   const props = schema.properties || {};
   const required = schema.required || [];
   [['title', spec.layout.title], ['subtitle', spec.layout.subtitle], ['footnote', spec.layout.footnote]].forEach(([k, v]) => {
