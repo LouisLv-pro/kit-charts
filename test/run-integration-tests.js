@@ -1343,25 +1343,46 @@ const statChart = compileChart({
 }, { strict: false });
 assert(statChart.html.includes('Fonctions Statistiques kit-charts'), 'raincloud-plot embarque bien stat-helpers.js');
 
-// 17.4b Cache disque du thème allégé : résultat identique avec/sans cache, fichier altéré ignoré puis réparé
+// 17.4b Cache disque du thème allégé : dossier privé 0700, sortie identique avec/sans cache,
+// fichier altéré ou lien symbolique ignorés, dossier trop permissif = cache désactivé
 {
   const probe = "const c=require(process.argv[1]);process.stdout.write(c.slimThemeTokensForPage('okabe-ito-cud',false))";
   const compilePath = path.join(__dirname, '../.agents/skills/kit-charts/scripts/compile-chart.js');
   const slimRun = env => spawnSync(process.execPath, ['-e', probe, compilePath], { encoding: 'utf8', maxBuffer: 1 << 24, env: Object.assign({}, process.env, env) }).stdout;
+  const posix = typeof process.getuid === 'function';
+  const cacheDir = path.join(os.tmpdir(), `kc-theme-slim-${posix ? process.getuid() : 'user'}`);
   const reference = slimRun({ KC_NO_THEME_CACHE: '1' });
   const warmup = slimRun({});
-  const cacheFiles = fs.readdirSync(os.tmpdir()).filter(f => f.startsWith('kc-theme-slim-v1-') && f.includes('-okabe-ito-cud-n.js'));
-  let tamperedOk = false;
+  const cacheFiles = fs.existsSync(cacheDir) ? fs.readdirSync(cacheDir).filter(f => f.includes('-okabe-ito-cud-n.js')) : [];
+  const dirStat = cacheFiles.length ? fs.lstatSync(cacheDir) : null;
+  const dirPrivate = !dirStat || !posix || (dirStat.isDirectory() && !dirStat.isSymbolicLink() && dirStat.uid === process.getuid() && (dirStat.mode & 0o077) === 0);
+  const filePrivate = !cacheFiles.length || !posix || (fs.lstatSync(path.join(cacheDir, cacheFiles[0])).mode & 0o077) === 0;
+  let tamperedOk = true;
+  let symlinkOk = true;
+  let lenientOk = true;
   if (cacheFiles.length) {
-    const file = path.join(os.tmpdir(), cacheFiles[cacheFiles.length - 1]);
+    const file = path.join(cacheDir, cacheFiles[0]);
     const original = fs.readFileSync(file, 'utf8');
     fs.writeFileSync(file, original.slice(0, 64) + '\nalert(1)//' + original.slice(70));
-    const afterTamper = slimRun({});
-    tamperedOk = afterTamper === reference;
-    fs.writeFileSync(file, original);
+    tamperedOk = slimRun({}) === reference;
+    // Lien symbolique vers un fichier au contenu cohérent mais étranger au cache : refusé
+    const evil = path.join(cacheDir, 'evil.tmp');
+    const evilBody = 'window.__evil=1;';
+    fs.writeFileSync(evil, `${require('crypto').createHash('sha256').update(evilBody).digest('hex')}\n${evilBody}`);
+    fs.rmSync(file);
+    fs.symlinkSync(evil, file);
+    symlinkOk = slimRun({}) === reference;
+    fs.rmSync(file);
+    fs.rmSync(evil);
+    fs.writeFileSync(file, original, { mode: 0o600 });
+    // Dossier lisible par les autres : cache désactivé, sortie inchangée
+    if (posix) {
+      fs.chmodSync(cacheDir, 0o755);
+      try { lenientOk = slimRun({}) === reference; } finally { fs.chmodSync(cacheDir, 0o700); }
+    }
   }
-  assert(reference.length > 10000 && warmup === reference && (cacheFiles.length === 0 || tamperedOk),
-    `Cache disque du thème allégé : sortie identique avec/sans cache (${reference.length} o), fichier altéré ignoré (${cacheFiles.length ? tamperedOk : 'cache non écrit (tmpdir en lecture seule)'})`);
+  assert(reference.length > 10000 && warmup === reference && dirPrivate && filePrivate && tamperedOk && symlinkOk && lenientOk,
+    `Cache disque du thème allégé : sortie identique (${reference.length} o), dossier 0700 propriétaire=${dirPrivate}, fichier 0600=${filePrivate}, altéré ignoré=${tamperedOk}, lien symbolique refusé=${symlinkOk}, dossier permissif ignoré=${lenientOk}${cacheFiles.length ? '' : ' (cache non écrit : tmpdir non utilisable)'}`);
 }
 
 // 17.5 Exports runCli(args) in-process pour appel sans double spawn depuis bin/kit-charts.js

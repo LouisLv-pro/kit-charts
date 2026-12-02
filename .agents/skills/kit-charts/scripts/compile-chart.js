@@ -710,14 +710,43 @@ function slimThemeTokensForPage(activeThemeName, keepAnimations = false) {
   return code;
 }
 
+/** Identifiant de l'utilisateur courant (POSIX) ou 'user' ; sert à nommer le dossier de cache privé. */
+const cacheUid = () => (typeof process.getuid === 'function' ? process.getuid() : 'user');
+
 /**
- * Chemin du cache disque du thème allégé, ou null s'il est désactivé (KC_NO_THEME_CACHE=1).
- * Clé = sha256(source brute + code des fonctions d'élagage + symboles) : toute modification de
- * theme-tokens.js ou de l'élagage change le nom du fichier.
+ * Dossier privé du cache disque : `<tmpdir>/kc-theme-slim-<uid>`, créé en 0700.
+ * Anti-empoisonnement de /tmp (Linux multi-utilisateurs) : ce doit être un vrai dossier (ni lien
+ * symbolique), appartenir à l'utilisateur courant et n'être accessible qu'à lui (POSIX) ;
+ * sinon retourne null et le cache disque est désactivé (repli calcul en mémoire).
+ * @returns {string | null}
+ */
+function slimCacheDir() {
+  try {
+    const dir = path.join(os.tmpdir(), `kc-theme-slim-${cacheUid()}`);
+    try {
+      fs.mkdirSync(dir, { mode: 0o700 });
+    } catch (e) {
+      if (!e || e.code !== 'EEXIST') return null;
+    }
+    const st = fs.lstatSync(dir);
+    if (st.isSymbolicLink() || !st.isDirectory()) return null;
+    if (typeof process.getuid === 'function' && (st.uid !== process.getuid() || (st.mode & 0o077) !== 0)) return null;
+    return dir;
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
+ * Chemin du cache disque du thème allégé, ou null s'il est désactivé (KC_NO_THEME_CACHE=1) ou si
+ * le dossier privé n'est pas sûr. Clé = sha256(source brute + code des fonctions d'élagage +
+ * symboles) : toute modification de theme-tokens.js ou de l'élagage change le nom du fichier.
  */
 function slimDiskCachePath(rawSource, theme, keepAnimations) {
   if (process.env.KC_NO_THEME_CACHE === '1') return null;
   try {
+    const dir = slimCacheDir();
+    if (!dir) return null;
     const h = crypto.createHash('sha256');
     h.update(rawSource);
     h.update('\0');
@@ -725,15 +754,21 @@ function slimDiskCachePath(rawSource, theme, keepAnimations) {
     h.update(DEAD_ANIMATION_SYMBOLS.join(','));
     const key = h.digest('hex').slice(0, 24);
     const safeTheme = String(theme).replace(/[^A-Za-z0-9-]/g, '_');
-    return path.join(os.tmpdir(), `kc-theme-slim-v1-${key}-${safeTheme}-${keepAnimations ? 'a' : 'n'}.js`);
+    return path.join(dir, `v1-${key}-${safeTheme}-${keepAnimations ? 'a' : 'n'}.js`);
   } catch (e) {
     return null;
   }
 }
 
-/** Lit le cache disque ; format `<sha256 du corps>\n<corps>`. Tout écart (fichier tronqué ou altéré) = absence. */
+/**
+ * Lit le cache disque ; format `<sha256 du corps>\n<corps>`. Refuse un lien symbolique, un
+ * fichier d'un autre utilisateur ou lisible par d'autres (POSIX), et tout écart de hash.
+ */
 function readSlimDiskCache(file) {
   try {
+    const st = fs.lstatSync(file);
+    if (st.isSymbolicLink() || !st.isFile()) return null;
+    if (typeof process.getuid === 'function' && (st.uid !== process.getuid() || (st.mode & 0o022) !== 0)) return null;
     const data = fs.readFileSync(file, 'utf8');
     const nl = data.indexOf('\n');
     if (nl !== 64) return null;
@@ -744,11 +779,11 @@ function readSlimDiskCache(file) {
   }
 }
 
-/** Écriture atomique (fichier temporaire unique puis rename) ; toute erreur (bac à sable, disque) est ignorée. */
+/** Écriture atomique (fichier temporaire 0600 exclusif puis rename) ; toute erreur est ignorée. */
 function writeSlimDiskCache(file, body) {
   const tmp = `${file}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
   try {
-    fs.writeFileSync(tmp, `${crypto.createHash('sha256').update(body).digest('hex')}\n${body}`, 'utf8');
+    fs.writeFileSync(tmp, `${crypto.createHash('sha256').update(body).digest('hex')}\n${body}`, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
     fs.renameSync(tmp, file);
   } catch (e) {
     try { fs.rmSync(tmp, { force: true }); } catch (e2) { /* ignoré */ }
