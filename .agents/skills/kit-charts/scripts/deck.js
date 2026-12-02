@@ -66,12 +66,29 @@ const text = v => (typeof v === 'string' && v.trim() ? v.trim() : null);
 const clone = o => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
 
 let registryCache = null;
+/** @type {Map<string, any> | null} */
+let registryById = null;
 function registry() {
-  if (!registryCache) registryCache = loadRegistry();
+  if (!registryCache) {
+    registryCache = loadRegistry();
+    registryById = new Map(registryCache.templates.map(t => [t.id, t]));
+  }
   return registryCache;
 }
 /** @param {string} id */
-const familyOf = id => (registry().templates.find(t => t.id === id) || {}).family || null;
+const familyOf = id => {
+  registry();
+  const t = registryById && registryById.get(id);
+  return (t && t.family) || null;
+};
+
+/** @type {Map<string, string>} */
+const staticAssetCache = new Map();
+/** @param {string} rel */
+function readGabaritAsset(rel) {
+  if (!staticAssetCache.has(rel)) staticAssetCache.set(rel, fs.readFileSync(path.join(GABARITS_DIR, rel), 'utf8'));
+  return /** @type {string} */ (staticAssetCache.get(rel));
+}
 
 /** Référence d'une diapositive pour un message (format du § 6). @param {any} e */
 function ref(e) {
@@ -400,8 +417,7 @@ ${sections.join('\n')}
     <div class="kc-deck-live" aria-live="polite" data-kc-live></div>
   </div>`;
 
-  const read = rel => fs.readFileSync(path.join(GABARITS_DIR, rel), 'utf8');
-  const extraCss = `\n${read('_commun/diaporama.css')}\n${read('_moteur/moteur.css')}
+  const extraCss = `\n${readGabaritAsset('_commun/diaporama.css')}\n${readGabaritAsset('_moteur/moteur.css')}
     .kc-deck-section { margin: 12px 18px 0; font-size: 0.8rem; font-weight: 600; color: var(--kc-text-muted, #64748b); }
 ${DS.styleCss(style, tokens, brand)}`;
   // Après les graphiques : le moteur du diaporama.
@@ -417,7 +433,7 @@ ${DS.styleCss(style, tokens, brand)}`;
     offline,
     extraCss,
     shell: 'diaporama',
-    extraScripts: [DS.browserScript(style, themeName), read('_moteur/moteur.js')],
+    extraScripts: [DS.browserScript(style, themeName), readGabaritAsset('_moteur/moteur.js')],
     afterInit,
     ready: DS.FONTS_READY
   });
@@ -426,15 +442,14 @@ ${DS.styleCss(style, tokens, brand)}`;
 // --- Sortie texte --------------------------------------------------------------------------------
 
 /**
- * Ligne d'une diapositive, colonnes alignées au plus juste (la sortie est relue par l'agent).
- * @param {any} e @param {{g: number, t: number, a: number}} w largeurs des colonnes
+ * Ligne compacte d'une diapositive (la sortie est relue par l'agent).
+ * @param {any} e
  */
-function slideLine(e, w) {
-  const pad = (s, n) => String(s).padEnd(n);
-  const head = `${String(e.n).padStart(4)} ${pad(e.gabarit, w.g)}`;
+function slideLine(e) {
+  const head = ` ${e.n} ${e.gabarit}`;
   switch (e.gabarit) {
     case 'couverture':
-      return `${String(e.n).padStart(4)} couverture`;
+      return head;
     case 'resume':
       return `${head} ${e.items.length} titre${e.items.length > 1 ? 's' : ''}`;
     case 'sommaire':
@@ -445,20 +460,13 @@ function slideLine(e, w) {
       return `${head} ${[e.items.length ? `${e.items.length} titre${e.items.length > 1 ? 's' : ''}` : '', e.actions.length ? `${e.actions.length} action${e.actions.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(', ')}`;
     default: {
       const audit = [...new Set(e.audit.map(a => a.ruleId))];
-      return `${head} ${pad(templatesLabel(e), w.t)} ${pad(e.analyses.join('+'), w.a)} ${audit.length ? `audit : ${audit.join(', ')}` : e.title}`;
+      return `${head} ${templatesLabel(e)} ${e.analyses.join('+')} ${audit.length ? `audit : ${audit.join(', ')}` : e.title}`;
     }
   }
 }
 
 /** @param {any} e */
 const templatesLabel = e => [...new Set(e.templates)].join('+');
-
-/** Largeurs des colonnes de la sortie texte. @param {any[]} plan */
-function columnWidths(plan) {
-  const proofs = plan.filter(e => !e.structure);
-  const max = (list, f) => Math.max(0, ...list.map(x => String(f(x) || '').length));
-  return { g: max(plan, e => e.gabarit), t: max(proofs, templatesLabel), a: max(proofs, e => e.analyses.join('+')) };
-}
 
 /** Notes de structure : une par type d'ajout, avec le nombre. */
 function structureNotes(plan) {
@@ -494,17 +502,30 @@ function redThread(plan) {
 function parseDeckArgs(args) {
   const o = { file: null, out: null, offline: false, check: true, force: false, json: false };
   for (let i = 0; i < args.length; i++) {
-    const a = args[i];
+    const raw = args[i];
+    const eq = raw.startsWith('-') ? raw.indexOf('=') : -1;
+    const a = eq > 0 ? raw.slice(0, eq) : raw;
+    const inlineVal = eq > 0 ? raw.slice(eq + 1) : undefined;
     if (a === '-o' || a === '--output') {
-      if (args[i + 1] === undefined) throw new UsageError(`${a} attend un dossier de sortie`);
-      o.out = args[++i];
-    } else if (a === '--offline') o.offline = true;
-    else if (a === '--no-check') o.check = false;
-    else if (a === '--force') o.force = true;
-    else if (a === '--json') o.json = true;
-    else if (a.startsWith('-')) throw new UsageError(`option inconnue « ${a} » (options : -o, --offline, --no-check, --force, --json)`);
-    else if (!o.file) o.file = a;
-    else throw new UsageError(`argument en trop « ${a} »`);
+      const val = inlineVal !== undefined ? inlineVal : args[i + 1];
+      if (val === undefined || (inlineVal === undefined && val.startsWith('-'))) throw new UsageError(`${a} attend un dossier de sortie`);
+      o.out = val;
+      if (inlineVal === undefined) i++;
+    } else if (a === '--offline') {
+      if (inlineVal !== undefined) throw new UsageError(`${a} ne prend pas de valeur`);
+      o.offline = true;
+    } else if (a === '--no-check') {
+      if (inlineVal !== undefined) throw new UsageError(`${a} ne prend pas de valeur`);
+      o.check = false;
+    } else if (a === '--force') {
+      if (inlineVal !== undefined) throw new UsageError(`${a} ne prend pas de valeur`);
+      o.force = true;
+    } else if (a === '--json') {
+      if (inlineVal !== undefined) throw new UsageError(`${a} ne prend pas de valeur`);
+      o.json = true;
+    } else if (a.startsWith('-')) throw new UsageError(`option inconnue « ${a} » (options : -o, --offline, --no-check, --force, --json)`);
+    else if (!o.file) o.file = raw;
+    else throw new UsageError(`argument en trop « ${raw} »`);
   }
   return o;
 }
@@ -631,36 +652,43 @@ async function compileDeck(deck, bytes, o) {
   const parent = path.dirname(o.outDir);
   fs.mkdirSync(parent, { recursive: true });
   const tmpDir = fs.mkdtempSync(path.join(parent, `.${path.basename(o.outDir)}-`));
-  fs.chmodSync(tmpDir, 0o755); // mkdtemp crée en 0700 : le dossier final doit rester lisible comme les autres
-  fs.writeFileSync(path.join(tmpDir, 'index.html'), html, 'utf8');
-  fs.writeFileSync(path.join(tmpDir, 'deck.json'), bytes);
-  fs.writeFileSync(path.join(tmpDir, 'deck-resolu.json'), JSON.stringify(resolu, null, 2) + '\n', 'utf8');
+  let keepTmp = false;
+  try {
+    fs.chmodSync(tmpDir, 0o755); // mkdtemp crée en 0700 : le dossier final doit rester lisible comme les autres
+    fs.writeFileSync(path.join(tmpDir, 'index.html'), html, 'utf8');
+    fs.writeFileSync(path.join(tmpDir, 'deck.json'), bytes);
+    fs.writeFileSync(path.join(tmpDir, 'deck-resolu.json'), JSON.stringify(resolu, null, 2) + '\n', 'utf8');
 
-  const chartCount = plan.reduce((a, e) => a + e.parts.length, 0);
-  if (o.check) {
-    const { findChrome, checkPage } = require('./render-check.js');
-    const chromePath = findChrome();
-    if (!chromePath) result.render = { status: 'unchecked', reason: 'Chrome introuvable, CHROME_PATH' };
-    else {
-      const r = await checkPage(chromePath, path.join(tmpDir, 'index.html'));
-      if (r.status === 'unavailable') result.render = { status: 'unchecked', reason: r.reason };
-      else if (r.status !== 'ok') {
-        const k = Number((/graphique (\d+)\//.exec(r.reason || '') || [])[1] || 1);
-        let seen = 0;
-        const at = plan.find(e => (seen += e.parts.length) >= k);
-        result.render = { status: r.status, reason: r.reason, slide: at ? at.n : null, page: path.join(tmpDir, 'index.html') };
-        return result;
-      } else result.render = { status: 'ok', charts: chartCount };
+    const chartCount = plan.reduce((a, e) => a + e.parts.length, 0);
+    if (o.check) {
+      const { findChrome, checkPage } = require('./render-check.js');
+      const chromePath = findChrome();
+      if (!chromePath) result.render = { status: 'unchecked', reason: 'Chrome introuvable, CHROME_PATH' };
+      else {
+        const r = await checkPage(chromePath, path.join(tmpDir, 'index.html'));
+        if (r.status === 'unavailable') result.render = { status: 'unchecked', reason: r.reason };
+        else if (r.status !== 'ok') {
+          const k = Number((/graphique (\d+)\//.exec(r.reason || '') || [])[1] || 1);
+          let seen = 0;
+          const at = plan.find(e => (seen += e.parts.length) >= k);
+          result.render = { status: r.status, reason: r.reason, slide: at ? at.n : null, page: path.join(tmpDir, 'index.html') };
+          keepTmp = true;
+          return result;
+        } else result.render = { status: 'ok', charts: chartCount };
+      }
     }
+    if (!fs.existsSync(o.outDir)) {
+      fs.renameSync(tmpDir, o.outDir);
+      keepTmp = true;
+    } else {
+      WRITTEN.forEach(f => fs.renameSync(path.join(tmpDir, f), path.join(o.outDir, f)));
+    }
+    result.outputPath = path.join(o.outDir, 'index.html');
+    result.code = 0;
+    return result;
+  } finally {
+    if (!keepTmp) fs.rmSync(tmpDir, { recursive: true, force: true });
   }
-  if (!fs.existsSync(o.outDir)) fs.renameSync(tmpDir, o.outDir);
-  else {
-    WRITTEN.forEach(f => fs.renameSync(path.join(tmpDir, f), path.join(o.outDir, f)));
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
-  result.outputPath = path.join(o.outDir, 'index.html');
-  result.code = 0;
-  return result;
 }
 
 /** @param {string[]} args @param {{cwd?: string}} [env] @returns {Promise<number>} */
@@ -691,11 +719,17 @@ async function runDeck(args, env = {}) {
     return 2;
   }
   const outDir = outputDir(o, deck, cwd);
-  if (fs.existsSync(outDir) && !o.force) {
-    const entries = fs.statSync(outDir).isDirectory() ? fs.readdirSync(outDir) : ['(fichier)'];
-    if (entries.length && !entries.includes('deck.json')) {
-      console.error(`kit-charts deck : ${path.relative(cwd, outDir) || outDir} existe et ne vient pas d'un diaporama (pas de deck.json). Choisir un autre -o, ou --force pour y écrire (les autres fichiers sont gardés).`);
+  if (fs.existsSync(outDir)) {
+    if (!fs.statSync(outDir).isDirectory()) {
+      console.error(`kit-charts deck : ${path.relative(cwd, outDir) || outDir} est un fichier, un dossier de sortie est attendu. Choisir un autre -o.`);
       return 2;
+    }
+    if (!o.force) {
+      const entries = fs.readdirSync(outDir);
+      if (entries.length && !entries.includes('deck.json')) {
+        console.error(`kit-charts deck : ${path.relative(cwd, outDir) || outDir} existe et ne vient pas d'un diaporama (pas de deck.json). Choisir un autre -o, ou --force pour y écrire (les autres fichiers sont gardés).`);
+        return 2;
+      }
     }
   }
 
@@ -729,8 +763,7 @@ async function runDeck(args, env = {}) {
   if (r.outputPath) lines.push(`diaporama : ${rel(r.outputPath)} (${total} diapositives, ${charts} graphiques, style ${r.style})`);
   else if (r.render.page) lines.push(`diaporama non écrit : rendu en échec (${total} diapositives, ${charts} graphiques)`);
   else lines.push(`diaporama non écrit : ${r.errors.length} erreur${r.errors.length > 1 ? 's' : ''} bloquante${r.errors.length > 1 ? 's' : ''}`);
-  const widths = columnWidths(r.plan);
-  if (r.code === 0 || r.render.page) r.plan.forEach(e => lines.push(slideLine(e, widths)));
+  if (r.code === 0 || r.render.page) r.plan.forEach(e => lines.push(slideLine(e)));
   r.notes.forEach(n => lines.push(`note : ${n}`));
   r.errors.forEach(i => lines.push(VD.formatIssue(i)));
   r.warnings.forEach(i => lines.push(VD.formatIssue(i)));
@@ -760,21 +793,16 @@ function runDescribeDeck(args) {
   // Sortie courte : l'agent la relit à chaque appel suivant (coût en tokens). Le détail : --json.
   const SHORT = { data: 'dossier, ou fichier à colonne analysis', brand: 'marque.json', sections: '[{ title*, slides* }] ; une seule : aucun intercalaire', conclusion: '1 à 3 actions', analyses: '2 ids : comparaison', title: 'constat', subtitle: 'unité', key: 'fil rouge', columns: '{ label, value, series, x, y, r }' };
   const list = (fields, skipShort = []) => fields.map(f => `${f.name}${f.required ? '*' : ''}${SHORT[f.name] && !skipShort.includes(f.name) ? ` (${SHORT[f.name]})` : ''}`).join(', ');
-  const bySeverity = sev =>
-    rules
-      .filter(r => r.severity === sev)
-      .map(r => r.ruleId)
-      .join(' ');
   const structure = gabarits.filter(g => g.charts === 0).map(g => g.id);
   const proofs = gabarits.filter(g => g.charts > 0).map(g => g.id);
+  const L = VD.DENSE_LIMITS;
   const lines = [
     DECK_USAGE.replace('Usage : ', ''),
     `Diaporama : ${list(VD.DECK_FIELDS, ['title', 'subtitle'])}`,
     `Preuve : ${list(VD.SLIDE_FIELDS).replace('analysis*, analyses*', 'analysis* ou analyses*')}`,
     `Gabarits : ${proofs.join(', ')} (choisis seuls) ; ${structure.join(', ')} (ajoutés)`,
     `Styles : ${DS.stylesLine()}`,
-    `Erreurs : ${bySeverity('ERROR')}`,
-    `Avertissements : ${bySeverity('WARNING')}`
+    `Limites : titre ≤90 car (erreur >140), comment ≤30 mots (erreur >60), action ≤15 mots (max 3), key ≤3, ≤5 preuves/section, ≤${L.streak} lourdes de suite (>${L.categories} cat, >${L.series} séries, comparaison, fam 06-09), même measure consécutive → analyses:[a,b], même template/polarité par measure ; max 2 graphiques/diapo. Règles complètes : --json.`
   ];
   console.log(lines.join('\n'));
   return 0;
@@ -794,15 +822,30 @@ function runBrand(args, env = {}) {
   }
   let file = null;
   let theme;
-  const json = rest.includes('--json');
+  let json = false;
   for (let i = 0; i < rest.length; i++) {
-    const a = rest[i];
-    if (a === '--theme') theme = rest[++i];
-    else if (a === '--json') continue;
-    else if (a.startsWith('-')) {
+    const raw = rest[i];
+    const eq = raw.startsWith('-') ? raw.indexOf('=') : -1;
+    const a = eq > 0 ? raw.slice(0, eq) : raw;
+    const inlineVal = eq > 0 ? raw.slice(eq + 1) : undefined;
+    if (a === '--theme') {
+      const val = inlineVal !== undefined ? inlineVal : rest[i + 1];
+      if (val === undefined || (inlineVal === undefined && val.startsWith('-'))) {
+        console.error(`kit-charts brand check : --theme attend un nom de thème\n${BRAND_USAGE}`);
+        return 2;
+      }
+      theme = val;
+      if (inlineVal === undefined) i++;
+    } else if (a === '--json') {
+      if (inlineVal !== undefined) {
+        console.error(`kit-charts brand check : --json ne prend pas de valeur\n${BRAND_USAGE}`);
+        return 2;
+      }
+      json = true;
+    } else if (a.startsWith('-')) {
       console.error(`kit-charts brand check : option inconnue « ${a} »\n${BRAND_USAGE}`);
       return 2;
-    } else if (!file) file = a;
+    } else if (!file) file = raw;
   }
   if (!file) {
     console.error(BRAND_USAGE);

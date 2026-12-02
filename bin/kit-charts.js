@@ -60,7 +60,7 @@ Options de make et update :
 
 Pas à pas :
   recommend <data.json> [--intent X]   Templates éligibles et écartés pour ces données
-  describe <templateId>                Forme exigée de formattedData (schema.json) et exemple
+  describe <templateId> [--full]       Forme exigée de formattedData (schema.json) et exemple abrégé
   init-spec <templateId>               Écrit une spec squelette à compléter (output/<slug>/spec.json)
   compile <spec.json> [-o page.html]   Compile en page HTML autonome (refus si spec non conforme)
   validate <spec.json|page.html>       Audit cognitif, WCAG et contrat de données
@@ -72,8 +72,10 @@ Pas à pas :
 Options communes : --json (sortie machine), --help.
 Codes de sortie : 0 conforme, 1 non conforme ou erreur, 2 usage ou prérequis manquant.`;
 
+let registryCache = null;
 function loadRegistry() {
-  return JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));
+  if (!registryCache) registryCache = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));
+  return registryCache;
 }
 
 function findTemplate(id) {
@@ -93,7 +95,16 @@ function fail(message, code = 1) {
 
 /** Délègue à un script existant en conservant ses arguments, sa sortie et son code. */
 function delegate(script, args) {
-  const r = spawnSync(process.execPath, [path.join(SCRIPTS, script), ...args], { stdio: 'inherit', cwd: process.cwd() });
+  const scriptPath = path.join(SCRIPTS, script);
+  const mod = require(scriptPath);
+  if (typeof mod.runCli === 'function') {
+    Promise.resolve(mod.runCli(args)).then(
+      code => { process.exitCode = typeof code === 'number' ? code : 0; },
+      err => fail(err.stack || err.message)
+    );
+    return;
+  }
+  const r = spawnSync(process.execPath, [scriptPath, ...args], { stdio: 'inherit', cwd: process.cwd() });
   process.exit(r.status === null ? 1 : r.status);
 }
 
@@ -104,14 +115,97 @@ function readJsonArg(value) {
   return JSON.parse(fs.readFileSync(path.resolve(process.cwd(), value), 'utf8'));
 }
 
+function editDistance(a, b) {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return row[b.length];
+}
+
+function nearestFlag(flag, allowed) {
+  let best = '';
+  let bestD = Infinity;
+  for (const k of allowed) {
+    const d = editDistance(flag.toLowerCase(), k.toLowerCase());
+    if (d < bestD) { best = k; bestD = d; }
+  }
+  return bestD <= Math.max(3, Math.floor(flag.length / 2)) ? best : '';
+}
+
+/**
+ * Normalise --opt=val en [--opt, val], vérifie que chaque drapeau est connu et que chaque
+ * option à valeur reçoit bien une valeur (sans avaler le drapeau suivant).
+ */
+function parseFlags(rawArgs, { value = [], bool = [], command = '' }) {
+  const valueSet = new Set(value);
+  const boolSet = new Set(bool);
+  const all = [...valueSet, ...boolSet];
+  const allSet = new Set(all);
+  const norm = [];
+  let afterDash = false;
+
+  for (let i = 0; i < rawArgs.length; i++) {
+    const raw = rawArgs[i];
+    if (afterDash) { norm.push(raw); continue; }
+    if (raw === '--') { afterDash = true; norm.push(raw); continue; }
+    let token = raw;
+    let inlineVal;
+    if (raw.startsWith('-') && raw.includes('=')) {
+      const eq = raw.indexOf('=');
+      token = raw.slice(0, eq);
+      inlineVal = raw.slice(eq + 1);
+    }
+    if (!token.startsWith('-') || token === '-') {
+      norm.push(raw);
+      continue;
+    }
+    if (boolSet.has(token)) {
+      if (inlineVal !== undefined) fail(`Option "${token}" ne prend pas de valeur${command ? ` (${command})` : ''}.`, 2);
+      norm.push(token);
+      continue;
+    }
+    if (valueSet.has(token)) {
+      if (inlineVal !== undefined) {
+        norm.push(token, inlineVal);
+        continue;
+      }
+      const next = rawArgs[i + 1];
+      const nextFlag = typeof next === 'string' && next.includes('=') ? next.slice(0, next.indexOf('=')) : next;
+      if (next === undefined || allSet.has(nextFlag) || (typeof next === 'string' && next.startsWith('--') && next.length > 2)) {
+        fail(`Option "${token}" sans valeur${command ? ` (${command})` : ''}.`, 2);
+      }
+      norm.push(token, next);
+      i++;
+      continue;
+    }
+    const near = nearestFlag(token, all);
+    fail(`Option inconnue "${token}"${command ? ` pour ${command}` : ''}.${near ? ` Proche : ${near}.` : ''} Voir : kit-charts --help`, 2);
+  }
+  return norm;
+}
+
 function optionValue(args, names) {
-  const i = args.findIndex(a => names.includes(a));
-  return i >= 0 ? args[i + 1] : undefined;
+  let found;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--') break;
+    if (names.includes(args[i])) { found = args[i + 1]; i++; }
+  }
+  return found;
 }
 
 function positional(args, valueOptions = []) {
   const out = [];
+  let afterDash = false;
   for (let i = 0; i < args.length; i++) {
+    if (afterDash) { out.push(args[i]); continue; }
+    if (args[i] === '--') { afterDash = true; continue; }
     if (valueOptions.includes(args[i])) { i++; continue; }
     if (!args[i].startsWith('-')) out.push(args[i]);
   }
@@ -142,9 +236,26 @@ function skeletonFromSchema(schema) {
   return null;
 }
 
-function describe(args) {
+/** Tronque les tableaux d'exemple à maxItems éléments pour économiser les tokens d'agent. */
+function truncateExample(value, maxItems = 3) {
+  if (Array.isArray(value)) {
+    const kept = value.slice(0, maxItems).map(v => truncateExample(v, maxItems));
+    if (value.length > maxItems) kept.push(`... (+${value.length - maxItems})`);
+    return kept;
+  }
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) out[k] = truncateExample(v, maxItems);
+    return out;
+  }
+  return value;
+}
+
+function describe(rawArgs) {
+  const args = parseFlags(rawArgs, { bool: ['--json', '--full', '--help', '-h'], command: 'describe' });
+  if (args.includes('--help') || args.includes('-h')) { console.log(HELP); return; }
   const id = positional(args)[0];
-  if (!id) fail('Usage : kit-charts describe <templateId>', 2);
+  if (!id) fail('Usage : kit-charts describe <templateId> [--full] [--json]', 2);
   const t = findTemplate(id);
   const schema = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, t.paths.schema), 'utf8'));
   const mod = require(path.join(PKG_ROOT, t.paths.js));
@@ -166,11 +277,16 @@ function describe(args) {
   console.log(`Catégories : ${req.minCategories} à ${req.maxCategories} ; séries : ${req.seriesCount} au plus${req.dataPerLabel === false ? ' ; data non indexé par label' : ''}`);
   console.log('\nForme exigée de formattedData (schema.json) :');
   console.log(JSON.stringify(info.formattedDataSchema, null, 2));
-  console.log('\nExemple conforme (DEFAULT_DATA du template, à remplacer par les vraies données) :');
-  console.log(JSON.stringify(info.example, null, 2));
+  const full = args.includes('--full');
+  const shown = full ? info.example : truncateExample(info.example, 3);
+  const shortened = !full && JSON.stringify(shown) !== JSON.stringify(info.example);
+  console.log(`\nExemple conforme (${shortened ? 'abrégé à 3 éléments par liste, --full pour complet ; ' : ''}DEFAULT_DATA du template, à remplacer par les vraies données) :`);
+  console.log(JSON.stringify(shown, null, 2));
 }
 
-function initSpec(args) {
+function initSpec(rawArgs) {
+  const args = parseFlags(rawArgs, { value: ['--data', '-d', '-o', '--output'], bool: ['--force', '--help', '-h'], command: 'init-spec' });
+  if (args.includes('--help') || args.includes('-h')) { console.log(HELP); return; }
   const id = positional(args, ['--data', '-d', '-o', '--output'])[0];
   if (!id) fail('Usage : kit-charts init-spec <templateId> [--data data.json] [-o output/<slug>/spec.json]', 2);
   const t = findTemplate(id);
@@ -206,7 +322,9 @@ function initSpec(args) {
   }
 }
 
-function list(args) {
+function list(rawArgs) {
+  const args = parseFlags(rawArgs, { value: ['--family'], bool: ['--json', '--help', '-h'], command: 'list' });
+  if (args.includes('--help') || args.includes('-h')) { console.log(HELP); return; }
   const family = optionValue(args, ['--family']);
   const templates = loadRegistry().templates.filter(t => !family || t.family.includes(family));
   if (args.includes('--json')) {
@@ -232,7 +350,9 @@ function copyDir(src, dest, skip) {
   }
 }
 
-function installSkill(args) {
+function installSkill(rawArgs) {
+  const args = parseFlags(rawArgs, { value: ['--dir'], bool: ['--force', '--help', '-h'], command: 'install-skill' });
+  if (args.includes('--help') || args.includes('-h')) { console.log(HELP); return; }
   const base = path.resolve(process.cwd(), optionValue(args, ['--dir']) || '.');
   const skillDest = path.join(base, '.claude/skills/kit-charts');
   const agentDest = path.join(base, '.claude/agents/dataviz.md');
@@ -289,8 +409,11 @@ function makeOptions(args) {
 const MAKE_VALUE_OPTIONS = ['--title', '--subtitle', '--footnote', '--polarity', '--theme', '--focus', '--intent', '-i', '--template', '-t',
   '--height', '--scale', '-o', '--output', '--label', '--value', '--series', '--x', '--y', '--r', '--export', '--data', '-d',
   '--start', '--end', '--progress', '--today'];
+const MAKE_BOOL_OPTIONS = ['--transpose', '--offline', '--labels', '--no-labels', '--no-check', '--json', '--help', '-h'];
 
-async function runMake(cmd, args) {
+async function runMake(cmd, rawArgs) {
+  const args = parseFlags(rawArgs, { value: MAKE_VALUE_OPTIONS, bool: MAKE_BOOL_OPTIONS, command: cmd });
+  if (args.includes('--help') || args.includes('-h')) { console.log(HELP); return; }
   const { make, update, formatResult, MakeError } = require(path.join(SCRIPTS, 'make-chart.js'));
   const opts = makeOptions(args);
   const target = positional(args, MAKE_VALUE_OPTIONS)[0];
@@ -341,7 +464,9 @@ function resolvePageCharts(spec, baseDir) {
   });
 }
 
-function compilePageCli(args) {
+function compilePageCli(rawArgs) {
+  const args = parseFlags(rawArgs, { value: ['-o', '--output', '--format'], bool: ['--force', '--offline', '--json', '--strict', '--help', '-h'], command: 'compile' });
+  if (args.includes('--help') || args.includes('-h')) { console.log(HELP); return; }
   const file = positional(args, ['-o', '--output', '--format'])[0];
   const abs = path.resolve(process.cwd(), file);
   const spec = resolvePageCharts(JSON.parse(fs.readFileSync(abs, 'utf8')), path.dirname(abs));
@@ -372,7 +497,9 @@ function readSpecIfJson(file) {
   try { return { abs, spec: JSON.parse(fs.readFileSync(abs, 'utf8')) }; } catch (e) { return null; }
 }
 
-function validatePageCli(file, spec, args) {
+function validatePageCli(file, spec, rawArgs) {
+  const args = parseFlags(rawArgs, { bool: ['--json', '--strict', '--help', '-h'], command: 'validate' });
+  if (args.includes('--help') || args.includes('-h')) { console.log(HELP); return; }
   const { validatePageSpec } = require(path.join(SCRIPTS, 'compile-chart.js'));
   const rep = validatePageSpec(resolvePageCharts(spec, path.dirname(file)));
   if (args.includes('--json')) console.log(JSON.stringify(rep, null, 2));
@@ -400,7 +527,8 @@ function main() {
     case 'export': return delegate('export-chart.js', args);
     case 'recommend': return delegate('recommend-template.js', args);
     case 'compile': {
-      const page = readSpecIfJson(positional(args, ['-o', '--output', '--format', '--template', '-t', '--data', '-d', '--theme', '--polarity', '--title', '--subtitle'])[0]);
+      const flat = args.flatMap(a => (a.startsWith('-') && a.includes('=') ? [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)] : [a]));
+      const page = readSpecIfJson(positional(flat, ['-o', '--output', '--format', '--template', '-t', '--data', '-d', '--theme', '--polarity', '--title', '--subtitle'])[0]);
       if (page && Array.isArray(page.spec.charts)) return compilePageCli(args);
       return delegate('compile-chart.js', args);
     }

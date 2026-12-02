@@ -23,10 +23,16 @@ const { validateChartSpec, isOrdinalLabel } = require('./validate-chart.js');
 const { profileData, recommendTemplates, isTemporalLabel, INTENTS } = require('./recommend-template.js');
 const { loadTableFile, parseTable, tableToFormattedData, shapeOfTemplate, hasPlanningColumns } = require('./table-import.js');
 const { focusFromTitle, focusMode, isNoFocus } = require('./focus.js');
+const { rowsToKpiObject } = require('./deck-data.js');
 
 const POLARITIES = ['HIGHER_IS_BETTER', 'LOWER_IS_BETTER', 'TARGET_BASED', 'NEUTRAL_CATEGORICAL'];
 const EXPORT_FORMATS = ['png', 'svg', 'pdf'];
 const MAKE_META = 'make.json';
+const KPI_FAMILY = '00-kpi-card';
+
+let registryById = null;
+const shapeCache = new Map();
+const schemaCache = new Map();
 
 class MakeError extends Error {
   constructor(message, details = {}) {
@@ -65,18 +71,77 @@ function loadSource(source) {
 }
 
 function templateMeta(id) {
-  const t = loadRegistry().templates.find(x => x.id === id);
+  if (!registryById) {
+    registryById = new Map(loadRegistry().templates.map(x => [x.id, x]));
+  }
+  const t = registryById.get(id);
   if (!t) throw new MakeError(`Template inconnu "${id}". Voir : kit-charts list`);
   return t;
 }
 
 function templateShape(id) {
-  const t = templateMeta(id);
-  return shapeOfTemplate(require(path.join(ROOT_DIR, t.paths.js)).DEFAULT_DATA, id);
+  if (!shapeCache.has(id)) {
+    const t = templateMeta(id);
+    shapeCache.set(id, shapeOfTemplate(require(path.join(ROOT_DIR, t.paths.js)).DEFAULT_DATA, id));
+  }
+  return shapeCache.get(id);
+}
+
+/** Convertit une table en formattedData en réutilisant le résultat dans le même appel buildSpec. */
+function convertTable(table, mapping, shape, sizeKey, cache) {
+  if (!cache) return tableToFormattedData(table, mapping, shape, sizeKey);
+  const key = JSON.stringify([shape || 'labels-datasets', sizeKey || '', mapping || {}]);
+  if (!cache.has(key)) {
+    try {
+      cache.set(key, { ok: true, value: tableToFormattedData(table, mapping, shape, sizeKey) });
+    } catch (err) {
+      cache.set(key, { ok: false, error: err });
+    }
+  }
+  const entry = cache.get(key);
+  if (!entry.ok) throw entry.error;
+  return entry.value;
+}
+
+/**
+ * Détecte un tableau en format long (2 colonnes non numériques + 1 colonne numérique,
+ * libellés répétés et paires (catégorie, série) toutes uniques) quand --series n'est pas donné.
+ */
+function detectLongFormatSeries(table, mapping) {
+  if (!table || mapping.series || mapping.x || mapping.y || mapping.transpose !== undefined) return null;
+  const nonNumeric = table.columns.filter(c => !table.numeric.has(c));
+  const numeric = table.columns.filter(c => table.numeric.has(c));
+  if (nonNumeric.length !== 2) return null;
+  const requestedVals = mapping.value ? String(mapping.value).split(',').map(s => s.trim()).filter(Boolean) : null;
+  if (requestedVals ? requestedVals.length !== 1 : numeric.length !== 1) return null;
+  const labelCol = mapping.label || nonNumeric[0];
+  const seriesCol = nonNumeric.find(c => c !== labelCol);
+  if (!seriesCol || !table.columns.includes(labelCol)) return null;
+  const labels = new Set();
+  const series = new Set();
+  const pairs = new Set();
+  for (const row of table.rows) {
+    const l = String(row[labelCol]);
+    const s = String(row[seriesCol]);
+    labels.add(l);
+    series.add(s);
+    const pair = `${l}\u0000${s}`;
+    if (pairs.has(pair)) return null;
+    pairs.add(pair);
+  }
+  return labels.size < table.rows.length && series.size >= 2 ? seriesCol : null;
+}
+
+/** Une table d'une seule ligne pour une carte KPI devient un objet formattedData (parité avec deck). */
+function maybeKpiFromTable(loaded, opts) {
+  if (!loaded || !loaded.table || loaded.table.rows.length !== 1) return loaded;
+  const isKpi = opts.intent === 'kpi' || (opts.template && templateMeta(opts.template).family === KPI_FAMILY);
+  if (!isKpi) return loaded;
+  return { formattedData: rowsToKpiObject(loaded.table) };
 }
 
 /** formattedData pour un template donné, depuis la source chargée. */
-function dataFor(loaded, templateId, mapping) {
+function dataFor(loaded, templateId, mapping, cache) {
   if (loaded.formattedData) return { formattedData: loaded.formattedData, mapping: null };
   const { shape, sizeKey, transposeWhenWide } = templateShape(templateId);
   if (shape === 'other') {
@@ -85,24 +150,24 @@ function dataFor(loaded, templateId, mapping) {
   // slope-chart : deux dates en colonnes, une ligne par élément -> transposé automatiquement.
   const m = Object.assign({}, mapping);
   if (transposeWhenWide && m.transpose === undefined) {
-    const probe = tableToFormattedData(loaded.table, m, shape, sizeKey).formattedData;
+    const probe = convertTable(loaded.table, m, shape, sizeKey, cache).formattedData;
     if (probe.datasets.length === 2 && probe.labels.length > 2) m.transpose = true;
   }
-  return tableToFormattedData(loaded.table, m, shape, sizeKey);
+  return convertTable(loaded.table, m, shape, sizeKey, cache);
 }
 
 /** Données de profilage pour le recommandeur, avant de connaître le template. */
-function profileSource(loaded, mapping, intent) {
+function profileSource(loaded, mapping, intent, cache) {
   if (loaded.formattedData) return profileData(loaded.formattedData);
   const wantsXY = mapping.x || mapping.y || intent === 'correlation';
   try {
     // Tableau large : slope-chart le recevra transposé (voir dataFor), il est jugé sur cette forme.
-    return Object.assign(profileData(tableToFormattedData(loaded.table, mapping, wantsXY ? 'xy' : 'labels-datasets').formattedData),
+    return Object.assign(profileData(convertTable(loaded.table, mapping, wantsXY ? 'xy' : 'labels-datasets', undefined, cache).formattedData),
       { transposable: !wantsXY && mapping.transpose === undefined });
   } catch (err) {
     // Catégories répétées sans --series : des observations brutes (distribution).
     if (/en double/.test(err.message)) {
-      const p = profileData(tableToFormattedData(loaded.table, mapping, 'samples').formattedData);
+      const p = profileData(convertTable(loaded.table, mapping, 'samples', undefined, cache).formattedData);
       return Object.assign(p, { rawSamples: true });
     }
     throw err;
@@ -148,11 +213,11 @@ function decimalsOf(v) {
  * l'arrondi des décimales écrites, avec une variation négative ou des totaux positifs.
  * Reconnu par l'arithmétique seule, jamais par les libellés.
  */
-function isBridge(table, mapping) {
+function isBridge(table, mapping, cache) {
   if (mapping.series || mapping.x || mapping.y) return false;
   let fd;
   try {
-    fd = tableToFormattedData(table, mapping, 'labels-datasets').formattedData;
+    fd = convertTable(table, mapping, 'labels-datasets', undefined, cache).formattedData;
   } catch (err) {
     return false;
   }
@@ -170,8 +235,8 @@ function isBridge(table, mapping) {
   return middle.some(x => x < 0);
 }
 
-/** Forme reconnue sans --template ni --intent : planning ou pont (tableaux seulement). */
-function detectedShape(loaded, mapping) {
+/** Forme reconnue sans --template (ou sous --intent flow / option planning) : planning ou pont. */
+function detectedShape(loaded, mapping, cache) {
   if (!loaded.table) return null;
   const asked = ['today', 'start', 'end', 'progress'].filter(k => mapping[k] !== undefined);
   const planning = asked.length > 0 || hasPlanningColumns(loaded.table);
@@ -183,11 +248,11 @@ function detectedShape(loaded, mapping) {
     });
   }
   if (planning) return { id: 'gantt-progress', source: 'planning repéré' };
-  if (isBridge(loaded.table, mapping)) return { id: 'waterfall-chart', source: 'pont repéré : total, variations, total' };
+  if (isBridge(loaded.table, mapping, cache)) return { id: 'waterfall-chart', source: 'pont repéré : total, variations, total' };
   return null;
 }
 
-function chooseTemplate(loaded, opts) {
+function chooseTemplate(loaded, opts, cache) {
   if (opts.template) {
     templateMeta(opts.template);
     return { id: opts.template, source: 'imposé', alternatives: [], rejected: [], warnings: [] };
@@ -196,9 +261,10 @@ function chooseTemplate(loaded, opts) {
     throw new MakeError(`Intention inconnue "${opts.intent}". Valeurs : ${INTENTS.join(', ')}.`);
   }
   const mapping = opts.mapping || {};
-  const detected = opts.intent ? null : detectedShape(loaded, mapping);
+  const askedPlanning = ['today', 'start', 'end', 'progress'].some(k => mapping[k] !== undefined);
+  const detected = (!opts.intent || opts.intent === 'flow' || askedPlanning) ? detectedShape(loaded, mapping, cache) : null;
   if (detected) return Object.assign(detected, { alternatives: [], rejected: [], warnings: [] });
-  const profile = profileSource(loaded, mapping, opts.intent);
+  const profile = profileSource(loaded, mapping, opts.intent, cache);
   const kind = dataKind(loaded, mapping, profile);
   const explicit = opts.intent || (profile.rawSamples ? 'distribution' : (kind === 'xy' ? 'correlation' : undefined));
   // Intention déduite sans candidat (ex. 3 mois : trop peu pour une courbe) : repli sur la comparaison.
@@ -206,11 +272,16 @@ function chooseTemplate(loaded, opts) {
   let rec = null;
   let pick = null;
   const shapeRejected = [];
+  const compatMemo = new Map();
+  const isCompat = id => {
+    if (!compatMemo.has(id)) compatMemo.set(id, compatible(id, kind, mapping, loaded.table));
+    return compatMemo.get(id);
+  };
   for (const intent of attempts) {
     rec = recommendTemplates(profile, { intent });
     const ranked = [rec.recommended, ...rec.eligible].filter(Boolean);
-    pick = ranked.find(c => compatible(c.id, kind, mapping, loaded.table)) || null;
-    ranked.filter(c => c !== pick && !compatible(c.id, kind, mapping, loaded.table)).forEach(c => shapeRejected.push(`${c.id} (forme de données différente)`));
+    pick = ranked.find(c => isCompat(c.id)) || null;
+    ranked.filter(c => c !== pick && !isCompat(c.id)).forEach(c => shapeRejected.push(`${c.id} (forme de données différente)`));
     if (pick) break;
   }
   if (!pick) {
@@ -230,7 +301,7 @@ function chooseTemplate(loaded, opts) {
     id: pick.id,
     source: `recommandé, intention ${rec.intent}${rec.intentSource === 'inferred' ? ' déduite' : ''}`,
     reasons: pick.reasons,
-    alternatives: ranked.filter(c => c !== pick && compatible(c.id, kind, mapping, loaded.table)).slice(0, 3).map(c => c.id),
+    alternatives: ranked.filter(c => c !== pick && isCompat(c.id)).slice(0, 3).map(c => c.id),
     // Sortie courte : la première raison suffit à l'agent pour ne pas reprendre le template.
     rejected: rec.rejected.map(r => `${r.id} (${String(r.reasons[0] || '').split(' (')[0]})`),
     warnings: rec.warnings
@@ -258,7 +329,6 @@ function parseExports(value) {
 async function buildFromSpec(spec, outDir, opts, choice, meta) {
   const report = validateChartSpec(spec);
   fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, 'spec.json'), JSON.stringify(spec, null, 2) + '\n', 'utf8');
   fs.writeFileSync(path.join(outDir, MAKE_META), JSON.stringify(meta, null, 2) + '\n', 'utf8');
 
   const result = {
@@ -272,10 +342,19 @@ async function buildFromSpec(spec, outDir, opts, choice, meta) {
     render: null,
     exports: []
   };
-  if (!report.valid) return result;
+  if (!report.valid) {
+    fs.writeFileSync(path.join(outDir, 'spec.json'), JSON.stringify(spec, null, 2) + '\n', 'utf8');
+    return result;
+  }
 
   const page = path.join(outDir, 'index.html');
-  compileChart(spec, { strict: true, output: page, offline: Boolean(opts.offline) });
+  try {
+    compileChart(spec, { strict: true, output: page, offline: Boolean(opts.offline) });
+  } catch (err) {
+    fs.writeFileSync(path.join(outDir, 'spec.json'), JSON.stringify(spec, null, 2) + '\n', 'utf8');
+    result.errors.push({ ruleId: 'COMPILE_FAILED', message: err && err.message ? err.message : String(err), fix: '' });
+    return result;
+  }
   result.page = page;
 
   if (opts.check === false && !opts.exports.length) {
@@ -330,7 +409,10 @@ function fillRequiredTexts(spec) {
   const fd = spec.formattedData;
   if (!fd || typeof fd !== 'object' || Array.isArray(fd)) return;
   const t = templateMeta(spec.targetTemplateId);
-  const schema = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, t.paths.schema), 'utf8')).properties.formattedData || {};
+  if (!schemaCache.has(t.id)) {
+    schemaCache.set(t.id, JSON.parse(fs.readFileSync(path.join(ROOT_DIR, t.paths.schema), 'utf8')).properties.formattedData || {});
+  }
+  const schema = schemaCache.get(t.id);
   const props = schema.properties || {};
   const required = schema.required || [];
   [['title', spec.layout.title], ['subtitle', spec.layout.subtitle], ['footnote', spec.layout.footnote]].forEach(([k, v]) => {
@@ -401,11 +483,30 @@ function buildSpec(opts) {
   if (missing.length) throw new MakeError(`Paramètre(s) requis : ${missing.join(', ')}.`);
   if (!POLARITIES.includes(opts.polarity)) throw new MakeError(`Polarité inconnue "${opts.polarity}". Valeurs : ${POLARITIES.join(', ')}.`);
 
-  const loaded = opts.loaded || loadSource(opts.data);
+  let loaded = opts.loaded || loadSource(opts.data);
   const base = loaded.spec || null;
   if (base) loaded.formattedData = base.formattedData;
-  const choice = chooseTemplate(loaded, Object.assign({}, opts, { template: opts.template || (base && base.targetTemplateId) }));
-  const { formattedData, mapping } = dataFor(loaded, choice.id, opts.mapping || {});
+  const effectiveTemplate = opts.template || (base && base.targetTemplateId);
+  loaded = maybeKpiFromTable(loaded, { intent: opts.intent, template: effectiveTemplate });
+
+  // Format long CSV auto-détecté (2 colonnes texte + 1 numérique, paires uniques) sauf distribution/planning.
+  let effectiveMapping = Object.assign({}, opts.mapping || {});
+  let autoLongSeries = null;
+  if (loaded.table && opts.intent !== 'distribution') {
+    const requestedShape = effectiveTemplate ? templateShape(effectiveTemplate).shape : null;
+    const askedPlanning = ['today', 'start', 'end', 'progress'].some(k => effectiveMapping[k] !== undefined);
+    if (!askedPlanning && requestedShape !== 'samples' && requestedShape !== 'box-stats') {
+      autoLongSeries = detectLongFormatSeries(loaded.table, effectiveMapping);
+      if (autoLongSeries) effectiveMapping = Object.assign({}, effectiveMapping, { series: autoLongSeries });
+    }
+  }
+
+  const tableCache = new Map();
+  const choice = chooseTemplate(loaded, Object.assign({}, opts, { template: effectiveTemplate, mapping: effectiveMapping }), tableCache);
+  if (autoLongSeries) {
+    choice.notes = (choice.notes || []).concat(`format long déduit (--series ${autoLongSeries})`);
+  }
+  const { formattedData, mapping } = dataFor(loaded, choice.id, effectiveMapping, tableCache);
 
   const spec = {
     targetTemplateId: choice.id,
@@ -482,12 +583,14 @@ async function update(opts) {
     dataSource = path.resolve(outDir, meta.source);
   }
   if (dataSource !== undefined) {
-    const loaded = loadSource(dataSource);
+    let loaded = loadSource(dataSource);
     if (loaded.spec) throw new MakeError('update attend des données, pas une spec complète.');
+    loaded = maybeKpiFromTable(loaded, { intent: opts.intent, template: opts.template || choice.id });
+    const tableCache = new Map();
     if (opts.template || opts.intent) {
-      choice = chooseTemplate(loaded, { template: opts.template, intent: opts.intent, mapping });
+      choice = chooseTemplate(loaded, { template: opts.template, intent: opts.intent, mapping }, tableCache);
     }
-    const built = dataFor(loaded, choice.id, mapping);
+    const built = dataFor(loaded, choice.id, mapping, tableCache);
     spec.formattedData = built.formattedData;
     meta.mapping = built.mapping || meta.mapping || null;
     if (typeof dataSource === 'string' && !/^\s*[[{]/.test(dataSource)) meta.source = path.relative(outDir, path.resolve(process.cwd(), dataSource));

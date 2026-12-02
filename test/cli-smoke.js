@@ -44,6 +44,14 @@ const desc = run(bin, ['describe', 'gantt-progress', '--json'], project);
 const descJson = desc.status === 0 ? JSON.parse(desc.stdout) : {};
 check(!!(descJson.formattedDataSchema && descJson.example && descJson.example.datasets), 'describe renvoie le schéma et l\'exemple du template');
 
+const descHex = run(bin, ['describe', 'density-2d-hexbin'], project);
+const descHexFull = run(bin, ['describe', 'density-2d-hexbin', '--full'], project);
+check(descHex.status === 0 && descHexFull.status === 0 && /\.\.\. \(\+\d+\)/.test(descHex.stdout) && descHex.stdout.length < descHexFull.stdout.length / 2,
+  'describe texte abrège les grands tableaux (--full pour complet)');
+
+const unknownFlag = run(bin, ['make', 'ventes.csv', '--title=Test', '--polarite=HIGHER_IS_BETTER'], project);
+check(unknownFlag.status === 2 && unknownFlag.stderr.includes('--polarity'), 'option inconnue sur make : exit 2 et suggestion');
+
 const unknown = run(bin, ['describe', 'bar-chart'], project);
 check(unknown.status === 2 && unknown.stderr.includes('bar-chart-'), 'describe sur un id inconnu : exit 2 et suggestions');
 

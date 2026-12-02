@@ -17,6 +17,35 @@
 const fs = require('fs');
 const path = require('path');
 
+/** Découpe un texte CSV/TSV en enregistrements RFC-4180 (tolère les sauts de ligne entre guillemets). */
+function splitCsvRecords(text) {
+  const s = String(text).replace(/^\uFEFF/, '');
+  const records = [];
+  let cur = '';
+  let quoted = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (quoted) {
+      cur += ch;
+      if (ch === '"') {
+        if (s[i + 1] === '"') { cur += '"'; i++; }
+        else quoted = false;
+      }
+    } else if (ch === '"') {
+      quoted = true;
+      cur += ch;
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && s[i + 1] === '\n') i++;
+      if (cur.trim() !== '') records.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim() !== '') records.push(cur);
+  return records;
+}
+
 /** Découpe une ligne CSV en respectant les guillemets ("a;b", "dit ""oui"""). */
 function splitCsvLine(line, delimiter) {
   const out = [];
@@ -84,14 +113,14 @@ function parseTable(input) {
   let columns;
   let rows;
   if (Array.isArray(input)) {
-    if (!input.length || typeof input[0] !== 'object' || Array.isArray(input[0])) {
+    if (!input.length || input.some(r => r === null || typeof r !== 'object' || Array.isArray(r))) {
       throw new Error('Tableau JSON attendu : une liste d\'objets, une clé par colonne.');
     }
     columns = [];
     input.forEach(r => Object.keys(r).forEach(k => { if (!columns.includes(k)) columns.push(k); }));
     rows = input.map(r => Object.assign({}, r));
   } else {
-    const lines = String(input).replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim() !== '');
+    const lines = splitCsvRecords(input);
     if (lines.length < 2) throw new Error('CSV vide : une ligne d\'en-tête et au moins une ligne de données attendues.');
     const delimiter = detectDelimiter(lines[0]);
     columns = splitCsvLine(lines[0], delimiter);
@@ -119,7 +148,7 @@ function loadTableFile(file) {
   const text = fs.readFileSync(abs, 'utf8');
   if (/\.json$/i.test(abs)) {
     const json = JSON.parse(text);
-    return Array.isArray(json) && json.length && typeof json[0] === 'object' && !Array.isArray(json[0]) ? parseTable(json) : null;
+    return Array.isArray(json) && json.length && json[0] !== null && typeof json[0] === 'object' && !Array.isArray(json[0]) ? parseTable(json) : null;
   }
   return parseTable(text);
 }
@@ -355,4 +384,4 @@ function transpose(fd) {
   };
 }
 
-module.exports = { transpose, parseNumber, parseTable, loadTableFile, tableToFormattedData, shapeOfTemplate, hasPlanningColumns, splitCsvLine, detectDelimiter };
+module.exports = { transpose, parseNumber, parseTable, loadTableFile, tableToFormattedData, shapeOfTemplate, hasPlanningColumns, splitCsvRecords, splitCsvLine, detectDelimiter };

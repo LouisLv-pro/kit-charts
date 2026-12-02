@@ -16,8 +16,9 @@
  * figé dans test/fixtures/benchmark/SKILL-pas-a-pas.md (version d'avant make, novembre 2026) :
  * la base de comparaison ne bouge pas quand le skill évolue.
  *
- * Usage : node test/token-benchmark.js [--render] [--json] [--assert]
+ * Usage : node test/token-benchmark.js [--render] [--auto] [--json] [--assert]
  *   --render  inclut le contrôle de rendu Chrome dans les deux parcours (sinon exclu des deux)
+ *   --auto    mesure `make` sans `--template` (avec `--intent` seul, parcours réel par défaut)
  *   --assert  sort en 1 si make ne coûte pas moins que le pas à pas sur chaque cas (npm test)
  */
 
@@ -154,8 +155,9 @@ function benchCase(c, oldSkill, newSkill, opts) {
     // --- Parcours make --------------------------------------------------------
     const makeDir = path.join(dir, 'make');
     fs.mkdirSync(makeDir);
+    const selectArg = opts.auto ? ['--intent', c.intent] : ['--template', c.template];
     const makeArgs = ['make', dataName, '--title', c.title, '--subtitle', c.subtitle, '--polarity', c.polarity,
-      '--template', c.template, ...(c.extra || []), ...(opts.render ? [] : ['--no-check'])];
+      ...selectArg, ...(c.extra || []), ...(opts.render ? [] : ['--no-check'])];
     fs.writeFileSync(path.join(makeDir, dataName), dataText);
     const made = run(makeArgs, makeDir);
     const makeSteps = [
@@ -183,7 +185,7 @@ function pct(a, b) {
 
 function main() {
   const args = process.argv.slice(2);
-  const opts = { render: args.includes('--render') };
+  const opts = { render: args.includes('--render'), auto: args.includes('--auto') };
   const oldSkill = skillText(path.join(FIXTURES, 'SKILL-pas-a-pas.md'));
   const newSkill = skillText(path.join(ROOT, SKILL_PATH));
   const results = CASES.map(c => benchCase(c, oldSkill.text, newSkill.text, opts));
@@ -195,10 +197,10 @@ function main() {
   };
 
   if (args.includes('--json')) {
-    console.log(JSON.stringify({ skills: { stepByStep: oldSkill.source, make: newSkill.source }, render: opts.render, results, totals }, null, 2));
+    console.log(JSON.stringify({ skills: { stepByStep: oldSkill.source, make: newSkill.source }, render: opts.render, auto: opts.auto, results, totals }, null, 2));
   } else {
     console.log(`Skill pas à pas : ${oldSkill.source} (${tokens(oldSkill.text)} tokens) ; skill make : ${newSkill.source} (${tokens(newSkill.text)} tokens)`);
-    console.log(`Rendu Chrome ${opts.render ? 'inclus' : 'exclu'} dans les deux parcours. Tokens estimés (1 pour ${CHARS_PER_TOKEN} caractères).\n`);
+    console.log(`Rendu Chrome ${opts.render ? 'inclus' : 'exclu'} dans les deux parcours${opts.auto ? ' (mode auto : --intent sans --template)' : ''}. Tokens estimés (1 pour ${CHARS_PER_TOKEN} caractères).\n`);
     const pad = (s, n) => String(s).padEnd(n);
     const padL = (s, n) => String(s).padStart(n);
     console.log(`${pad('cas', 46)}${padL('appels', 9)}${padL('écrits', 15)}${padL('lus (cumul)', 19)}${padL('gain', 7)}`);

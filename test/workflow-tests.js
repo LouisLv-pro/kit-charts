@@ -57,6 +57,17 @@ try {
   try { T.tableToFormattedData(T.parseTable('r,v\nParis,1\nParis,2\n'), {}); } catch (e) { dupError = e.message; }
   check(/en double/.test(dupError), `Catégories répétées sans --series : refus explicite (message : ${dupError || 'aucun'})`);
 
+  let nullErr = null;
+  try { T.parseTable([null]); } catch (e) { nullErr = e; }
+  let nullItemErr = null;
+  try { T.parseTable([{ a: 1 }, null]); } catch (e) { nullItemErr = e; }
+  check(nullErr && !(nullErr instanceof TypeError) && /Tableau JSON/.test(nullErr.message) && nullItemErr && !(nullItemErr instanceof TypeError),
+    `parseTable([null]) et [{a:1}, null] : erreur métier explicite, jamais TypeError (${nullErr ? nullErr.name + ': ' + nullErr.message : 'aucune'})`);
+
+  const multiline = T.tableToFormattedData(T.parseTable('region;ventes\n"Île-de-\nFrance";412\n"Auvergne-\r\nRhône-Alpes";198\n'), {});
+  check(same(multiline.formattedData, { labels: ['Île-de-\nFrance', 'Auvergne-\r\nRhône-Alpes'], datasets: [{ label: 'ventes', data: [412, 198] }] }),
+    'CSV RFC-4180 multi-lignes : saut de ligne entre guillemets conservé dans la cellule');
+
   const ebit = T.tableToFormattedData(T.parseTable('poste;v\nEBIT 2024;18,6\nVolume;4,2\nPrix;1,8\nMatières;-2,7\nSalaires;-3,1\nÉnergie;-1,4\nEBIT 2025;17,4\n'), {}, 'waterfall');
   check(same(ebit.formattedData.datasets[0].data, [[0, 18.6], [18.6, 22.8], [22.8, 24.6], [24.6, 21.9], [21.9, 18.8], [18.8, 17.4], [0, 17.4]]),
     'Waterfall : variations signées converties en paires chaînées, totaux en [0, total]');
@@ -122,6 +133,44 @@ try {
   const ages = write('ages.csv', 'age,clients\n18-24 ans,120\n25-34 ans,340\n35-44 ans,280\n45-54 ans,190\n');
   cli(['make', ages, '--template', 'bar-chart-horizontal', '--title', 'Les 25-34 ans sont les plus nombreux', '--subtitle', 'Clients, en nombre', '--polarity', 'NEUTRAL_CATEGORICAL', '--no-check', '-o', 'output/ages']);
   check(readJson('output/ages/spec.json').formattedData.datasets[0].sorted === false, 'make : tranches d\'âge sur bar-chart-horizontal, ordre d\'origine gardé (sorted: false)');
+
+  // --intent flow ne court-circuite plus la détection planning / pont (évite 1-2 tours de retry).
+  const ganttCsv = write('planning.csv', 'chantier,debut,fin,avancement\nAudit,1,3,100\nMigration,3,7,60\nRecette,7,9,0\n');
+  const ganttFlow = cli(['make', ganttCsv, '--intent', 'flow', '--today', '5', '--title', 'La migration avance à 60 %', '--polarity', 'TARGET_BASED', '--no-check', '-o', 'output/gantt-flow']);
+  check(ganttFlow.code === 0 && readJson('output/gantt-flow/spec.json').targetTemplateId === 'gantt-progress',
+    `make --intent flow sur planning + --today : gantt-progress retenu (exit ${ganttFlow.code}, reçu ${fs.existsSync(path.join(tmp, 'output/gantt-flow/spec.json')) ? readJson('output/gantt-flow/spec.json').targetTemplateId : '?'})`);
+
+  const bridgeCsv = write('ebit.csv', 'poste;M€\nEBIT 2024;18,6\nVolume;4,2\nPrix;1,8\nMatières;-2,7\nSalaires;-3,1\nÉnergie;-1,4\nEBIT 2025;17,4\n');
+  const bridgeFlow = cli(['make', bridgeCsv, '--intent', 'flow', '--title', "L'EBIT recule de 1,2 M€", '--subtitle', 'En M€', '--polarity', 'HIGHER_IS_BETTER', '--no-check', '-o', 'output/bridge-flow']);
+  check(bridgeFlow.code === 0 && readJson('output/bridge-flow/spec.json').targetTemplateId === 'waterfall-chart',
+    `make --intent flow sur pont : waterfall-chart retenu (exit ${bridgeFlow.code}, reçu ${fs.existsSync(path.join(tmp, 'output/bridge-flow/spec.json')) ? readJson('output/bridge-flow/spec.json').targetTemplateId : '?'})`);
+
+  // Format long CSV sans --series : auto-détecté en multi-séries, jamais confondu avec des observations brutes.
+  const longCsv = write('long.csv', 'mois,agence,ventes\nJan,Lille,100\nJan,Lyon,80\nFev,Lille,120\nFev,Lyon,90\nMar,Lille,130\nMar,Lyon,95\nAvr,Lille,140\nAvr,Lyon,100\n');
+  const longMade = cli(['make', longCsv, '--title', 'Lille devance Lyon chaque mois', '--subtitle', 'Ventes, en k€', '--polarity', 'HIGHER_IS_BETTER', '--no-check', '-o', 'output/long-auto']);
+  const longSpec = fs.existsSync(path.join(tmp, 'output/long-auto/spec.json')) ? readJson('output/long-auto/spec.json') : {};
+  check(longMade.code === 0 && longSpec.targetTemplateId === 'multi-line-chart' && /format long déduit \(--series agence\)/.test(longMade.out),
+    `make CSV format long sans --series : multi-line-chart retenu et note explicite (exit ${longMade.code}, reçu ${longSpec.targetTemplateId})`);
+
+  // KPI 1-ligne CSV dans make (parité avec deck) : --intent kpi et --template kpi-standard.
+  const kpiCsv = write('kpi.csv', 'value,unit,delta,deltaLabel\n148500,€,12.4,vs octobre\n');
+  const kpiCsvIntent = cli(['make', kpiCsv, '--intent', 'kpi', '--title', 'MRR de novembre', '--polarity', 'HIGHER_IS_BETTER', '--no-check', '-o', 'output/kpi-csv-intent']);
+  const kpiCsvTpl = cli(['make', kpiCsv, '--template', 'kpi-standard', '--title', 'MRR de novembre', '--polarity', 'HIGHER_IS_BETTER', '--no-check', '-o', 'output/kpi-csv-tpl']);
+  const kpiCsvSpec = fs.existsSync(path.join(tmp, 'output/kpi-csv-intent/spec.json')) ? readJson('output/kpi-csv-intent/spec.json') : {};
+  check(kpiCsvIntent.code === 0 && kpiCsvTpl.code === 0 && kpiCsvSpec.targetTemplateId === 'kpi-standard' && kpiCsvSpec.formattedData.value === 148500 && kpiCsvSpec.formattedData.deltaLabel === 'vs octobre',
+    `make CSV KPI 1 ligne (--intent kpi et --template kpi-standard) : kpi-standard compilé avec valeurs exactes (exits ${kpiCsvIntent.code}/${kpiCsvTpl.code})`);
+
+  // Durcissement CLI : --opt=val, drapeau inconnu exit 2 + suggestion, option sans valeur exit 2, describe tronqué + --full.
+  const eqMade = cli(['make', regions, '--title=Île-de-France en tête', '--subtitle=CA 2024, en M€', '--polarity=HIGHER_IS_BETTER', '--no-check', '-o=output/eq']);
+  check(eqMade.code === 0 && fs.existsSync(path.join(tmp, 'output/eq/index.html')), `CLI --opt=val : make accepte la syntaxe = (exit ${eqMade.code})`);
+  const badFlag = cli(['make', regions, '--title', 'Test', '--polarite', 'HIGHER_IS_BETTER']);
+  check(badFlag.code === 2 && /--polarite/.test(badFlag.out) && /--polarity/.test(badFlag.out), `CLI drapeau inconnu : exit 2 et suggestion proche (${badFlag.out.trim()})`);
+  const noVal = cli(['make', regions, '--title', '--polarity', 'HIGHER_IS_BETTER']);
+  check(noVal.code === 2 && /--title/.test(noVal.out) && /sans valeur/.test(noVal.out), `CLI valeur manquante : exit 2 sans avaler le drapeau suivant (${noVal.out.trim()})`);
+  const descShort = cli(['describe', 'density-2d-hexbin']);
+  const descFull = cli(['describe', 'density-2d-hexbin', '--full']);
+  check(descShort.code === 0 && descFull.code === 0 && /\.\.\. \(\+\d+\)/.test(descShort.out) && !/\.\.\. \(\+\d+\)/.test(descFull.out) && descShort.out.length < descFull.out.length / 2,
+    `describe abrégé vs --full : ${descShort.out.length} car. contre ${descFull.out.length} car.`);
 
   console.log('\n🔹 kit-charts update');
   write('regions.csv', 'region;CA (M€)\nÎle-de-France;430\nOccitanie;150\nBretagne;90\n');

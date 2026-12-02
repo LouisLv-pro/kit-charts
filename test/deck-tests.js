@@ -19,8 +19,9 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const util = require('util');
 const zlib = require('zlib');
-const { spawn, spawnSync } = require('child_process');
+const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const SCRIPTS = path.join(ROOT, '.agents/skills/kit-charts/scripts');
@@ -85,7 +86,7 @@ function freshDir(label) {
   return dir;
 }
 
-/** @param {string[]} args @param {{cwd?: string, env?: any}} [o] */
+/** Vrai spawn CLI : réservé aux tests du binaire, codes de sortie, env et routage. @param {string[]} args @param {{cwd?: string, env?: any}} [o] */
 function cli(args, o = {}) {
   const r = spawnSync(process.execPath, [CLI, ...args], {
     cwd: o.cwd || tmp,
@@ -99,46 +100,74 @@ function cli(args, o = {}) {
   return { code: r.status, stdout, stderr, out: stdout + stderr };
 }
 
-/** Même chose que cli(), sans bloquer : pour lancer plusieurs cas en parallèle. */
-function cliAsync(args, o = {}) {
-  return new Promise(resolve => {
-    const child = spawn(process.execPath, [CLI, ...args], { cwd: o.cwd || tmp, env: o.env || process.env });
+/** Exécution in-process de deck / brand / describe-deck (capture stdout/stderr, cwd isolé). */
+/** @type {Promise<any>} */
+let captureQueue = Promise.resolve();
+/** @param {string[]} args @param {{cwd?: string}} [o] */
+function cliInProc(args, o = {}) {
+  const run = async () => {
+    const [cmd, ...rest] = args;
+    const origLog = console.log;
+    const origErr = console.error;
     let stdout = '';
     let stderr = '';
-    child.stdout.on('data', d => {
-      stdout += d;
-    });
-    child.stderr.on('data', d => {
-      stderr += d;
-    });
-    const timer = setTimeout(() => child.kill('SIGKILL'), 180000);
-    child.on('close', code => {
-      clearTimeout(timer);
-      resolve({ code, stdout, stderr, out: stdout + stderr });
-    });
-  });
-}
-const CONCURRENCY = Math.max(2, Math.min(8, os.cpus().length - 1));
-/** Exécute fn sur chaque élément, `limit` à la fois. */
-async function pool(items, limit, fn) {
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) await fn(items[next++]);
+    console.log = (...a) => {
+      stdout += util.format(...a) + '\n';
+    };
+    console.error = (...a) => {
+      stderr += util.format(...a) + '\n';
+    };
+    let code;
+    try {
+      const env = { cwd: o.cwd || tmp };
+      if (cmd === 'deck') code = await DECK.runDeck(rest, env);
+      else if (cmd === 'brand') code = DECK.runBrand(rest, env);
+      else if (cmd === 'describe-deck') code = DECK.runDescribeDeck(rest);
+      else throw new Error(`cliInProc ne gère pas la commande « ${cmd} »`);
+    } finally {
+      console.log = origLog;
+      console.error = origErr;
+    }
+    return { code, stdout, stderr, out: stdout + stderr };
   };
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  const next = captureQueue.then(run, run);
+  captureQueue = next.catch(() => {});
+  return next;
 }
 
 /**
- * Lance `deck` (toujours --no-check). out : dossier de sortie absolu, non créé par défaut.
+ * Lance `deck` (toujours --no-check) via un vrai spawn CLI.
  * @param {string} deckFile
  * @param {{out?: string, json?: boolean, args?: string[], cwd?: string, env?: any, noOut?: boolean}} [o]
  */
-function runDeck(deckFile, o = {}) {
+function runDeckSpawn(deckFile, o = {}) {
   const out = o.out || path.join(freshDir('sortie'), 'out');
   const args = ['deck', deckFile, ...(o.noOut ? [] : ['-o', out]), '--no-check'];
   if (o.json) args.push('--json');
   args.push(...(o.args || []));
   const r = cli(args, { cwd: o.cwd, env: o.env });
+  let json = null;
+  if (o.json) {
+    try {
+      json = JSON.parse(r.stdout);
+    } catch {
+      json = null;
+    }
+  }
+  return { r, out, json };
+}
+
+/**
+ * Lance `deck` (toujours --no-check) in-process. out : dossier de sortie absolu, non créé par défaut.
+ * @param {string} deckFile
+ * @param {{out?: string, json?: boolean, args?: string[], cwd?: string, noOut?: boolean}} [o]
+ */
+async function runDeck(deckFile, o = {}) {
+  const out = o.out || path.join(freshDir('sortie'), 'out');
+  const args = ['deck', deckFile, ...(o.noOut ? [] : ['-o', out]), '--no-check'];
+  if (o.json) args.push('--json');
+  args.push(...(o.args || []));
+  const r = await cliInProc(args, { cwd: o.cwd });
   let json = null;
   if (o.json) {
     try {
@@ -279,6 +308,7 @@ const VD = load('validate-deck.js');
 const BRAND = load('brand.js');
 const VC = load('validate-chart.js');
 const MC = load('make-chart.js');
+const DECK = load('deck.js');
 load('deck-data.js');
 
 // --- Fixtures lancées une fois ---------------------------------------------------------------------
@@ -304,8 +334,8 @@ const STYLES_DIR = path.join(GABARITS_DIR, '_styles');
 const PROOF_GABARITS = ['graphique', 'graphique-commentaire', 'comparaison', 'chiffre-cle'];
 const COMPLET_EXPECTED =['couverture', 'resume', 'intercalaire', 'graphique', 'graphique-commentaire', 'intercalaire', 'comparaison', 'chiffre-cle', 'conclusion', 'intercalaire', 'graphique'];
 
-const completJson = runDeck(COMPLET_FILE, { json: true });
-const completText = runDeck(COMPLET_FILE);
+const completJson = runDeckSpawn(COMPLET_FILE, { json: true });
+const completText = runDeckSpawn(COMPLET_FILE);
 const completResolu = readResolu(completJson.out);
 const completHtml = readHtml(completJson.out);
 
@@ -462,26 +492,26 @@ const completHtml = readHtml(completJson.out);
   });
 
   // Mutation : le nom de dossier est construit autrement (slug, défaut), -o .html pris tel quel, ~ ou chemin relatif mal résolus.
-  await section('§ Commande : chemins (-o, slug par défaut, ~/, relatif à deck.json)', () => {
+  await section('§ Commande : chemins (-o, slug par défaut, ~/, relatif à deck.json)', async () => {
     const cwd = freshDir('cwd');
     const slug = slugify('Bilan commercial 2026');
-    const r = cli(['deck', COMPLET_FILE, '--no-check'], { cwd });
+    const r = await cliInProc(['deck', COMPLET_FILE, '--no-check'], { cwd });
     check(r.code === 0 && r.stdout.includes(`output/${slug}/index.html`), 'sans -o : output/<slug du titre>/ relatif au dossier courant', clip(r.out));
     check(readText(path.join(cwd, 'output', slug, 'index.html')).includes('data-kc-deck'), 'sans -o : la page est dans output/<slug>/ du dossier courant');
 
     const odd = Object.assign(baseDeck(), { title: '???' });
-    const rOdd = cli(['deck', writeDeck(odd, 'slug'), '--no-check'], { cwd });
+    const rOdd = await cliInProc(['deck', writeDeck(odd, 'slug'), '--no-check'], { cwd });
     check(rOdd.code === 0 && rOdd.stdout.includes('output/diaporama/index.html'), 'titre sans lettre : slug par défaut « diaporama » (pas « graphique »)', clip(rOdd.out));
 
     const dirHtml = path.join(freshDir('o'), 'sous', 'page.html');
-    const rHtml = cli(['deck', COMPLET_FILE, '-o', dirHtml, '--no-check', '--json']);
+    const rHtml = await cliInProc(['deck', COMPLET_FILE, `-o=${dirHtml}`, '--no-check', '--json']);
     let parsed = null;
     try {
       parsed = JSON.parse(rHtml.stdout);
     } catch {
       /* hors JSON */
     }
-    check(rHtml.code === 0 && !!parsed && path.resolve(parsed.outputPath) === path.join(path.dirname(dirHtml), 'index.html') && readText(path.join(path.dirname(dirHtml), 'index.html')).includes('data-kc-deck'), '-o dossier/page.html : le dossier de ce chemin est pris, la page s\'appelle index.html', clip(rHtml.out));
+    check(rHtml.code === 0 && !!parsed && path.resolve(parsed.outputPath) === path.join(path.dirname(dirHtml), 'index.html') && readText(path.join(path.dirname(dirHtml), 'index.html')).includes('data-kc-deck'), '-o=dossier/page.html : le dossier de ce chemin est pris, la page s\'appelle index.html', clip(rHtml.out));
 
     const home = freshDir('home');
     fs.cpSync(COMPLET_ANALYSES, path.join(home, 'analyses'), { recursive: true });
@@ -497,10 +527,16 @@ const completHtml = readHtml(completJson.out);
     fs.mkdirSync(occupied);
     fs.writeFileSync(path.join(occupied, 'autre.txt'), 'à garder');
     const beforeOccupied = snapshotDir(occupied);
-    const refused = cli(['deck', COMPLET_FILE, '-o', occupied, '--no-check']);
+    const refused = await cliInProc(['deck', COMPLET_FILE, '-o', occupied, '--no-check']);
     check(refused.code === 2 && refused.out.includes('--force') && !/Commande inconnue/.test(refused.out) && same(beforeOccupied, snapshotDir(occupied)), 'dossier occupé sans deck.json : exit 2, message utile, dossier inchangé', `exit ${refused.code} : ${clip(refused.out, 200)}`);
-    const forced = cli(['deck', COMPLET_FILE, '-o', occupied, '--no-check', '--force']);
+    const forced = await cliInProc(['deck', COMPLET_FILE, '-o', occupied, '--no-check', '--force']);
     check(forced.code === 0 && readText(path.join(occupied, 'index.html')).includes('data-kc-deck') && readText(path.join(occupied, 'autre.txt')) === 'à garder', 'dossier occupé avec --force : exit 0, page écrite, autre fichier gardé', `exit ${forced.code} : ${clip(forced.out, 200)}`);
+
+    // --force sur un fichier ordinaire : refus propre (exit 2), jamais ENOTDIR non géré.
+    const regularFile = path.join(freshDir('fichier'), 'cible.txt');
+    fs.writeFileSync(regularFile, 'intact');
+    const forcedFile = await cliInProc(['deck', COMPLET_FILE, '-o', regularFile, '--no-check', '--force']);
+    check(forcedFile.code === 2 && /fichier/.test(forcedFile.out) && !/ENOTDIR/.test(forcedFile.out) && readText(regularFile) === 'intact', '--force sur un fichier ordinaire : exit 2 propre sans ENOTDIR, fichier intact', `exit ${forcedFile.code} : ${clip(forcedFile.out, 200)}`);
 
     const redo = path.join(freshDir('rejeu'), 'out');
     fs.mkdirSync(redo);
@@ -508,7 +544,7 @@ const completHtml = readHtml(completJson.out);
     fs.writeFileSync(path.join(redo, 'index.html'), '<!-- ancien -->');
     fs.writeFileSync(path.join(redo, 'deck-resolu.json'), '{"ancien":true}');
     fs.writeFileSync(path.join(redo, 'autre.txt'), 'à garder');
-    const replayed = cli(['deck', COMPLET_FILE, '-o', redo, '--no-check']);
+    const replayed = await cliInProc(['deck', COMPLET_FILE, '-o', redo, '--no-check']);
     check(
       replayed.code === 0 && !readText(path.join(redo, 'index.html')).includes('ancien') && readFileSafe(path.join(redo, 'deck.json')).equals(sourceBytes) && readJson(path.join(redo, 'deck-resolu.json')) !== null && readJson(path.join(redo, 'deck-resolu.json')).version === 1 && readText(path.join(redo, 'autre.txt')) === 'à garder',
       'dossier existant avec deck.json : les trois fichiers sont remplacés, les autres gardés',
@@ -517,15 +553,15 @@ const completHtml = readHtml(completJson.out);
   });
 
   // Mutation : les chemins relatifs sont lus depuis le dossier courant, ou la détection numérique se fait sur tout le fichier.
-  await section('§ Résolution : fichier unique, dossier, KPI', () => {
+  await section('§ Résolution : fichier unique, dossier, KPI', async () => {
     const wantVentes = { labels: ['Lille', 'Paris', 'Lyon'], datasets: [{ label: 'ca', data: [120, 300, 200] }] };
     const wantChurn = { labels: ['Jan', 'Fév', 'Mar', 'Avr'], datasets: [{ label: 'churn', data: [2.5, 2.1, 1.8, 1.6] }] };
     const fdOf = (resolu, id) => {
       const s = resolu && resolu.slides ? resolu.slides.find(x => same(x.analyses, [id])) : null;
       return s && s.specs && s.specs[0] ? s.specs[0].formattedData : undefined;
     };
-    const one = runDeck(path.join(FIX, 'csv-unique/deck.json'), { json: true });
-    const dos = runDeck(path.join(FIX, 'csv-unique/deck-dossier.json'), { json: true });
+    const one = await runDeck(path.join(FIX, 'csv-unique/deck.json'), { json: true });
+    const dos = await runDeck(path.join(FIX, 'csv-unique/deck-dossier.json'), { json: true });
     check(one.r.code === 0 && dos.r.code === 0, 'csv-unique et dossier équivalent : exit 0', `${clip(one.r.out, 150)} / ${clip(dos.r.out, 150)}`);
     const ro = readResolu(one.out);
     const rd = readResolu(dos.out);
@@ -539,23 +575,24 @@ const completHtml = readHtml(completJson.out);
     const kpiWant = { value: 148500, unit: '€', format: 'currency', delta: 12.4, deltaLabel: 'vs octobre', metricType: 'gain' };
     /** @type {string[][]} */
     const variants = [['objet JSON', 'deck-kpi-objet.json'], ['ligne unique + intent kpi', 'deck-kpi-ligne-intent.json'], ['ligne unique + template 00', 'deck-kpi-ligne-template.json']];
-    const got = variants.map(([label, f]) => {
-      const run = runDeck(path.join(FIX, 'csv-unique', f), { json: true });
-      return { label, code: run.r.code, fd: fdOf(readResolu(run.out), 'mrr'), out: run.r.out };
-    });
+    const got = [];
+    for (const [label, f] of variants) {
+      const run = await runDeck(path.join(FIX, 'csv-unique', f), { json: true });
+      got.push({ label, code: run.r.code, fd: fdOf(readResolu(run.out), 'mrr'), out: run.r.out });
+    }
     const kpiBad = got.filter(g => g.code !== 0 || !g.fd || Object.entries(kpiWant).some(([k, v]) => g.fd[k] !== v)).map(g => `${g.label} : ${g.code !== 0 ? clip(g.out, 150) : clip(JSON.stringify(g.fd), 150)}`);
     check(!kpiBad.length, 'KPI : objet JSON et ligne unique donnent les mêmes valeurs exactes (value, unit, format, delta, deltaLabel, metricType)', named(kpiBad));
     check(got.every(g => g.fd) && [1, 2].every(i => same(sortedEntries(got[0].fd), sortedEntries(got[i].fd))),'KPI : les trois formes donnent le même objet formattedData', got.map(g => clip(JSON.stringify(g.fd), 100)).join(' / '));
 
     // Une analyse non citée : une ligne « note : » qui la nomme.
     const d = mk([sec('Ventes', [light(1)])]);
-    const uncited = runDeck(writeDeck(d, 'noncitee'));
+    const uncited = await runDeck(writeDeck(d, 'noncitee'));
     const noteLines = uncited.r.stdout.split('\n').filter(l => /^note :/.test(l));
     check(uncited.r.code === 0 && noteLines.some(l => /\blegere-2\b/.test(l)) && !noteLines.some(l => /\blegere-1\b/.test(l)), 'analyse fournie mais jamais citée : une ligne « note : » qui la nomme (et pas celle qui est citée)', clip(uncited.r.out, 400));
   });
 
   // Mutation : une erreur laisse un dossier partiel, écrase le dossier existant ou sort en 0.
-  await section('§ Erreurs : blocage, rien d\'écrit, dossier existant intact, exit 2', () => {
+  await section('§ Erreurs : blocage, rien d\'écrit, dossier existant intact, exit 2', async () => {
     const brandBad = (() => {
       const dir = freshDir('marque-contraste');
       fs.writeFileSync(path.join(dir, 'marque.json'), JSON.stringify({ name: 'Gris', isDark: false, colors: { primary: '#0B3D91', text: '#999999', background: '#FFFFFF' } }));
@@ -577,7 +614,7 @@ const completHtml = readHtml(completJson.out);
       ['fichier unique sans colonne analysis', mk([sec('Ventes', [proof('a')])], { data: path.join(tmpData({ 'tout.csv': 'ville,ca\nLille,1\n' }), 'tout.csv') }), 'DECK_DATA_NO_ANALYSIS_COLUMN']
     ];
     const bad = [];
-    cases.forEach(([name, deck, rule]) => {
+    for (const [name, deck, rule] of cases) {
       const dir = freshDir('temoin');
       const deckFile = path.join(dir, 'deck.json');
       fs.writeFileSync(deckFile, JSON.stringify(deck));
@@ -587,12 +624,12 @@ const completHtml = readHtml(completJson.out);
       fs.writeFileSync(path.join(out, 'deck.json'), '{"ancien":true}');
       fs.writeFileSync(path.join(out, 'autre.txt'), 'à garder');
       const before = snapshotDir(dir);
-      const r = cli(['deck', deckFile, '-o', out, '--no-check']);
+      const r = await cliInProc(['deck', deckFile, '-o', out, '--no-check']);
       const after = snapshotDir(dir);
       if (r.code !== 1) bad.push(`${name} : exit ${r.code} au lieu de 1`);
       else if (!r.out.includes(rule)) bad.push(`${name} : ${rule} non cité (${clip(r.out, 120)})`);
       if (!same(before, after)) bad.push(`${name} : le dossier de sortie a changé (${Object.keys(after).filter(k => before[k] !== after[k]).join(', ') || 'fichiers ajoutés'})`);
-    });
+    }
     check(!bad.length, 'erreur bloquante : exit 1, règle citée, dossier de sortie pré-rempli (index.html témoin) inchangé et sans nouveau fichier', named(bad));
 
     // Graphique qui viole PIE_DONUT_MAX_SLICES : exit 1, règle et diapositive citées.
@@ -602,10 +639,10 @@ const completHtml = readHtml(completJson.out);
       sections: [sec('Marché', [{ analysis: 'parts-de-marche-trop-de-tranches', title: 'Apple et Samsung détiennent plus de la moitié du marché', subtitle: 'Parts de marché, en %', polarity: 'NEUTRAL_CATEGORICAL', template: 'pie-chart' }])],
       conclusion: ['Agir']
     };
-    const pie = runDeck(writeDeck(pieDeck, 'pie'));
+    const pie = await runDeck(writeDeck(pieDeck, 'pie'));
     check(pie.r.code === 1 && pie.r.out.includes('PIE_DONUT_MAX_SLICES') && /diapositive 2\b/.test(pie.r.out), 'camembert à trop de tranches : exit 1, cite PIE_DONUT_MAX_SLICES et la diapositive 2 (couverture = 1)', `exit ${pie.r.code} : ${clip(pie.r.out, 300)}`);
 
-    // Usage : exit 2, avec un message qui vient bien de la commande deck.
+    // Usage : exit 2, avec un message qui vient bien de la commande deck (vrai binaire CLI).
     const usage = [];
     const missingFile = path.join(freshDir('x'), 'introuvable-deck.json');
     const a = cli(['deck', missingFile, '-o', path.join(freshDir('o'), 'out'), '--no-check']);
@@ -622,23 +659,23 @@ const completHtml = readHtml(completJson.out);
   });
 
   // Mutation : le choix de template, les colonnes ou la mise en avant divergent de make.
-  await section('§ Parité avec make : les 9 cas de token-benchmark en diapositive à un graphique', () => {
+  await section('§ Parité avec make : les 9 cas de token-benchmark en diapositive à un graphique', async () => {
     const bad = [];
-    CASES.forEach(c => {
+    for (const c of CASES) {
       const file = path.join(BENCH, `${c.name}.${fs.existsSync(path.join(BENCH, `${c.name}.csv`)) ? 'csv' : 'json'}`);
       const dir = freshDir('parite');
       // make sert de référence, sans --today (SLIDE_FIELDS n'a pas de champ today : voir notes).
-      const made = cli(['make', file, '--title', c.title, '--subtitle', c.subtitle, '--polarity', c.polarity, '--template', c.template, '--intent', c.intent, '--no-check', '-o', path.join(dir, 'm')]);
+      const made = await MC.make({ data: file, title: c.title, subtitle: c.subtitle, polarity: c.polarity, template: c.template, intent: c.intent, check: false, out: path.join(dir, 'm') });
       const ref = readJson(path.join(dir, 'm/spec.json'));
       // Carte KPI : la carte reçoit measure comme titre ; on l'égale au titre pour comparer à make.
       const slide = { analysis: c.name, title: c.title, subtitle: c.subtitle, polarity: c.polarity, intent: c.intent, template: c.template };
       if (c.intent === 'kpi') slide.measure = c.title;
-      const run = runDeck(writeDeck({ title: 'Parité', data: BENCH, sections: [sec('Cas', [slide])], conclusion: ['Agir'] }, 'parite-deck'), { json: true });
+      const run = await runDeck(writeDeck({ title: 'Parité', data: BENCH, sections: [sec('Cas', [slide])], conclusion: ['Agir'] }, 'parite-deck'), { json: true });
       const resolu = readResolu(run.out);
       const spec = resolu && resolu.slides ? (resolu.slides.find(s => same(s.analyses, [c.name])) || {}).specs : null;
       const got = spec && spec[0];
-      if (made.code !== 0 || !ref) return bad.push(`${c.name} : make de référence en échec`);
-      if (run.r.code !== 0 || !got) return bad.push(`${c.name} : deck exit ${run.r.code} ${clip(run.r.out, 100)}`);
+      if (!made.ok || !ref) { bad.push(`${c.name} : make de référence en échec`); continue; }
+      if (run.r.code !== 0 || !got) { bad.push(`${c.name} : deck exit ${run.r.code} ${clip(run.r.out, 100)}`); continue; }
       const fields = {
         targetTemplateId: s => s.targetTemplateId,
         formattedData: s => s.formattedData,
@@ -650,12 +687,12 @@ const completHtml = readHtml(completJson.out);
       };
       const diff = Object.entries(fields).filter(([, f]) => !same(f(got), f(ref))).map(([k]) => k);
       if (diff.length) bad.push(`${c.name} : ${diff.join(', ')}`);
-    });
+    }
     check(!bad.length, `${CASES.length} cas : mêmes targetTemplateId, formattedData, polarité, mise en avant, titre, sous-titre et note que make`, named(bad));
   });
 
   // Mutation : l'ordre des règles de choix change, ou une cause d'incompatibilité n'est pas détectée.
-  await section('§ Gabarits : règles de choix, KPI avec commentaire', () => {
+  await section('§ Gabarits : règles de choix, KPI avec commentaire', async () => {
     const slides = [
       kpi(1, { title: 'Règle un : imposé bat KPI', comment: 'Commentaire un.', gabarit: 'graphique-commentaire' }),
       pair('legere-3', 'legere-4', { title: 'Règle deux : comparaison bat commentaire', comment: 'Commentaire deux.' }),
@@ -663,7 +700,7 @@ const completHtml = readHtml(completJson.out);
       light(5, { title: 'Règle quatre : commentaire', comment: 'Commentaire quatre.' }),
       light(6, { title: 'Règle cinq : par défaut' })
     ];
-    const run = runDeck(writeDeck(mk([sec('Choix', slides)]), 'choix'), { json: true });
+    const run = await runDeck(writeDeck(mk([sec('Choix', slides)]), 'choix'), { json: true });
     const j = run.json;
     const gab = title => (j && j.slides ? (j.slides.find(s => s.title === title) || {}).gabarit : undefined);
     /** @type {string[][]} */
@@ -680,9 +717,9 @@ const completHtml = readHtml(completJson.out);
 
   // Mutation : sans measure, la carte garde le titre-constat recopié par make (constat affiché deux
   // fois : en tête de la diapositive et sur la carte).
-  await section('§ Gabarits : chiffre-cle sans measure', () => {
+  await section('§ Gabarits : chiffre-cle sans measure', async () => {
     const title = 'La marge atteint un niveau record';
-    const run = runDeck(writeDeck(mk([sec('Chiffres', [kpi(1, { title })])]), 'kpi-sans-measure'), { json: true });
+    const run = await runDeck(writeDeck(mk([sec('Chiffres', [kpi(1, { title })])]), 'kpi-sans-measure'), { json: true });
     const slide = (readResolu(run.out) || { slides: [] }).slides.find(s => s.title === title);
     const cardTitle = slide && slide.specs[0] && slide.specs[0].formattedData ? slide.specs[0].formattedData.title : undefined;
     check(run.r.code === 0 && !!slide && slide.gabarit === 'chiffre-cle', 'précondition : la diapositive KPI sans measure compile en chiffre-cle', run.r.code === 0 ? JSON.stringify(slide && slide.gabarit) : clip(run.r.out));
@@ -711,7 +748,7 @@ const completHtml = readHtml(completJson.out);
   });
 
   // Mutation : la comparaison impose la mauvaise échelle (maximum d'une seule), ou l'impose sans mesure commune.
-  await section('§ Échelle commune (comparaison)', () => {
+  await section('§ Échelle commune (comparaison)', async () => {
     const cmp = completResolu && completResolu.slides ? completResolu.slides.find(s => s.gabarit === 'comparaison') : null;
     const maxes = cmp ? cmp.specs.map(s => s.cognitiveFeatures && s.cognitiveFeatures.valueAxis && s.cognitiveFeatures.valueAxis.max) : [];
     check(!!cmp && cmp.specs.length === 2 && maxes[0] === maxes[1] && maxes[0] >= 410, 'maxima 120 et 410, même measure, barres : les deux specs ont le même valueAxis.max, au moins 410', JSON.stringify(maxes));
@@ -722,27 +759,27 @@ const completHtml = readHtml(completJson.out);
     noMeasure.data = COMPLET_ANALYSES;
     noMeasure.brand = path.join(FIX, 'marques/claire/marque.json');
     delete noMeasure.sections[1].slides[0].measure;
-    const runNo = runDeck(writeDeck(noMeasure, 'sans-measure'), { json: true });
+    const runNo = await runDeck(writeDeck(noMeasure, 'sans-measure'), { json: true });
     const cmpNo = (readResolu(runNo.out) || { slides: [] }).slides.find(s => s.gabarit === 'comparaison');
     check(runNo.r.code === 0 && !!cmpNo && cmpNo.specs.every(s => !(s.cognitiveFeatures && 'valueAxis' in s.cognitiveFeatures)), 'sans measure écrite : aucun valueAxis dans les deux specs', runNo.r.code === 0 ? '' : clip(runNo.r.out));
     check(/^note : .*échelle/mi.test(runNo.r.stdout || '') || /échelle/i.test((runNo.json && runNo.json.notes ? runNo.json.notes : []).join(' ')), 'sans échelle commune : une ligne « note : » le dit', clip((runNo.json && runNo.json.notes) || runNo.r.out, 200));
 
     const lines = mk([sec('Courbes', [pair('courbe-1', 'courbe-2', { template: 'line-chart', measure: 'CA' })])]);
-    const runLine = runDeck(writeDeck(lines, 'courbes'), { json: true });
+    const runLine = await runDeck(writeDeck(lines, 'courbes'), { json: true });
     const cmpLine = (readResolu(runLine.out) || { slides: [] }).slides.find(s => s.gabarit === 'comparaison');
     check(runLine.r.code === 0 && !!cmpLine && cmpLine.specs.every(s => !(s.cognitiveFeatures && 'valueAxis' in s.cognitiveFeatures)), 'même measure mais template non longueur (courbes) : aucun valueAxis', runLine.r.code === 0 ? '' : clip(runLine.r.out));
 
     // Axe déjà en pourcentage (stacked-bar-100, max 100 posé par le template) : un maximum en
     // valeurs brutes (210 ici) écraserait l'axe ou couperait les segments (40 ici).
     const parts = mk([sec('Canaux', [pair('parts-2025', 'parts-2026', { template: 'stacked-bar-100', measure: 'Part des ventes', subtitle: 'Part des ventes, en %' })])], { data: path.join(FIX, 'empile/analyses') });
-    const runParts = runDeck(writeDeck(parts, 'empile-100'), { json: true });
+    const runParts = await runDeck(writeDeck(parts, 'empile-100'), { json: true });
     const cmpParts = (readResolu(runParts.out) || { slides: [] }).slides.find(s => s.gabarit === 'comparaison');
     check(runParts.r.code === 0 && !!cmpParts && cmpParts.templates.every(t => t === 'stacked-bar-100') && cmpParts.specs.every(s => !(s.cognitiveFeatures && 'valueAxis' in s.cognitiveFeatures)), 'deux stacked-bar-100 de même measure : aucun valueAxis (axe déjà de 0 à 100 %)', runParts.r.code === 0 ? JSON.stringify(cmpParts ? cmpParts.specs.map(s => s.cognitiveFeatures && s.cognitiveFeatures.valueAxis) : null) : clip(runParts.r.out));
     check(/pourcentage/i.test(((runParts.json && runParts.json.notes) || []).join(' ')), 'stacked-bar-100 : une ligne « note : » dit pourquoi l\'échelle commune n\'est pas appliquée', clip((runParts.json && runParts.json.notes) || runParts.r.out, 200));
   });
 
   // Mutation : un ordre, un seuil de sommaire ou un numéro de la structure ajoutée change.
-  await section('§ Structure : ordre, sommaire, annexe, key, numéros', () => {
+  await section('§ Structure : ordre, sommaire, annexe, key, numéros', async () => {
     const gabOf = run => (run.json && run.json.slides ? run.json.slides.map(s => s.gabarit) : null);
     check(same(gabOf(completJson), COMPLET_EXPECTED), 'complet : la liste des gabarits est celle du § 5 (11 diapositives)', clip(JSON.stringify(gabOf(completJson))));
     const nums = completJson.json && completJson.json.slides ? completJson.json.slides.map(s => s.n) : [];
@@ -751,7 +788,8 @@ const completHtml = readHtml(completJson.out);
     gabaritsOnDisk().forEach(id => {
       disk[id] = readJson(path.join(GABARITS_DIR, id, 'gabarit.json'));
     });
-    const wrongCharts = [completJson, runDeck(path.join(FIX, 'sommaire/deck.json'), { json: true })].flatMap(run =>
+    const som = await runDeck(path.join(FIX, 'sommaire/deck.json'), { json: true });
+    const wrongCharts = [completJson, som].flatMap(run =>
       (run.json ? run.json.slides : []).filter(s => !disk[s.gabarit] || disk[s.gabarit].charts !== s.templates.length).map(s => `n=${s.n} ${s.gabarit} (${s.templates.length} graphique(s), gabarit.json : ${disk[s.gabarit] ? disk[s.gabarit].charts : 'absent'})`)
     );
     check(Object.keys(disk).length > 0 && !wrongCharts.length, 'chaque diapositive porte autant de graphiques que gabarit.json le dit (charts)', Object.keys(disk).length ? named(wrongCharts) : 'aucun gabarits/<id>/gabarit.json');
@@ -765,7 +803,6 @@ const completHtml = readHtml(completJson.out);
     check(!!concl && /À retenir/.test(plainText(concl.inner)) && plainText(concl.inner).includes('Étendre l\'offre de Lille à Rennes') && plainText(concl.inner).includes('Lille mène les ventes 2026'), 'conclusion : « À retenir » (titres key) puis les actions', concl ? clip(plainText(concl.inner)) : 'absente');
 
     // Sommaire : présent à 3 sections non vides, absent à 2 (complet).
-    const som = runDeck(path.join(FIX, 'sommaire/deck.json'), { json: true });
     const somWant = ['couverture', 'resume', 'sommaire', 'intercalaire', 'graphique', 'intercalaire', 'graphique', 'intercalaire', 'graphique', 'graphique', 'conclusion', 'intercalaire', 'graphique'];
     check(same(gabOf(som), somWant) && !COMPLET_EXPECTED.includes('sommaire'), 'sommaire : présent avec 3 sections non vides (après le résumé), absent avec 2', clip(JSON.stringify(gabOf(som))));
     const somSecs = slideSections(readHtml(som.out));
@@ -776,17 +813,17 @@ const completHtml = readHtml(completJson.out);
     const emptied = JSON.parse(readText(path.join(FIX, 'sommaire/deck.json')));
     emptied.data = path.join(FIX, 'complet/analyses');
     emptied.sections.push(sec('Section vidée', [proof('ventes-ville', { title: 'Lille reste en tête des ventes', appendix: true, polarity: 'LOWER_IS_BETTER' })]));
-    const em = runDeck(writeDeck(emptied, 'videe'), { json: true });
+    const em = await runDeck(writeDeck(emptied, 'videe'), { json: true });
     const emSecs = slideSections(readHtml(em.out));
     const emSommaire = emSecs.find(s => s.n === 3) ? plainText(emSecs.find(s => s.n === 3).inner) : '';
     const emParts = emSecs.map(s => plainText(s.inner)).filter(t => /Partie \d sur \d/.test(t)).join(' | ');
     check(same(gabOf(em), somWant.concat('graphique')) && !emSommaire.includes('Section vidée') && /Partie 3 sur 3/.test(emParts) && !/sur 4/.test(emParts), 'section vidée par l\'annexe : ni sommaire ni « Partie k sur K » (K = 3), sa preuve part en annexe', `${clip(JSON.stringify(gabOf(em)), 200)} | ${emParts}`);
-    const emTxt = runDeck(writeDeck(emptied, 'videe-txt'));
+    const emTxt = await runDeck(writeDeck(emptied, 'videe-txt'));
     check(issues(emTxt.r.out).some(i => i.ruleId === 'DECK_SECTION_EMPTY'), 'section vidée par l\'annexe : avertissement DECK_SECTION_EMPTY', clip(emTxt.r.out, 300));
 
     // Deux sections dont la seconde n'a que de l'annexe : 1 section non vide, pas d'intercalaire de partie.
     const one = mk([sec('Ventes', [light(1), light(2, { appendix: true })])]);
-    const oneRun = runDeck(writeDeck(one, 'une-section'), { json: true });
+    const oneRun = await runDeck(writeDeck(one, 'une-section'), { json: true });
     check(same(gabOf(oneRun), ['couverture', 'graphique', 'conclusion', 'intercalaire', 'graphique']), 'une seule section avec annexe : pas d\'intercalaire de partie, mais « Annexe » dès qu\'une preuve est en annexe', clip(JSON.stringify(gabOf(oneRun))));
     const oneSecs = slideSections(readHtml(oneRun.out));
     const footer = oneSecs.find(s => s.n === 2) ? roleText(oneSecs.find(s => s.n === 2).inner, 'footer') : null;
@@ -794,15 +831,15 @@ const completHtml = readHtml(completJson.out);
 
     // Aucune key : pas de résumé, une note, fil rouge de 5 titres puis « … ».
     const nokey = mk([sec('Ventes', [light(1), light(2), light(3)]), sec('Clients', [light(4), light(5), light(6)])]);
-    const nk = runDeck(writeDeck(nokey, 'sans-key'));
+    const nk = await runDeck(writeDeck(nokey, 'sans-key'));
     const titles = [1, 2, 3, 4, 5].map(i => `Le total legere-${FR[i]} progresse nettement`);
     check(nk.r.stdout.split('\n').includes('note : résumé non ajouté : aucune diapositive key') && !/^\s*\d+\s+resume\b/m.test(nk.r.stdout), 'aucune key : pas de résumé et la note « résumé non ajouté : aucune diapositive key »', clip(nk.r.out, 300));
     check(nk.r.stdout.split('\n').includes(`fil rouge : ${titles.join(' > ')} > …`), 'sans key : le fil rouge reprend les titres des preuves du corps (5 au plus, puis « … »)', clip(nk.r.stdout.split('\n').filter(l => /fil rouge/.test(l)).join('|') || nk.r.out, 300));
 
     // key en annexe : ignorée (avertissement), absente du résumé et du fil rouge.
     const keyApp = mk([sec('Ventes', [light(1, { key: true }), light(2, { key: true, appendix: true })])], { conclusion: undefined });
-    const ka = runDeck(writeDeck(keyApp, 'key-annexe'));
-    const kaJson = runDeck(writeDeck(keyApp, 'key-annexe-json'), { json: true });
+    const ka = await runDeck(writeDeck(keyApp, 'key-annexe'));
+    const kaJson = await runDeck(writeDeck(keyApp, 'key-annexe-json'), { json: true });
     const kaResume = slideSections(readHtml(kaJson.out)).find(s => s.n === 2);
     check(issues(ka.r.stdout).some(i => i.ruleId === 'DECK_KEY_IN_APPENDIX') && !/fil rouge.*legere-deux/.test(ka.r.stdout) && !!kaResume && !plainText(kaResume.inner).includes('legere-deux') && plainText(kaResume.inner).includes('legere-un'), 'key en annexe : avertissement, ignorée du résumé et du fil rouge', clip(ka.r.out, 300));
 
@@ -814,25 +851,25 @@ const completHtml = readHtml(completJson.out);
       ['conclusion vide et aucune key', mk([sec('Ventes', [light(1)])], { conclusion: [] }), null, null]
     ];
     const concBad = [];
-    concVariants.forEach(([name, deck, retenir, action]) => {
-      const run = runDeck(writeDeck(deck, 'conclusion'), { json: true });
+    for (const [name, deck, retenir, action] of concVariants) {
+      const run = await runDeck(writeDeck(deck, 'conclusion'), { json: true });
       const g = gabOf(run) || [];
       const last = slideSections(readHtml(run.out)).find(s => s.n === g.length);
       if (retenir === null) {
         if (g.includes('conclusion')) concBad.push(`${name} : une conclusion a été ajoutée`);
-        return;
+        continue;
       }
       const text = last ? plainText(last.inner) : '';
-      if (g[g.length - 1] !== 'conclusion') return concBad.push(`${name} : pas de conclusion en dernier (${g.join(',')})`);
+      if (g[g.length - 1] !== 'conclusion') { concBad.push(`${name} : pas de conclusion en dernier (${g.join(',')})`); continue; }
       if (/À retenir/.test(text) !== retenir) concBad.push(`${name} : « À retenir » ${retenir ? 'absent' : 'présent'}`);
       if (action && !text.includes(action)) concBad.push(`${name} : action absente`);
-    });
+    }
     check(!concBad.length, 'conclusion : key seules → « À retenir » seul ; actions seules → actions seules ; ni l\'un ni l\'autre → aucune diapositive', named(concBad));
-    const noConc = runDeck(writeDeck(concVariants[2][1], 'sans-conclusion'));
+    const noConc = await runDeck(writeDeck(concVariants[2][1], 'sans-conclusion'));
     check(issues(noConc.r.out).some(i => i.ruleId === 'DECK_NO_CONCLUSION'), '`conclusion: []` vaut absent : DECK_NO_CONCLUSION', clip(noConc.r.out, 200));
 
     // Numéro unique : --json, texte, aria-label, pied et message de règle.
-    const numRun = runDeck(path.join(FIX, 'sommaire/deck.json'));
+    const numRun = await runDeck(path.join(FIX, 'sommaire/deck.json'));
     const numHtml = readHtml(numRun.out);
     const jn = som.json ? som.json.slides : [];
     const total = jn.length;
@@ -1062,24 +1099,24 @@ const completHtml = readHtml(completJson.out);
     const bad = {};
     const flag = (rule, text) => ((bad[rule] = bad[rule] || []).push(text));
     const fmt = /^(erreur|avertissement) [A-Z_]+ \(.+\) : .+ Correctif : .+$/;
-    await pool(cases, CONCURRENCY, async c => {
+    for (const c of cases) {
       const dir = freshDir('regle');
       const deckFile = path.join(dir, 'deck.json');
       fs.writeFileSync(deckFile, JSON.stringify(c.deck));
       const out = path.join(freshDir('sortie'), 'out');
-      const r = await cliAsync(['deck', deckFile, '-o', out, '--no-check']);
+      const r = await cliInProc(['deck', deckFile, '-o', out, '--no-check']);
       const found = issues(r.out);
       found.forEach(i => produced.add(i.ruleId));
       const hits = found.filter(i => i.ruleId === c.rule);
       const label = `${c.kind === 'violation' ? 'fautif' : 'conforme'} « ${c.name} »`;
       if (c.kind === 'respect') {
-        if (hits.length) return flag(c.rule, `${label} : ${c.rule} signalée à tort`);
-        if (r.code !== 0) return flag(c.rule, `${label} : exit ${r.code} (${clip(r.out, 100)})`);
+        if (hits.length) { flag(c.rule, `${label} : ${c.rule} signalée à tort`); continue; }
+        if (r.code !== 0) { flag(c.rule, `${label} : exit ${r.code} (${clip(r.out, 100)})`); continue; }
         if (c.alsoRule && !found.some(i => i.ruleId === c.alsoRule)) flag(c.rule, `${label} : ${c.alsoRule} attendue`);
-        return;
+        continue;
       }
       const hit = hits.find(i => i.severity === c.severity);
-      if (!hit) return flag(c.rule, `${label} : ${c.rule} (${c.severity}) absente (${clip(r.out, 100)})`);
+      if (!hit) { flag(c.rule, `${label} : ${c.rule} (${c.severity}) absente (${clip(r.out, 100)})`); continue; }
       const wantCode = c.severity === 'erreur' ? 1 : 0;
       if (r.code !== wantCode) flag(c.rule, `${label} : exit ${r.code} au lieu de ${wantCode}`);
       if (!fmt.test(hit.line)) flag(c.rule, `${label} : message hors format § 6 (${clip(hit.line, 100)})`);
@@ -1101,7 +1138,7 @@ const completHtml = readHtml(completJson.out);
         const left = fs.readdirSync(path.dirname(out)).sort();
         if (left.length) flag(c.rule, `${label} : fichiers écrits malgré l'erreur (${left.join(', ')})`);
       }
-    });
+    }
     const ruleIds = Array.from(new Set(cases.map(c => c.rule)));
     ruleIds.forEach(rule => {
       const n = cases.filter(c => c.rule === rule).length;
@@ -1115,7 +1152,7 @@ const completHtml = readHtml(completJson.out);
   });
 
   // Mutation : un thème par diapositive, ou la valeur par défaut de thème ne tient pas compte de isDark.
-  await section('§ Thème : un thème pour tout le diaporama, défauts, incompatibilités', () => {
+  await section('§ Thème : un thème pour tout le diaporama, défauts, incompatibilités', async () => {
     /** @type {any[][]} */
     const combos = [
       ['sans marque, sans theme', {}, 'colorbrewer-accessible', 0],
@@ -1127,18 +1164,18 @@ const completHtml = readHtml(completJson.out);
       ['marque claire + nord-cognitive-dark', { brand: path.join(FIX, 'marques/claire/marque.json'), theme: 'nord-cognitive-dark' }, null, 1]
     ];
     const bad = [];
-    combos.forEach(([name, over, want, code]) => {
-      const run = runDeck(writeDeck(mk(two([light(1)], [light(2), kpi(1)]), over), 'theme'), { json: true });
-      if (run.r.code !== code) return bad.push(`${name} : exit ${run.r.code} au lieu de ${code}`);
+    for (const [name, over, want, code] of combos) {
+      const run = await runDeck(writeDeck(mk(two([light(1)], [light(2), kpi(1)]), over), 'theme'), { json: true });
+      if (run.r.code !== code) { bad.push(`${name} : exit ${run.r.code} au lieu de ${code}`); continue; }
       if (code === 1) {
         if (!run.r.out.includes('DECK_THEME_BRAND_MISMATCH')) bad.push(`${name} : DECK_THEME_BRAND_MISMATCH non citée`);
-        return;
+        continue;
       }
       const resolu = readResolu(run.out);
       const names = new Set((resolu ? resolu.slides : []).flatMap(s => s.specs.map(sp => sp.colorStrategy && sp.colorStrategy.themeName)));
       if (names.size !== 1 || !names.has(want)) bad.push(`${name} : thèmes ${[...names].join('/') || 'aucun'} au lieu de ${want}`);
       if (resolu && resolu.theme !== want) bad.push(`${name} : deck-resolu.theme = ${resolu.theme}`);
-    });
+    }
     check(!bad.length, '7 combinaisons marque × theme : même themeName partout, défauts et DECK_THEME_BRAND_MISMATCH', named(bad));
   });
 
@@ -1277,14 +1314,14 @@ const completHtml = readHtml(completJson.out);
     const produced = new Set();
     const bad = {};
     const flag = (rule, text) => ((bad[rule] = bad[rule] || []).push(text));
-    await pool(cases, CONCURRENCY, async c => {
+    for (const c of cases) {
       const dir = freshDir('marque');
       const brand = baseBrand();
       if (c.mutate) c.mutate(brand);
       Object.entries(Object.assign({ 'logo.svg': CLEAN }, c.files)).forEach(([n, v]) => fs.writeFileSync(path.join(dir, n), v));
       const file = path.join(dir, 'marque.json');
       fs.writeFileSync(file, JSON.stringify(brand));
-      const r = await cliAsync(['brand', 'check', file, ...(c.theme ? ['--theme', c.theme] : [])]);
+      const r = await cliInProc(['brand', 'check', file, ...(c.theme ? [`--theme=${c.theme}`] : [])]);
       const found = issues(r.out);
       found.forEach(i => produced.add(i.ruleId));
       const label = `${c.kind === 'violation' ? 'fautif' : 'conforme'} « ${c.name} »`;
@@ -1292,10 +1329,10 @@ const completHtml = readHtml(completJson.out);
       if (c.kind === 'respect') {
         if (hits.length) flag(c.rule, `${label} : ${c.rule} à tort`);
         else if (r.code !== 0) flag(c.rule, `${label} : exit ${r.code} (${clip(r.out, 100)})`);
-        return;
+        continue;
       }
       const hit = hits.find(i => i.severity === c.severity);
-      if (!hit) return flag(c.rule, `${label} : ${c.rule} (${c.severity}) absente (${clip(r.out, 100)})`);
+      if (!hit) { flag(c.rule, `${label} : ${c.rule} (${c.severity}) absente (${clip(r.out, 100)})`); continue; }
       const wantCode = c.severity === 'erreur' ? 1 : 0;
       if (r.code !== wantCode) flag(c.rule, `${label} : exit ${r.code} au lieu de ${wantCode}`);
       if (c.variantOn) {
@@ -1304,7 +1341,7 @@ const completHtml = readHtml(completJson.out);
         if (!variant) flag(c.rule, `${label} : aucune variante #RRGGBB après « Correctif »`);
         else if (getContrastRatio(variant, c.variantOn) < 4.5) flag(c.rule, `${label} : la variante ${variant} ne passe pas 4,5:1 sur ${c.variantOn}`);
       }
-    });
+    }
     Array.from(new Set(cases.map(c => c.rule))).forEach(rule => {
       check(!(bad[rule] || []).length, `${rule} : ${cases.filter(c => c.rule === rule).length} cas (fautifs et conformes)`, named(bad[rule] || []));
     });
@@ -1315,15 +1352,15 @@ const completHtml = readHtml(completJson.out);
 
     // Fixtures de marque.
     const fixtureBad = [];
-    /** @type {any[][]} */ ([['claire', 0, []], ['sombre', 0, []], ['svg-piege', 0, ['BRAND_SVG_UNSAFE']]]).forEach(([n, code, rules]) => {
-      const r = cli(['brand', 'check', path.join(FIX, 'marques', n, 'marque.json')]);
+    for (const [n, code, rules] of /** @type {any[][]} */ ([['claire', 0, []], ['sombre', 0, []], ['svg-piege', 0, ['BRAND_SVG_UNSAFE']]])) {
+      const r = await cliInProc(['brand', 'check', path.join(FIX, 'marques', n, 'marque.json')]);
       const got = issues(r.out).map(i => i.ruleId);
       if (r.code !== code || !same(got.sort(), rules)) fixtureBad.push(`${n} : exit ${r.code}, règles ${got.join(',') || 'aucune'} (attendu ${rules.join(',') || 'aucune'})`);
-    });
+    }
     check(!fixtureBad.length, 'fixtures de marque : claire et sombre sans remarque, SVG piégé = BRAND_SVG_UNSAFE seul (avertissement, exit 0)', named(fixtureBad));
     const usage = cli(['brand', 'check']);
     check(usage.code === 2 && !/Commande inconnue/.test(usage.out), 'brand check sans fichier : exit 2', `exit ${usage.code} : ${clip(usage.out, 120)}`);
-    const missing = cli(['brand', 'check', path.join(tmp, 'absente', 'marque.json')]);
+    const missing = await cliInProc(['brand', 'check', path.join(tmp, 'absente', 'marque.json')]);
     check(missing.code !== 0 && !/Commande inconnue/.test(missing.out) && missing.out.includes('marque.json'), 'brand check d\'un fichier absent : échec qui cite le fichier', `exit ${missing.code} : ${clip(missing.out, 120)}`);
 
     // Sanitisation et décodage du logo piégé tel qu'il entre dans la page.
@@ -1349,7 +1386,7 @@ const completHtml = readHtml(completJson.out);
     const trap = JSON.parse(readText(COMPLET_FILE));
     trap.data = COMPLET_ANALYSES;
     trap.brand = path.join(FIX, 'marques/svg-piege/marque.json');
-    const trapRun = runDeck(writeDeck(trap, 'logo-piege'));
+    const trapRun = await runDeck(writeDeck(trap, 'logo-piege'));
     const imgs = [...readHtml(trapRun.out).matchAll(/<img\b[^>]*>/g)].map(m => m[0]);
     const srcs = imgs.map(t => (t.match(/\bsrc="([^"]*)"/) || [])[1] || '');
     const decoded = srcs.filter(s => /^data:image\/svg\+xml;base64,/.test(s)).map(s => Buffer.from(s.split(',')[1], 'base64').toString('utf8'));
@@ -1360,32 +1397,32 @@ const completHtml = readHtml(completJson.out);
     // Une erreur de marque bloque le diaporama.
     const badBrandDir = freshDir('marque-bloque');
     fs.writeFileSync(path.join(badBrandDir, 'marque.json'), JSON.stringify(Object.assign(baseBrand(), { logo: { light: 'absent.svg' } })));
-    const blocked = runDeck(writeDeck(mk(two([light(1)], [light(2)]), { brand: path.join(badBrandDir, 'marque.json') }), 'bloque'));
+    const blocked = await runDeck(writeDeck(mk(two([light(1)], [light(2)]), { brand: path.join(badBrandDir, 'marque.json') }), 'bloque'));
     check(blocked.r.code === 1 && blocked.r.out.includes('BRAND_LOGO_MISSING'), 'deck : une erreur de marque bloque le diaporama (exit 1)', `exit ${blocked.r.code} : ${clip(blocked.r.out, 150)}`);
 
     // La marque ne touche pas aux graphiques : couleurs extrêmes, specs identiques à la fixture sans marque.
     const extreme = freshDir('marque-extreme');
     fs.writeFileSync(path.join(extreme, 'marque.json'), JSON.stringify({ name: 'Extrême', isDark: false, colors: { primary: '#FF00FF', accent: '#00FFFF', text: '#000000', background: '#FFFF00' }, fonts: { heading: 'Impact', body: 'Impact' } }));
-    const specsOf = over => {
+    const specsOf = async over => {
       const d = JSON.parse(readText(COMPLET_FILE));
       d.data = COMPLET_ANALYSES;
       d.theme = 'colorbrewer-accessible';
       Object.assign(d, over);
       if (over.brand === null) delete d.brand;
-      const run = runDeck(writeDeck(d, 'extreme'), { json: true });
+      const run = await runDeck(writeDeck(d, 'extreme'), { json: true });
       const r = readResolu(run.out);
       return { code: run.r.code, specs: r ? r.slides.map(s => s.specs) : null, out: run.r.out };
     };
-    const noBrand = specsOf({ brand: null });
-    const withExtreme = specsOf({ brand: path.join(extreme, 'marque.json') });
-    const withClaire = specsOf({ brand: path.join(FIX, 'marques/claire/marque.json') });
+    const noBrand = await specsOf({ brand: null });
+    const withExtreme = await specsOf({ brand: path.join(extreme, 'marque.json') });
+    const withClaire = await specsOf({ brand: path.join(FIX, 'marques/claire/marque.json') });
     check(noBrand.code === 0 && withExtreme.code === 0 && withClaire.code === 0 && same(noBrand.specs, withExtreme.specs) && same(noBrand.specs, withClaire.specs), 'marque aux couleurs extrêmes : specs de graphique identiques à celles sans marque', `${noBrand.code}/${withExtreme.code}/${withClaire.code} ${clip(withExtreme.out, 150)}`);
   });
 
   // Mutation : un texte écrit sans escapeHtml, ou une page de plus avec un <script> de plus.
-  await section('§ Sécurité : la fixture piège compile, rien n\'est interprété', () => {
-    const trap = runDeck(path.join(FIX, 'piege/deck.json'));
-    const sane = runDeck(path.join(FIX, 'piege/deck-sain.json'));
+  await section('§ Sécurité : la fixture piège compile, rien n\'est interprété', async () => {
+    const trap = await runDeck(path.join(FIX, 'piege/deck.json'));
+    const sane = await runDeck(path.join(FIX, 'piege/deck-sain.json'));
     check(trap.r.code === 0 && sane.r.code === 0, 'piege et sa jumelle saine compilent (exit 0)', `${clip(trap.r.out, 200)} / ${clip(sane.r.out, 150)}`);
     const html = readHtml(trap.out);
     const ref = readHtml(sane.out);
@@ -1408,7 +1445,7 @@ const completHtml = readHtml(completJson.out);
     attr.title = '" onmouseover="alert(1)';
     attr.sections[0].slides[0].title = '" autofocus onfocus="alert(2)';
     attr.sections[0].title = '"><b id=pwn>';
-    const a = runDeck(writeDeck(attr, 'attr'));
+    const a = await runDeck(writeDeck(attr, 'attr'));
     const ah = readHtml(a.out);
     check(a.r.code === 0 && ah.length > 0 && !ah.includes('" onmouseover="') && !ah.includes('" autofocus onfocus="') && !ah.includes('<b id=pwn>'), 'guillemets et balises dans les titres : attributs et balises non brisés', `exit ${a.r.code} ${clip(a.r.out, 150)}`);
 
@@ -1420,15 +1457,18 @@ const completHtml = readHtml(completJson.out);
       ['template en chemin', mk(two([light(1, { template: '../../etc/passwd' })], [light(2)]))],
       ['gabarit en chemin', mk(two([light(1, { gabarit: '../_commun/chrome' })], [light(2)]))]
     ];
-    const badGuard = guards
-      .map(([name, deck]) => [name, cli(['deck', writeDeck(deck, 'garde'), '-o', path.join(freshDir('o'), 'out'), '--no-check'])])
-      .filter(([, r]) => r.code !== 1 || /ENOENT|TypeError|\bat .*\.js:\d+/.test(r.out) || !/DECK_|inconnu/.test(r.out))
-      .map(([name, r]) => `${name} : exit ${r.code} ${clip(r.out, 100)}`);
+    const badGuard = [];
+    for (const [name, deck] of guards) {
+      const r = await cliInProc(['deck', writeDeck(deck, 'garde'), '-o', path.join(freshDir('o'), 'out'), '--no-check']);
+      if (r.code !== 1 || /ENOENT|TypeError|\bat .*\.js:\d+/.test(r.out) || !/DECK_|inconnu/.test(r.out)) {
+        badGuard.push(`${name} : exit ${r.code} ${clip(r.out, 100)}`);
+      }
+    }
     check(!badGuard.length, 'theme, style, template et gabarit hors liste : exit 1 propre, sans lecture de fichier ni trace', named(badGuard));
   });
 
-  // Mutation : describe-deck oublie un champ, un gabarit ou une règle, ou dépasse 80 lignes.
-  await section('§ Contrat : describe-deck cite champs, gabarits et règles', () => {
+  // Mutation : describe-deck oublie un champ, un gabarit, un seuil chiffré ou une règle dans --json, ou dépasse 80 lignes.
+  await section('§ Contrat : describe-deck cite champs, gabarits, seuils et règles', () => {
     const r = cli(['describe-deck']);
     const lines = r.stdout.split('\n');
     check(r.code === 0 && !/Commande inconnue/.test(r.out), 'describe-deck : exit 0', `exit ${r.code} : ${clip(r.out, 120)}`);
@@ -1442,9 +1482,10 @@ const completHtml = readHtml(completJson.out);
     check(same(disk, SPEC_GABARITS), 'gabarits/*/gabarit.json : les 9 gabarits de la phase 1', `sur disque : ${disk.join(', ') || 'aucun'}`);
     const missingGab = disk.filter(g => !has(g));
     check(disk.length > 0 && !missingGab.length, 'describe-deck cite chaque gabarit de gabarits/*/gabarit.json', named(missingGab) || 'aucun gabarit sur disque');
-    const rules = VD && Array.isArray(VD.RULES) ? VD.RULES.map(x => x.ruleId) : [];
-    const missingRules = rules.filter(id => !r.stdout.includes(id));
-    check(rules.length > 0 && !missingRules.length, `describe-deck cite chaque entrée de RULES (${rules.length})`, named(missingRules) || 'validate-deck.js absent');
+    const limLine = lines.find(l => /^Limites : /.test(l)) || '';
+    const expectedLimits = [/titre ≤90/, /comment ≤30/, /action ≤15/, /key ≤3/, /≤5 preuves\/section/, /≤2 lourdes/, />7 cat/, />3 séries/, /measure.*analyses:\[a,b\]/, /--json/];
+    const missingLim = expectedLimits.filter(re => !re.test(limLine)).map(re => String(re));
+    check(limLine.length > 0 && !missingLim.length && !/DECK_SCHEMA/.test(r.stdout), 'describe-deck texte : seuils chiffrés actionnables sans liste brute des 38 IDs', missingLim.length ? named(missingLim) : clip(limLine, 200));
     const j = cli(['describe-deck', '--json']);
     let parsed = null;
     try {
@@ -1452,7 +1493,10 @@ const completHtml = readHtml(completJson.out);
     } catch {
       /* hors JSON */
     }
-    check(j.code === 0 && parsed !== null && rules.every(id => j.stdout.includes(id)), 'describe-deck --json : un JSON valide qui porte aussi les règles', `exit ${j.code} : ${clip(j.out, 120)}`);
+    const rules = VD && Array.isArray(VD.RULES) ? VD.RULES.map(x => x.ruleId) : [];
+    const jsonRules = parsed && Array.isArray(parsed.rules) ? parsed.rules.map(x => x.ruleId) : [];
+    const missingRules = rules.filter(id => !jsonRules.includes(id));
+    check(j.code === 0 && parsed !== null && rules.length > 0 && !missingRules.length, `describe-deck --json : JSON valide qui porte les ${rules.length} entrées de RULES`, missingRules.length ? named(missingRules) : `exit ${j.code} : ${clip(j.out, 120)}`);
     // Présentation sans parties (docs/specs/diaporama-une-seule-section.md) : l'agent doit lire
     // qu'une seule section suffit, sinon il renonce à deck. Le fait annoncé est prouvé par
     // « § Structure » (une seule section : pas d'intercalaire).
@@ -1540,7 +1584,7 @@ const completHtml = readHtml(completJson.out);
 
   // Mutation : le style ne suit pas la priorité deck > marque > défaut du thème, ou n'est écrit
   // que dans un des quatre endroits (deck-resolu.json, --json, première ligne, data-kc-style).
-  await section('§ Styles : priorité deck, marque, défaut clair, défaut sombre ; style écrit partout', () => {
+  await section('§ Styles : priorité deck, marque, défaut clair, défaut sombre ; style écrit partout', async () => {
     const marqueInstitutionnel = brandCopy('claire', { style: 'institutionnel' });
     const marqueEditorial = brandCopy('claire', { style: 'editorial' });
     /** @type {any[][]} nom, champs du deck, style attendu, thème attendu */
@@ -1557,12 +1601,12 @@ const completHtml = readHtml(completJson.out);
       ['marque editorial, deck institutionnel : le deck gagne', { brand: marqueEditorial, style: 'institutionnel' }, 'institutionnel', 'colorbrewer-accessible']
     ];
     const bad = { code: [], json: [], resolu: [], line: [], attr: [], theme: [] };
-    combos.forEach(([name, over, style, theme]) => {
+    for (const [name, over, style, theme] of combos) {
       const deckFile = completWith(over, 'style');
-      const run = runDeck(deckFile, { json: true });
-      if (run.r.code !== 0) return bad.code.push(`${name} : exit ${run.r.code} ${clip(run.r.out, 120)}`);
+      const run = await runDeck(deckFile, { json: true });
+      if (run.r.code !== 0) { bad.code.push(`${name} : exit ${run.r.code} ${clip(run.r.out, 120)}`); continue; }
       const resolu = readResolu(run.out);
-      const text = runDeck(deckFile).r.stdout.split('\n')[0];
+      const text = (await runDeck(deckFile)).r.stdout.split('\n')[0];
       if (!run.json || run.json.style !== style) bad.json.push(`${name} : --json.style = ${run.json && run.json.style}`);
       if (!resolu || resolu.style !== style) bad.resolu.push(`${name} : deck-resolu.style = ${resolu && resolu.style}`);
       if (!new RegExp(`^diaporama : .*index\\.html \\(\\d+ diapositives, \\d+ graphiques, style ${style}\\)$`).test(text)) bad.line.push(`${name} : « ${clip(text, 160)} »`);
@@ -1570,7 +1614,7 @@ const completHtml = readHtml(completJson.out);
       const attrs = [...tag.matchAll(/\bdata-kc-style="([^"]*)"/g)].map(m => m[1]);
       if (!(attrs.length === 1 && attrs[0] === style)) bad.attr.push(`${name} : data-kc-style = ${JSON.stringify(attrs)} sur ${clip(tag, 80)}`);
       if (!resolu || resolu.theme !== theme) bad.theme.push(`${name} : thème ${resolu && resolu.theme} au lieu de ${theme}`);
-    });
+    }
     check(!bad.code.length, `${combos.length} combinaisons : chacune compile (exit 0)`, named(bad.code));
     check(!bad.theme.length && !bad.code.length, 'le thème reste choisi comme en phase 1 ; sans theme ni marque, un style sombre choisit nord-cognitive-dark', named(bad.theme));
     check(!bad.json.length && !bad.code.length, '--json : style égal au style retenu (priorité deck, marque, défaut)', named(bad.json));
@@ -1581,23 +1625,23 @@ const completHtml = readHtml(completJson.out);
 
   // Mutation : un style de mode contraire est accepté sans bruit, la liste des styles manque au message,
   // ou le style de la marque n'est pas vérifié par deck.
-  await section('§ Styles : messages des règles de style (deck et brand check)', () => {
-    const unknown = runDeck(completWith({ style: 'neon' }, 'style-inconnu'));
+  await section('§ Styles : messages des règles de style (deck et brand check)', async () => {
+    const unknown = await runDeck(completWith({ style: 'neon' }, 'style-inconnu'));
     const rule = issues(unknown.r.out).find(i => i.ruleId === 'DECK_STYLE_UNKNOWN');
     check(unknown.r.code === 1 && !!rule && STYLE_IDS.every(id => rule.line.includes(id)), 'DECK_STYLE_UNKNOWN : exit 1, message qui liste les trois styles', clip(unknown.r.out, 240));
-    const mism = runDeck(completWith({ style: 'projection', theme: 'colorbrewer-accessible' }, 'style-mode'));
+    const mism = await runDeck(completWith({ style: 'projection', theme: 'colorbrewer-accessible' }, 'style-mode'));
     const m = issues(mism.r.out).find(i => i.ruleId === 'DECK_STYLE_THEME_MISMATCH');
     check(mism.r.code === 1 && !!m && /editorial/.test(m.line) && /institutionnel/.test(m.line) && /colorbrewer-accessible/.test(m.line), 'DECK_STYLE_THEME_MISMATCH : cite les styles clairs et le thème en cause', clip(mism.r.out, 300));
     const badBrand = brandCopy('claire', { style: 'projection' });
-    const viaDeck = runDeck(completWith({ brand: badBrand }, 'marque-style'));
+    const viaDeck = await runDeck(completWith({ brand: badBrand }, 'marque-style'));
     check(viaDeck.r.code === 1 && issues(viaDeck.r.out).some(i => i.ruleId === 'BRAND_STYLE'), 'deck avec une marque claire de style projection : exit 1, BRAND_STYLE cité', clip(viaDeck.r.out, 240));
-    const viaBrand = cli(['brand', 'check', badBrand]);
+    const viaBrand = await cliInProc(['brand', 'check', badBrand]);
     const b = issues(viaBrand.out).find(i => i.ruleId === 'BRAND_STYLE');
     check(viaBrand.code === 1 && !!b && b.severity === 'erreur', 'brand check : BRAND_STYLE (erreur) sur le style de mode contraire', clip(viaBrand.out, 240));
-    const unknownBrand = cli(['brand', 'check', brandCopy('claire', { style: 'neon' })]);
+    const unknownBrand = await cliInProc(['brand', 'check', brandCopy('claire', { style: 'neon' })]);
     const u = issues(unknownBrand.out).find(i => i.ruleId === 'BRAND_STYLE');
     check(unknownBrand.code === 1 && !!u && STYLE_IDS.every(id => u.line.includes(id)), 'brand check : style inconnu, message qui liste les styles', clip(unknownBrand.out, 240));
-    const asJson = cli(['brand', 'check', badBrand, '--json']);
+    const asJson = await cliInProc(['brand', 'check', badBrand, '--json']);
     check(asJson.code === 1 && asJson.stdout.includes('BRAND_STYLE'), 'brand check --json : BRAND_STYLE présent', clip(asJson.out, 200));
   });
 
@@ -1681,19 +1725,19 @@ const completHtml = readHtml(completJson.out);
 
   // Mutation : les polices du style ne sont pas intégrées en base64 (ou sont demandées à Google), la
   // pile ne met pas la police de la marque devant celle du style, une variable --ds-* se trompe de source.
-  await section('§ Styles : page (@font-face intégrées, pile de polices, variables --ds-*)', () => {
+  await section('§ Styles : page (@font-face intégrées, pile de polices, variables --ds-*)', async () => {
     /** @type {any[][]} style, marque */
     const variants = [['editorial', 'claire'], ['editorial', null], ['institutionnel', 'claire'], ['institutionnel', null], ['projection', 'sombre'], ['projection', null]];
     const bad = { run: [], faces: [], weight: [], stack: [], vars: [] };
     const fix = (c, bg) => (getContrastRatio(c, bg) >= 4.5 ? c : BRAND && BRAND.suggestContrastVariant ? BRAND.suggestContrastVariant(c, bg) : '#??????');
     /** @type {Array<[string, string, any]>} */
     const pages = [];
-    variants.forEach(([id, kind]) => {
+    for (const [id, kind] of variants) {
       const name = `${id} ${kind ? 'avec marque ' + kind : 'sans marque'}`;
-      const run = runDeck(completWith({ style: id, brand: kind ? path.join(FIX, 'marques', kind, 'marque.json') : undefined }, 'page-style'), { args: ['--offline'] });
-      if (run.r.code !== 0) return bad.run.push(`${name} : exit ${run.r.code} ${clip(run.r.out, 100)}`);
+      const run = await runDeck(completWith({ style: id, brand: kind ? path.join(FIX, 'marques', kind, 'marque.json') : undefined }, 'page-style'), { args: ['--offline'] });
+      if (run.r.code !== 0) { bad.run.push(`${name} : exit ${run.r.code} ${clip(run.r.out, 100)}`); continue; }
       pages.push([name, readHtml(run.out), { id, kind, resolu: readResolu(run.out) }]);
-    });
+    }
     // Sans --offline : les polices du style restent intégrées, aucune adresse de police dans les règles.
     pages.push(['editorial avec marque claire, sans --offline', completHtml, { id: 'editorial', kind: 'claire', resolu: completResolu }]);
     pages.forEach(([name, html, v]) => {
@@ -1767,22 +1811,22 @@ const completHtml = readHtml(completJson.out);
   });
 
   // Mutation : fonts.files d'une marque ignoré (police jamais intégrée), ou intégré sans la graisse demandée.
-  await section('§ Styles : fonts.files d\'une marque intégré en @font-face', () => {
+  await section('§ Styles : fonts.files d\'une marque intégré en @font-face', async () => {
     const bytes = woff2Bytes(3000, 9);
     const brand = brandCopy('claire', { fonts: { heading: 'Montserrat', body: 'Inter', files: [{ family: 'Montserrat', file: 'polices/Montserrat-Bold.woff2', weight: 700 }] } }, { 'polices/Montserrat-Bold.woff2': bytes });
-    const run = runDeck(completWith({ brand }, 'marque-police'), { args: ['--offline'] });
+    const run = await runDeck(completWith({ brand }, 'marque-police'), { args: ['--offline'] });
     check(run.r.code === 0, 'marque avec fonts.files : exit 0 (la police est un WOFF2 présent)', clip(run.r.out, 200));
     const faces = fontFaces(readHtml(run.out)).filter(f => f.family === 'Montserrat');
     check(faces.length === 1 && faces[0].urls.length === 1 && faces[0].urls[0] === `data:font/woff2;base64,${bytes.toString('base64')}` && faces[0].weight === '700', '@font-face « Montserrat » graisse 700, source = le fichier de la marque en base64', clip(JSON.stringify(faces.map(f => [f.family, f.weight, f.urls.map(u => u.slice(0, 30))])), 200));
   });
 
   // Mutation : describe-deck oublie les styles, les cite sans leur mode, ou dépasse 80 lignes.
-  await section('§ Styles : describe-deck cite les styles', () => {
-    const r = cli(['describe-deck']);
+  await section('§ Styles : describe-deck cite les styles', async () => {
+    const r = await cliInProc(['describe-deck']);
     const lines = r.stdout.split('\n').filter(l => l.trim());
     check(r.code === 0 && lines.includes('Styles : editorial, institutionnel (clairs) ; projection (sombre)'), 'describe-deck : la ligne « Styles : editorial, institutionnel (clairs) ; projection (sombre) »', clip(lines.filter(l => /^Styles/.test(l)).join('|') || 'absente'));
     check(r.code === 0 && lines.length < 80 && lines.some(l => /^Styles/.test(l)), 'describe-deck : moins de 80 lignes, styles compris', `${lines.length} lignes`);
-    const j = cli(['describe-deck', '--json']);
+    const j = await cliInProc(['describe-deck', '--json']);
     let parsed = null;
     try {
       parsed = JSON.parse(j.stdout);
@@ -1794,11 +1838,11 @@ const completHtml = readHtml(completJson.out);
   });
 
   // Mutation : la densité n'est pas classée (attribut absent ou hors 1 à 3), ou ne suit pas la longueur des textes.
-  await section('§ Styles : densité des diapositives (data-kc-density 1 à 3)', () => {
-    const longRun = runDeck(completWith({ style: 'editorial' }, 'densite-ref'));
+  await section('§ Styles : densité des diapositives (data-kc-density 1 à 3)', async () => {
+    const longRun = await runDeck(completWith({ style: 'editorial' }, 'densite-ref'));
     const longDeck = readJson(path.join(FIX, 'long/deck.json'));
     longDeck.data = COMPLET_ANALYSES;
-    const longOut = runDeck(writeDeck(longDeck, 'densite-long'));
+    const longOut = await runDeck(writeDeck(longDeck, 'densite-long'));
     check(longRun.r.code === 0 && longOut.r.code === 0, 'complet et long compilent', clip(longRun.r.out + longOut.r.out, 200));
     const dens = out =>
       slideSections(readHtml(out))
