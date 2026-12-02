@@ -9,6 +9,7 @@
 
 const crypto = require('crypto');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { validateChartSpec } = require('./validate-chart.js');
 const { applyFocus } = require('./focus.js');
@@ -648,7 +649,17 @@ function slimThemeTokensForPage(activeThemeName, keepAnimations = false) {
   if (cached !== undefined) return cached;
 
   const rawSource = readFileSafe('themes/theme-tokens.js');
+  // Cache disque : l'élagage coûte ~20 ms à froid à chaque processus ; la clé couvre le contenu exact
+  // de theme-tokens.js ET le code des fonctions d'élagage, donc aucun état périmé possible.
+  const diskFile = slimDiskCachePath(rawSource, canonicalTheme, keepAnimations);
+  const fromDisk = diskFile ? readSlimDiskCache(diskFile) : null;
+  if (fromDisk !== null) {
+    slimThemeCache.set(cacheKey, fromDisk);
+    return fromDisk;
+  }
+
   let code = rawSource;
+  let slimmed = false;
   try {
     // 1. Filtrer THEMES au seul thème actif (conserve window.KitChartsTheme.THEMES[canonicalTheme])
     const activeThemeObj = themeModule.THEMES && themeModule.THEMES[canonicalTheme];
@@ -676,6 +687,7 @@ function slimThemeTokensForPage(activeThemeName, keepAnimations = false) {
     // 3. Élaguer les fonctions d'animation mortes si aucun template de la page ne les appelle
     if (!keepAnimations) {
       for (const sym of DEAD_ANIMATION_SYMBOLS) {
+        if (!code.includes(sym)) continue; // déjà retirée de la source : aucune passe d'élagage
         code = stripTopLevelDecl(code, new RegExp(`(^|\\n)function\\s+${sym}\\s*\\([^)]*\\)\\s*\\{`));
         code = stripTopLevelDecl(code, new RegExp(`(^|\\n)(?:const|let|var)\\s+${sym}\\s*=\\s*\\{`));
         code = code.replace(new RegExp(`^[ \\t]*${sym},?[ \\t]*\\r?\\n`, 'gm'), '');
@@ -688,12 +700,59 @@ function slimThemeTokensForPage(activeThemeName, keepAnimations = false) {
 
     // 5. Validation syntaxique stricte (filet de sécurité absolu)
     new Function(code);
+    slimmed = true;
   } catch (e) {
     code = rawSource.replace(/<\/script/gi, '<\\/script');
   }
 
   slimThemeCache.set(cacheKey, code);
+  if (slimmed && diskFile) writeSlimDiskCache(diskFile, code);
   return code;
+}
+
+/**
+ * Chemin du cache disque du thème allégé, ou null s'il est désactivé (KC_NO_THEME_CACHE=1).
+ * Clé = sha256(source brute + code des fonctions d'élagage + symboles) : toute modification de
+ * theme-tokens.js ou de l'élagage change le nom du fichier.
+ */
+function slimDiskCachePath(rawSource, theme, keepAnimations) {
+  if (process.env.KC_NO_THEME_CACHE === '1') return null;
+  try {
+    const h = crypto.createHash('sha256');
+    h.update(rawSource);
+    h.update('\0');
+    h.update([slimThemeTokensForPage, stripTopLevelDecl, stripJsCommentsAndWhitespace, findBalancedBraceEnd, isRegexStart].map(String).join('\0'));
+    h.update(DEAD_ANIMATION_SYMBOLS.join(','));
+    const key = h.digest('hex').slice(0, 24);
+    const safeTheme = String(theme).replace(/[^A-Za-z0-9-]/g, '_');
+    return path.join(os.tmpdir(), `kc-theme-slim-v1-${key}-${safeTheme}-${keepAnimations ? 'a' : 'n'}.js`);
+  } catch (e) {
+    return null;
+  }
+}
+
+/** Lit le cache disque ; format `<sha256 du corps>\n<corps>`. Tout écart (fichier tronqué ou altéré) = absence. */
+function readSlimDiskCache(file) {
+  try {
+    const data = fs.readFileSync(file, 'utf8');
+    const nl = data.indexOf('\n');
+    if (nl !== 64) return null;
+    const body = data.slice(nl + 1);
+    return crypto.createHash('sha256').update(body).digest('hex') === data.slice(0, nl) ? body : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+/** Écriture atomique (fichier temporaire unique puis rename) ; toute erreur (bac à sable, disque) est ignorée. */
+function writeSlimDiskCache(file, body) {
+  const tmp = `${file}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+  try {
+    fs.writeFileSync(tmp, `${crypto.createHash('sha256').update(body).digest('hex')}\n${body}`, 'utf8');
+    fs.renameSync(tmp, file);
+  } catch (e) {
+    try { fs.rmSync(tmp, { force: true }); } catch (e2) { /* ignoré */ }
+  }
 }
 
 /**

@@ -1343,6 +1343,27 @@ const statChart = compileChart({
 }, { strict: false });
 assert(statChart.html.includes('Fonctions Statistiques kit-charts'), 'raincloud-plot embarque bien stat-helpers.js');
 
+// 17.4b Cache disque du thème allégé : résultat identique avec/sans cache, fichier altéré ignoré puis réparé
+{
+  const probe = "const c=require(process.argv[1]);process.stdout.write(c.slimThemeTokensForPage('okabe-ito-cud',false))";
+  const compilePath = path.join(__dirname, '../.agents/skills/kit-charts/scripts/compile-chart.js');
+  const slimRun = env => spawnSync(process.execPath, ['-e', probe, compilePath], { encoding: 'utf8', maxBuffer: 1 << 24, env: Object.assign({}, process.env, env) }).stdout;
+  const reference = slimRun({ KC_NO_THEME_CACHE: '1' });
+  const warmup = slimRun({});
+  const cacheFiles = fs.readdirSync(os.tmpdir()).filter(f => f.startsWith('kc-theme-slim-v1-') && f.includes('-okabe-ito-cud-n.js'));
+  let tamperedOk = false;
+  if (cacheFiles.length) {
+    const file = path.join(os.tmpdir(), cacheFiles[cacheFiles.length - 1]);
+    const original = fs.readFileSync(file, 'utf8');
+    fs.writeFileSync(file, original.slice(0, 64) + '\nalert(1)//' + original.slice(70));
+    const afterTamper = slimRun({});
+    tamperedOk = afterTamper === reference;
+    fs.writeFileSync(file, original);
+  }
+  assert(reference.length > 10000 && warmup === reference && (cacheFiles.length === 0 || tamperedOk),
+    `Cache disque du thème allégé : sortie identique avec/sans cache (${reference.length} o), fichier altéré ignoré (${cacheFiles.length ? tamperedOk : 'cache non écrit (tmpdir en lecture seule)'})`);
+}
+
 // 17.5 Exports runCli(args) in-process pour appel sans double spawn depuis bin/kit-charts.js
 assert(typeof compileRunCli === 'function' && typeof validateRunCli === 'function' && typeof recommendRunCli === 'function', 'compile-chart, validate-chart et recommend-template exportent runCli(args)');
 const origLog = console.log;
