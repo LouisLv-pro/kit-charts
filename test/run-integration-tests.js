@@ -1242,6 +1242,108 @@ const fixFaults = [
 assert(fixFaults.length === 0, `Correctifs exprimés en options de make${fixFaults.length ? ' | ' + fixFaults.join(' | ') : ''}`);
 
 // ----------------------------------------------------------------------------
+// BLOC 17 : Sécurité XSS, Robustesse null, Taille HTML allégée, WCAG & runCli
+// ----------------------------------------------------------------------------
+console.log('\n🔹 Bloc 17 : Sécurité XSS, Robustesse, Allègement HTML & runCli');
+
+// 17.1 Rejet des identifiants DOM malveillants (XSS) et hauteurs invalides, même avec strict: false
+const xssContainerSpec = {
+  targetTemplateId: 'bar-chart-vertical',
+  layout: { title: 'Test XSS', subtitle: 'En €', containerId: "x');alert(1);//" },
+  colorStrategy: { metricPolarity: 'HIGHER_IS_BETTER' },
+  formattedData: { labels: ['A', 'B', 'C'], datasets: [{ label: 'CA (€)', data: [10, 20, 30] }] }
+};
+const xssReport = validateChartSpec(xssContainerSpec);
+assert(!xssReport.valid && xssReport.errors.some(e => e.ruleId === 'INVALID_DOM_ID'), 'XSS containerId bloqué par validateChartSpec (INVALID_DOM_ID)');
+let xssThrown = false;
+try { compileChart(xssContainerSpec, { strict: false }); } catch (e) { xssThrown = /Identifiant DOM invalide/.test(e.message); }
+assert(xssThrown, 'XSS containerId refusé par compileChart même en mode strict: false');
+
+const badHeightFaults = ['400px;background:red', -100, 0, 'NaN'].filter(badH => {
+  const sp = {
+    targetTemplateId: 'bar-chart-vertical',
+    layout: { title: 'Hauteur invalide', subtitle: 'En €', height: badH },
+    colorStrategy: { metricPolarity: 'HIGHER_IS_BETTER' },
+    formattedData: { labels: ['A', 'B'], datasets: [{ label: 'CA (€)', data: [10, 20] }] }
+  };
+  const rep = validateChartSpec(sp);
+  let threw = false;
+  try { compileChart(sp, { strict: false }); } catch (e) { threw = /Hauteur invalide/.test(e.message); }
+  return !(rep.errors.some(e => e.ruleId === 'INVALID_HEIGHT') && threw);
+});
+assert(badHeightFaults.length === 0, `layout.height invalide refusé en validation et compilation${badHeightFaults.length ? ' | ' + badHeightFaults.join(', ') : ''}`);
+
+// 17.2 Robustesse : datasets:[null] et charts:[null] sans TypeError
+const nullDsSpec = {
+  targetTemplateId: 'bar-chart-vertical',
+  layout: { title: 'Dataset null', subtitle: 'En €' },
+  formattedData: { labels: ['A', 'B'], datasets: [null] }
+};
+const nullDsReport = validateChartSpec(nullDsSpec);
+assert(!nullDsReport.valid && nullDsReport.errors.length > 0, 'datasets:[null] renvoie une erreur structurée dans validateChartSpec sans TypeError');
+const { runCli: recommendRunCli } = require('../.agents/skills/kit-charts/scripts/recommend-template.js');
+const nullDsProfile = profileData({ labels: ['A', 'B'], datasets: [null] });
+assert(nullDsProfile.seriesCount === 0 && nullDsProfile.categoryCount === 2, 'datasets:[null] géré sans TypeError dans recommend-template.js:profileData');
+const { validatePageSpec, runCli: compileRunCli, slimThemeTokensForPage } = require('../.agents/skills/kit-charts/scripts/compile-chart.js');
+const { parseColor, runCli: validateRunCli } = require('../.agents/skills/kit-charts/scripts/validate-chart.js');
+const nullChartPage = validatePageSpec({ layout: { title: 'Page' }, charts: [null] });
+assert(!nullChartPage.valid && nullChartPage.errors.some(e => e.ruleId === 'INVALID_SPEC_STRUCTURE' && e.message.includes('charts[0]')), 'charts:[null] renvoie INVALID_SPEC_STRUCTURE préfixé charts[0] sans TypeError');
+
+// 17.3 Bug parseColor alpha non numérique + warning WCAG_SEMANTIC_CONTRAST
+const badAlphaColor = parseColor('rgba(10, 20, 30, nope)');
+assert(badAlphaColor.a === 1 && !Number.isNaN(badAlphaColor.a), `parseColor alpha non numérique retombe sur 1 (reçu ${badAlphaColor.a})`);
+themeTokens.THEMES['__test-low-sem__'] = Object.assign({}, themeTokens.THEMES['colorbrewer-accessible'], {
+  name: '__test-low-sem__',
+  bg: '#FFFFFF',
+  semantic: { positive: '#2E7D32', negative: '#C62828', warning: '#FDE725' }
+});
+let lowSemContrast;
+try {
+  lowSemContrast = validateChartSpec({
+    targetTemplateId: 'bar-chart-vertical',
+    layout: { title: 'Ventes en hausse de 10 %', subtitle: 'En €' },
+    colorStrategy: { themeName: '__test-low-sem__', metricPolarity: 'HIGHER_IS_BETTER' },
+    formattedData: { labels: ['A', 'B', 'C'], datasets: [{ label: 'CA (€)', data: [10, 20, 30] }] }
+  });
+} finally {
+  delete themeTokens.THEMES['__test-low-sem__'];
+}
+assert(lowSemContrast.valid && lowSemContrast.warnings.some(w => w.ruleId === 'WCAG_SEMANTIC_CONTRAST'), 'WCAG_SEMANTIC_CONTRAST signale un avertissement non bloquant sur couleur sémantique < 4.5:1');
+
+// 17.4 Allègement HTML : stat-helpers conditionnel + thème filtré exécutable + taille < raw theme-tokens
+const rawThemeSize = fs.statSync(path.join(__dirname, '../themes/theme-tokens.js')).size;
+const slimBar = compileChart({
+  targetTemplateId: 'bar-chart-horizontal',
+  layout: { title: 'Lyon mène avec 90 M€', subtitle: 'CA en M€' },
+  colorStrategy: { themeName: 'nord-cognitive-dark', metricPolarity: 'HIGHER_IS_BETTER' },
+  formattedData: { labels: ['Lyon', 'Paris', 'Nice'], datasets: [{ label: 'CA (M€)', data: [90, 60, 30] }] }
+}, { strict: true });
+assert(slimBar.html.length < rawThemeSize, `HTML compilé CDN (${slimBar.html.length} o) plus léger que theme-tokens.js brut seul (${rawThemeSize} o)`);
+assert(!slimBar.html.includes('Fonctions Statistiques kit-charts'), 'bar-chart-horizontal n\'embarque pas stat-helpers.js inutilement');
+const slimWin = {};
+new Function('window', slimThemeTokensForPage('nord-cognitive-dark', false))(slimWin);
+const slimThemeKeys = Object.keys(slimWin.KitChartsTheme.THEMES);
+assert(slimThemeKeys.length === 1 && slimThemeKeys[0] === 'nord-cognitive-dark', `THEMES inliné filtré au seul thème actif (reçu ${slimThemeKeys.join(', ')})`);
+const raincloudMod = require('../template/03-distribution/raincloud-plot/template.js');
+const statChart = compileChart({
+  targetTemplateId: 'raincloud-plot',
+  layout: { title: 'Distribution des délais', subtitle: 'En ms' },
+  colorStrategy: { metricPolarity: 'LOWER_IS_BETTER' },
+  formattedData: raincloudMod.DEFAULT_DATA
+}, { strict: false });
+assert(statChart.html.includes('Fonctions Statistiques kit-charts'), 'raincloud-plot embarque bien stat-helpers.js');
+
+// 17.5 Exports runCli(args) in-process pour appel sans double spawn depuis bin/kit-charts.js
+assert(typeof compileRunCli === 'function' && typeof validateRunCli === 'function' && typeof recommendRunCli === 'function', 'compile-chart, validate-chart et recommend-template exportent runCli(args)');
+const origLog = console.log;
+let capturedRecommend = '';
+console.log = s => { capturedRecommend += s; };
+let recCode;
+try { recCode = recommendRunCli(['--intent', 'comparison', '--n', '9', '--series', '1', '--json']); } finally { console.log = origLog; }
+const recParsed = JSON.parse(capturedRecommend);
+assert(recCode === 0 && recParsed.recommended && recParsed.recommended.id === 'bar-chart-horizontal', `recommend.runCli in-process retourne 0 et recommande bar-chart-horizontal (code=${recCode})`);
+
+// ----------------------------------------------------------------------------
 // BLOC 8 : Nettoyage Déterministe des Artefacts de Test
 // ----------------------------------------------------------------------------
 try {

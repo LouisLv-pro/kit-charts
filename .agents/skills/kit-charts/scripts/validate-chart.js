@@ -9,22 +9,23 @@
 const fs = require('fs');
 const path = require('path');
 const { checkTitleNumbers } = require('./title-numbers.js');
+const {
+  ROOT_DIR,
+  THEMES_PATH,
+  POLARITIES,
+  loadRegistry,
+  getTemplateEntry,
+  readTemplateSchema
+} = require('./shared.js');
 
-// Chemins de référence
-const ROOT_DIR = path.resolve(__dirname, '../../../..');
-const REGISTRY_PATH = path.join(ROOT_DIR, '.agents/skills/kit-charts/registry.json');
-const THEMES_PATH = path.join(ROOT_DIR, 'themes/theme-tokens.js');
+const SAFE_DOM_ID_RE = /^[A-Za-z][A-Za-z0-9_-]{0,127}$/;
 
-let registryData = null;
 function getRegistry() {
-  if (!registryData && fs.existsSync(REGISTRY_PATH)) {
-    try {
-      registryData = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));
-    } catch (e) {
-      registryData = { templates: [] };
-    }
+  try {
+    return loadRegistry();
+  } catch (e) {
+    return { templates: [] };
   }
-  return registryData || { templates: [] };
 }
 
 let themeTokensModule = null;
@@ -39,23 +40,11 @@ function getThemeTokensModule() {
   return themeTokensModule;
 }
 
-const schemaCache = new Map();
 /**
- * Charge le schema.json d'un template du registre (null si absent ou illisible).
+ * Charge le schema.json d'un template du registre (mis en cache via shared.js).
  */
 function getTemplateSchema(templateMeta) {
-  const rel = templateMeta && templateMeta.paths && templateMeta.paths.schema;
-  if (!rel) return null;
-  if (!schemaCache.has(rel)) {
-    let schema = null;
-    try {
-      schema = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8'));
-    } catch (e) {
-      schema = null;
-    }
-    schemaCache.set(rel, schema);
-  }
-  return schemaCache.get(rel);
+  return readTemplateSchema(templateMeta);
 }
 
 // ============================================================================
@@ -171,7 +160,8 @@ function parseColor(colorStr) {
       const r = Number(matches[0]) || 0;
       const g = Number(matches[1]) || 0;
       const b = Number(matches[2]) || 0;
-      const a = matches.length >= 4 ? (Number(matches[3]) ?? 1) : 1;
+      const parsedAlpha = matches.length >= 4 ? Number(matches[3]) : 1;
+      const a = Number.isFinite(parsedAlpha) ? parsedAlpha : 1;
       return { r, g, b, a };
     }
   }
@@ -440,12 +430,12 @@ function validateChartSpec(spec, options = {}) {
   const scales = chartOptions.scales || spec.scales || {};
 
   // --------------------------------------------------------------------------
-  // RÈGLE 0 : Vérification du Template dans le Registry
+  // RÈGLE 0 : Vérification du Template dans le Registry + sécurité layout
   // --------------------------------------------------------------------------
   let templateMeta = null;
   if (templateId) {
     const registry = getRegistry();
-    templateMeta = registry.templates ? registry.templates.find(t => t.id === templateId) : null;
+    templateMeta = getTemplateEntry(templateId);
     if (!templateMeta && registry.templates && registry.templates.length > 0) {
       warnings.push({
         ruleId: 'UNKNOWN_TEMPLATE_ID',
@@ -453,6 +443,31 @@ function validateChartSpec(spec, options = {}) {
         severity: 'WARNING',
         message: `Template ID "${templateId}" non trouvé dans le registre officiel des ${registry.templates.length} templates.`,
         suggestion: `Vérifier l'identifiant exact dans .agents/skills/kit-charts/registry.json.`
+      });
+    }
+  }
+
+  for (const field of ['containerId', 'canvasId']) {
+    if (layout[field] !== undefined && (typeof layout[field] !== 'string' || !SAFE_DOM_ID_RE.test(layout[field]))) {
+      errors.push({
+        ruleId: 'INVALID_DOM_ID',
+        category: 'Sécurité',
+        severity: 'ERROR',
+        message: `layout.${field} invalide : "${String(layout[field]).slice(0, 60)}" (lettre initiale puis alphanumérique, '-' ou '_', max 128 car.).`,
+        suggestion: `Fournir un identifiant DOM sûr (ex. "kc-chart-1") ou retirer layout.${field}.`
+      });
+    }
+  }
+  const rawHeight = layout.height !== undefined ? layout.height : spec.height;
+  if (rawHeight !== undefined && rawHeight !== null && rawHeight !== '') {
+    const h = typeof rawHeight === 'number' ? rawHeight : Number(rawHeight);
+    if (!Number.isFinite(h) || h <= 0) {
+      errors.push({
+        ruleId: 'INVALID_HEIGHT',
+        category: 'Structure',
+        severity: 'ERROR',
+        message: `Hauteur invalide (${JSON.stringify(rawHeight)}) : un nombre fini strictement positif est attendu.`,
+        suggestion: `Fournir layout.height en pixels (ex. 400).`
       });
     }
   }
@@ -559,12 +574,24 @@ function validateChartSpec(spec, options = {}) {
     });
   }
 
-  // Extraction des dimensions de données
+  // Extraction des dimensions de données (résistant aux entrées null/non-objet dans datasets)
   const labels = Array.isArray(formattedData.labels) ? formattedData.labels : [];
-  const datasets = Array.isArray(formattedData.datasets) ? formattedData.datasets : [];
+  const rawDatasets = Array.isArray(formattedData.datasets) ? formattedData.datasets : [];
+  const invalidDatasetIdx = rawDatasets
+    .map((ds, i) => (!ds || typeof ds !== 'object' || Array.isArray(ds) ? i : -1))
+    .filter(i => i >= 0);
+  if (invalidDatasetIdx.length > 0 && !errors.some(e => e.ruleId === 'SCHEMA_FORMATTED_DATA')) {
+    errors.push({
+      ruleId: 'INVALID_DATASET',
+      category: 'Contrat de données',
+      severity: 'ERROR',
+      message: `formattedData.datasets[${invalidDatasetIdx.join(', ')}] n'est pas un objet dataset valide.`,
+      suggestion: `Chaque entrée de datasets doit être un objet { label, data: [...] }.`
+    });
+  }
+  const datasets = rawDatasets.filter(ds => ds && typeof ds === 'object' && !Array.isArray(ds));
   const categoryCount = labels.length;
-  const seriesCount = datasets.length;
-  const totalPoints = datasets.reduce((acc, ds) => acc + (Array.isArray(ds.data) ? ds.data.length : 0), 0);
+  const seriesCount = rawDatasets.length;
 
   // --------------------------------------------------------------------------
   // RÈGLE 1 : Cleveland & McGill (1984) — Axes & Échelles
@@ -742,6 +769,32 @@ function validateChartSpec(spec, options = {}) {
           });
         }
       }
+
+      // Contrôle WCAG AA (>= 4.5:1) sur textMuted et les couleurs de texte sémantiques
+      const lowSemantic = [];
+      if (tokens.textMuted) {
+        const rMuted = getContrastRatio(tokens.textMuted, tokens.bg);
+        if (rMuted < 4.5) lowSemantic.push(`textMuted ${tokens.textMuted} (${rMuted.toFixed(2)}:1)`);
+      }
+      const semColors = tokens.semanticText || tokens.semantic;
+      if (semColors && typeof semColors === 'object') {
+        for (const key of ['positive', 'negative', 'warning']) {
+          const color = semColors[key];
+          if (typeof color === 'string') {
+            const ratio = getContrastRatio(color, tokens.bg);
+            if (ratio < 4.5) lowSemantic.push(`semantic.${key} ${color} (${ratio.toFixed(2)}:1)`);
+          }
+        }
+      }
+      if (lowSemantic.length > 0) {
+        warnings.push({
+          ruleId: 'WCAG_SEMANTIC_CONTRAST',
+          category: 'WCAG 2.2 AA',
+          severity: 'WARNING',
+          message: `Contraste < 4.5:1 sur fond ${tokens.bg} pour le thème '${themeName}' : ${lowSemantic.join(', ')}.`,
+          suggestion: `Ajuster les jetons sémantiques / textMuted (ou semanticText) du thème pour atteindre >= 4.5:1.`
+        });
+      }
     }
   }
 
@@ -750,7 +803,7 @@ function validateChartSpec(spec, options = {}) {
   // --------------------------------------------------------------------------
   const metricPolarity = colorStrategy.metricPolarity || spec.metricPolarity;
   if (metricPolarity) {
-    const validPolarities = ['HIGHER_IS_BETTER', 'LOWER_IS_BETTER', 'TARGET_BASED', 'NEUTRAL_CATEGORICAL'];
+    const validPolarities = POLARITIES;
     if (!validPolarities.includes(metricPolarity)) {
       warnings.push({
         ruleId: 'INVALID_METRIC_POLARITY',
@@ -827,10 +880,11 @@ function validateChartSpec(spec, options = {}) {
 
   // 5.1 UNSORTED_BARS : une seule série de barres dans un ordre quelconque.
   // bar-chart-horizontal trie lui-même sauf "sorted": false ; lollipop-chart ne trie jamais.
+  const firstDs = datasets[0];
   const sortableBars = templateId === 'lollipop-chart' ||
-    (templateId === 'bar-chart-horizontal' && datasets[0] && datasets[0].sorted === false);
-  if (reliableData && sortableBars && seriesCount === 1 && Array.isArray(datasets[0].data) && datasets[0].data.length === categoryCount) {
-    let pairs = labels.map((label, i) => ({ label, value: barValue(datasets[0].data[i]) })).filter(p => p.value !== null);
+    (templateId === 'bar-chart-horizontal' && firstDs && firstDs.sorted === false);
+  if (reliableData && sortableBars && seriesCount === 1 && firstDs && Array.isArray(firstDs.data) && firstDs.data.length === categoryCount) {
+    let pairs = labels.map((label, i) => ({ label, value: barValue(firstDs.data[i]) })).filter(p => p.value !== null);
     if (pairs.length && OTHERS_LABEL.test(String(pairs[pairs.length - 1].label))) pairs = pairs.slice(0, -1);
     const ordinalShare = labels.length ? labels.filter(isOrdinalLabel).length / labels.length : 0;
     if (pairs.length >= 3 && ordinalShare < 0.5 && !isMonotonic(pairs.map(p => p.value))) {
@@ -1031,7 +1085,7 @@ function extractSpecFromCode(content, ext, absPath) {
   // Détection du templateId
   const tplMatch = content.match(/data-template-id=["']([^"']+)["']/) ||
                    content.match(/targetTemplateId\s*[:=]\s*["']([^"']+)["']/) ||
-                   content.match(/KitCharts\['([^']+)'\]/);
+                   content.match(/KitCharts\[['"]([^'"]+)['"]\]/);
   if (tplMatch) {
     spec.targetTemplateId = tplMatch[1];
   } else {
@@ -1128,70 +1182,51 @@ function extractSpecFromCode(content, ext, absPath) {
 // ============================================================================
 
 /**
- * Formate le rapport en texte clair avec couleurs pour affichage terminal
+ * Formate le rapport en texte compact et actionnable pour affichage terminal.
  */
 function formatReportTerminal(report) {
   const lines = [];
-  lines.push('======================================================================');
-  lines.push(' 📊 RAPPORT D\'AUDIT COGNITIF & ACCESSIBILITÉ — KIT-CHARTS');
-  lines.push('======================================================================');
   if (report.targetFile) {
-    lines.push(` 📁 Fichier audité : ${report.targetFile}`);
+    lines.push(`Fichier : ${report.targetFile}`);
   }
-  lines.push(` ⏱️  Timestamp     : ${report.timestamp}`);
-  lines.push(` 🎯 Statut        : ${report.summary}`);
-  lines.push('----------------------------------------------------------------------');
+  lines.push(`Statut  : ${report.summary}`);
 
   if (report.errors && report.errors.length > 0) {
-    lines.push('\n ❌ ERREURS BLOQUANTES :');
+    lines.push('Erreurs bloquantes :');
     report.errors.forEach((err, idx) => {
-      lines.push(`  ${idx + 1}. [${err.ruleId}] (${err.category})`);
-      lines.push(`     Description : ${err.message}`);
-      if (err.suggestion) {
-        lines.push(`     💡 Action    : ${err.suggestion}`);
-      }
+      lines.push(`  ${idx + 1}. [${err.ruleId}] (${err.category}) ${err.message}`);
+      if (err.suggestion) lines.push(`     correctif : ${err.suggestion}`);
     });
   }
 
   if (report.warnings && report.warnings.length > 0) {
-    lines.push('\n ⚠️ AVERTISSEMENTS :');
+    lines.push('Avertissements :');
     report.warnings.forEach((warn, idx) => {
-      lines.push(`  ${idx + 1}. [${warn.ruleId}] (${warn.category})`);
-      lines.push(`     Description : ${warn.message}`);
-      if (warn.suggestion) {
-        lines.push(`     💡 Action    : ${warn.suggestion}`);
-      }
+      lines.push(`  ${idx + 1}. [${warn.ruleId}] (${warn.category}) ${warn.message}`);
+      if (warn.suggestion) lines.push(`     correctif : ${warn.suggestion}`);
     });
   }
 
-  if (report.valid && report.warnings.length === 0 && !report.deckResolu) {
-    lines.push('\n ✨ Félicitations ! Votre graphique respecte scrupuleusement les lois de Cleveland-McGill, Sweller et WCAG 2.2.');
-  }
-
-  lines.push('======================================================================');
   return lines.join('\n');
 }
 
-// Exécution directe en ligne de commande
-if (require.main === module) {
-  const args = process.argv.slice(2);
+/**
+ * Point d'entrée CLI réutilisable in-process (retourne le code de sortie sans process.exit).
+ * @param {string[]} [args=process.argv.slice(2)]
+ * @returns {number}
+ */
+function runCli(args = process.argv.slice(2)) {
   if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
-    console.log(`
-Usage: node validate-chart.js <file-path> [options]
+    console.log(`Usage: node validate-chart.js <file-path> [--json] [--strict] [--help]
 
 Arguments:
-  <file-path>           Chemin vers un fichier spec JSON (dataviz-spec.json), HTML ou JS.
+  <file-path>   Spec JSON (dataviz-spec.json), HTML ou JS.
 
 Options:
-  --json                Afficher le rapport au format JSON pur sur stdout.
-  --strict              Traiter les avertissements comme des erreurs bloquantes.
-  --help, -h            Afficher cette aide.
-
-Exemples:
-  node validate-chart.js dataviz-spec.json
-  node validate-chart.js template/01-comparaison/bar-chart-vertical/preview.html --json
-`);
-    process.exit(0);
+  --json        Rapport JSON sur stdout.
+  --strict      Traiter les avertissements comme bloquants.
+  --help, -h    Afficher cette aide.`);
+    return 0;
   }
 
   const targetPath = args.find(a => !a.startsWith('--'));
@@ -1200,7 +1235,7 @@ Exemples:
 
   if (!targetPath) {
     console.error('Erreur: Aucun fichier cible spécifié.');
-    process.exit(1);
+    return 1;
   }
 
   const report = validateChartFile(targetPath, { strict: isStrict });
@@ -1217,7 +1252,12 @@ Exemples:
     console.log(formatReportTerminal(report));
   }
 
-  process.exit(report.valid ? 0 : 1);
+  return report.valid ? 0 : 1;
+}
+
+// Exécution directe en ligne de commande
+if (require.main === module) {
+  process.exit(runCli(process.argv.slice(2)));
 }
 
 // Export pour utilisation programmatique
@@ -1231,5 +1271,6 @@ module.exports = {
   parseColor,
   LENGTH_ENCODED_TEMPLATES,
   FORBIDDEN_EASINGS,
-  isOrdinalLabel
+  isOrdinalLabel,
+  runCli
 };

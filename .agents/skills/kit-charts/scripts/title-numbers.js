@@ -48,6 +48,7 @@ const PCT_UNIT = /%|pour\s?cent|pourcentage/i;
 // Montant (« 3 M€ », « 150 k€ », « 12 euros ») : jamais un dénombrement.
 const MONEY_AFTER = /^\s*(?:[kKM]|Mds?|Mrds?)?\s*(?:€|\$|£|euros?|dollars?)(?!\p{L})/iu;
 const ARTICLE = String.raw`^\s*(?:(?:le|la|les)\s+|l['’]\s*)?`;
+const ARTICLE_RE = new RegExp(ARTICLE, 'iu');
 const PLACEHOLDER = ' § ';
 const FACTORS = [1, 1000, 0.001];
 // Unité autre que le pourcentage, dite par le nom de la série ou le sous-titre (règle 7).
@@ -66,10 +67,19 @@ const NUM_WORD = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6,
 const WORDS = Object.keys(NUM_WORD).sort((a, b) => b.length - a.length);
 const BEFORE = String.raw`(?<![\p{L}\d.,]|\d )`;
 const SMALL = String.raw`${BEFORE}(\d{1,2}|${WORDS.join('|')})(?![\p{L}\d]|[.,]\d| \d{3}(?!\d))`;
-// « N … sur M » : trois mots au plus entre N et « sur ».
-const N_SUR_M = new RegExp(String.raw`${SMALL}((?:\s+[\p{L}'’-]+){0,3}?)\s+sur\s+${SMALL}`, 'giu');
-// « N fois » (« deux fois plus », « 3,1 fois ») ; « une fois » est une locution.
-const N_FOIS = new RegExp(String.raw`${BEFORE}(\d+(?:[.,]\d+)?|${WORDS.filter(w => !/^une?$/.test(w)).join('|')})\s+fois(?!\p{L})`, 'giu');
+// Compilation paresseuse : N_SUR_M (~4 ms) et N_FOIS (~0,9 ms) ne sont compilés que si le titre contient « sur » / « fois ».
+/** @type {RegExp | null} */
+let nSurMRe = null;
+function getNSurMRe() {
+  if (!nSurMRe) nSurMRe = new RegExp(String.raw`${SMALL}((?:\s+[\p{L}'’-]+){0,3}?)\s+sur\s+${SMALL}`, 'giu');
+  return nSurMRe;
+}
+/** @type {RegExp | null} */
+let nFoisRe = null;
+function getNFoisRe() {
+  if (!nFoisRe) nFoisRe = new RegExp(String.raw`${BEFORE}(\d+(?:[.,]\d+)?|${WORDS.filter(w => !/^une?$/.test(w)).join('|')})\s+fois(?!\p{L})`, 'giu');
+  return nFoisRe;
+}
 const UNIT_FIRST = /^\s+(?:points?|pts?)(?!\p{L})/iu;
 const DURATION_AFTER = /^\s*(?:jours?|semaines?|mois|ans?|années?|trimestres?|semestres?|heures?|minutes?)(?!\p{L})/iu;
 // Échelle écrite dans le titre : k, M, Md, Mrd devant une monnaie, ou en mots (règle 10).
@@ -83,7 +93,7 @@ const SCALE_AFTER = /^\s*(?:(?:(Mds?|Mrds?)|(k)|(M))\s*(?:€|\$|£|euros?|dolla
  * rapport, évolution, total, compte). `serie` : index de la série d'origine quand le calcul n'en
  * touche qu'une. `extreme` : écart, rapport ou évolution entre deux libellés d'une même série,
  * dont l'un est le plus grand ou le plus petit (absent hors de ces paires et dans le temps).
- * @typedef {{name: string, v: number, kinds: number, scalable?: boolean, count?: boolean, tol?: number, refs?: number[], nature?: string, serie?: number, extreme?: boolean}} Derived
+ * @typedef {{name: string | (() => string), v: number, kinds: number, scalable?: boolean, count?: boolean, tol?: number, refs?: number[], nature?: string, serie?: number, extreme?: boolean}} Derived
  */
 /**
  * Nombre écrit. `kind` : « count » pour N et M de « N sur M », « ratio » pour N de « N fois ».
@@ -123,10 +133,16 @@ const valueOfToken = t => (t.toLowerCase() in NUM_WORD ? NUM_WORD[t.toLowerCase(
  */
 function readNumbers(title, periodTokens, labels, dataScale) {
   let s = norm(title);
+  let sLower = s.toLowerCase();
   for (const label of labels) {
     const l = norm(label).trim();
     if (!/\d/.test(l) || !/\p{L}/u.test(l)) continue;
-    s = s.replace(wordRe(l, 'g'), PLACEHOLDER);
+    if (!sLower.includes(l.toLowerCase())) continue;
+    const next = s.replace(wordRe(l, 'g'), PLACEHOLDER);
+    if (next !== s) {
+      s = next;
+      sLower = s.toLowerCase();
+    }
   }
   s = s.replace(periodTokens, PLACEHOLDER).replace(RANK, PLACEHOLDER).replace(DATE, PLACEHOLDER).replace(DURATION, PLACEHOLDER).replace(TOP, PLACEHOLDER).replace(TIMES, ' ');
   /** @type {Written[]} */
@@ -136,20 +152,26 @@ function readNumbers(title, periodTokens, labels, dataScale) {
     const compact = raw.replace(',', '.');
     return { raw: /\d/.test(raw) ? raw : raw.toLowerCase(), value: valueOfToken(raw), decimals: compact.includes('.') ? compact.split('.')[1].length : 0, approx, money: false, kind, factors: [1], frac };
   };
+  sLower = s.toLowerCase();
   // « N fois » : N ne se compare qu'à un rapport.
-  s = s.replace(N_FOIS, (m, n, offset, str) => {
-    special.push(token(n, 'ratio', APPROX.test(str.slice(0, offset))));
-    return PLACEHOLDER;
-  });
+  if (sLower.includes('fois')) {
+    s = s.replace(getNFoisRe(), (m, n, offset, str) => {
+      special.push(token(n, 'ratio', APPROX.test(str.slice(0, offset))));
+      return PLACEHOLDER;
+    });
+    sLower = s.toLowerCase();
+  }
   // « N … sur M », 1 ≤ N ≤ M, 2 ≤ M ≤ 20 : des dénombrements, ou une fraction.
-  s = s.replace(N_SUR_M, (m, n, between, mm, offset, str) => {
-    const [a, b] = [valueOfToken(n), valueOfToken(mm)];
-    const after = str.slice(offset + m.length);
-    if (a < 1 || b < 2 || a > b || b > 20 || UNIT_FIRST.test(between) || DURATION_AFTER.test(after)) return m;
-    const approx = APPROX.test(str.slice(0, offset));
-    special.push(token(n, 'count', approx, { n: a, m: b }), token(mm, 'count', approx, { n: a, m: b }));
-    return PLACEHOLDER;
-  });
+  if (sLower.includes('sur')) {
+    s = s.replace(getNSurMRe(), (m, n, between, mm, offset, str) => {
+      const [a, b] = [valueOfToken(n), valueOfToken(mm)];
+      const after = str.slice(offset + m.length);
+      if (a < 1 || b < 2 || a > b || b > 20 || UNIT_FIRST.test(between) || DURATION_AFTER.test(after)) return m;
+      const approx = APPROX.test(str.slice(0, offset));
+      special.push(token(n, 'count', approx, { n: a, m: b }), token(mm, 'count', approx, { n: a, m: b }));
+      return PLACEHOLDER;
+    });
+  }
   /** @type {Map<string, Written>} */
   const out = new Map();
   for (const m of s.matchAll(NUMBER)) {
@@ -176,13 +198,15 @@ function readNumbers(title, periodTokens, labels, dataScale) {
 /**
  * Valeurs que les données donnent (liste de la spec). Forme non comprise : null.
  * `thresholds` : nombres du titre pris pour seuils, et moyenne citée ; `cited` : libellés nommés par le titre.
+ * `filter` : pré-filtrage poussé dans les boucles pour éviter les paires O(N²) inutiles.
  * @param {any} fd @param {string} templateId @param {string | null} family @param {string} subtitle @param {RegExp} periodTokens @param {{values: number[], mean: boolean}} thresholds @param {number[]} cited
+ * @param {{restrict: boolean, citedSet: Set<number>, noNamed: boolean, keep: number}} filter
  * @returns {Derived[] | null}
  */
-function derivedValues(fd, templateId, family, subtitle, periodTokens, thresholds, cited) {
+function derivedValues(fd, templateId, family, subtitle, periodTokens, thresholds, cited, filter) {
   /** @type {Derived[]} */
   const out = [];
-  /** @param {string} name @param {number} v @param {Omit<Derived, 'name' | 'v'>} o */
+  /** @param {string | (() => string)} name @param {number} v @param {Omit<Derived, 'name' | 'v'>} o */
   const add = (name, v, o) => {
     if (Number.isFinite(v)) out.push({ name, v, ...o });
   };
@@ -215,7 +239,12 @@ function derivedValues(fd, templateId, family, subtitle, periodTokens, threshold
   /** Sens entre deux périodes : 1 si la première est l'ancienne, −1 sinon ; à égalité, l'ordre donné. @param {string} a @param {string} b */
   const timeDir = (a, b) => (yearOf(a) && yearOf(b) && yearOf(a) !== yearOf(b) ? (yearOf(a) < yearOf(b) ? 1 : -1) : 1);
   // Libellés qui ne diffèrent que par une période (« EBIT 2024 », « EBIT 2025 ») : même tronc.
-  const stems = L.map(l => (stemOf(l) !== norm(l).trim() && /\p{L}/u.test(stemOf(l)) ? stemOf(l).toLowerCase() : ''));
+  const stems = temporal
+    ? []
+    : L.map(l => {
+        const st = stemOf(l);
+        return st !== norm(l).trim() && /\p{L}/u.test(st) ? st.toLowerCase() : '';
+      });
   /** Sens des évolutions entre deux libellés d'une série (i avant j). @param {number} i @param {number} j */
   const labelDir = (i, j) => (temporal ? 1 : stems[i] && stems[i] === stems[j] ? timeDir(L[i], L[j]) : 0);
   /** Sens entre deux séries (A avant B) : la référence est la base, sinon la plus ancienne période. @param {string} A @param {string} B */
@@ -224,33 +253,49 @@ function derivedValues(fd, templateId, family, subtitle, periodTokens, threshold
   /**
    * Écart, rapports et évolutions entre deux valeurs. Entre deux pourcentages, l'écart se dit en
    * points, jamais en %. `dir` : 1, l'évolution va de a à b seulement ; −1, de b à a ; 0, les deux.
+   * Les noms sont construits paresseusement (uniquement si un écart doit être affiché dans nearest()).
    * @param {string} a @param {string} b @param {number} x @param {number} y @param {string} tag @param {boolean} pct @param {Partial<Derived>} o @param {number} dir
    */
   const pair = (a, b, x, y, tag, pct, o, dir) => {
-    add(`écart ${x >= y ? a : b} − ${x >= y ? b : a}${tag}`, Math.abs(x - y), { ...o, kinds: PLAIN | PTS, scalable: !pct, nature: 'écart' });
-    if (y) add(`rapport ${a} / ${b}${tag}`, x / y, { ...o, kinds: PLAIN, nature: 'rapport' });
-    if (x) add(`rapport ${b} / ${a}${tag}`, y / x, { ...o, kinds: PLAIN, nature: 'rapport' });
-    if (x && dir >= 0) add(`évolution de ${a} à ${b}${tag}`, ((y - x) / Math.abs(x)) * 100, { ...o, kinds: PCT, nature: 'évolution' });
-    if (y && dir <= 0) add(`évolution de ${b} à ${a}${tag}`, ((x - y) / Math.abs(y)) * 100, { ...o, kinds: PCT, nature: 'évolution' });
+    add(() => `écart ${x >= y ? a : b} − ${x >= y ? b : a}${tag}`, Math.abs(x - y), { ...o, kinds: PLAIN | PTS, scalable: !pct, nature: 'écart' });
+    if (y) add(() => `rapport ${a} / ${b}${tag}`, x / y, { ...o, kinds: PLAIN, nature: 'rapport' });
+    if (x) add(() => `rapport ${b} / ${a}${tag}`, y / x, { ...o, kinds: PLAIN, nature: 'rapport' });
+    if (x && dir >= 0) add(() => `évolution de ${a} à ${b}${tag}`, ((y - x) / Math.abs(x)) * 100, { ...o, kinds: PCT, nature: 'évolution' });
+    if (y && dir <= 0) add(() => `évolution de ${b} à ${a}${tag}`, ((x - y) / Math.abs(y)) * 100, { ...o, kinds: PCT, nature: 'évolution' });
   };
-  /** Paires comparées dans une série : toutes, ou pour une série temporelle les mois qui se suivent, première et dernière, minimum et maximum. @param {number[]} s */
-  const pairsOf = s => {
+  /** Paires comparées dans une série : pré-filtrées par `filter.restrict` et `filter.noNamed` pour éviter O(N²). @param {number[]} s @param {number} lo @param {number} hi */
+  const pairsOf = (s, lo, hi) => {
     const n = s.length;
     if (n > MAX_PAIRWISE) return [[0, n - 1]];
     /** @type {number[][]} */
     const p = [];
     if (!temporal) {
+      if (filter.restrict) {
+        const idx = [...filter.citedSet].filter(i => i >= 0 && i < n).sort((a, b) => a - b);
+        for (let a = 0; a < idx.length; a++) for (let b = a + 1; b < idx.length; b++) p.push([idx[a], idx[b]]);
+        return p;
+      }
+      if (filter.noNamed) {
+        for (let i = 0; i < n; i++) {
+          const iExt = s[i] === lo || s[i] === hi;
+          for (let j = i + 1; j < n; j++) {
+            if (iExt || s[j] === lo || s[j] === hi) p.push([i, j]);
+          }
+        }
+        return p;
+      }
       for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) p.push([i, j]);
       return p;
     }
     for (let i = 0; i + 1 < n; i++) p.push([i, i + 1]);
-    const lo = s.indexOf(Math.min(...s));
-    const hi = s.indexOf(Math.max(...s));
-    for (const [i, j] of [[0, n - 1], [Math.min(lo, hi), Math.max(lo, hi)]]) if (j - i > 1 && !p.some(q => q[0] === i && q[1] === j)) p.push([i, j]);
+    const loIdx = s.indexOf(lo);
+    const hiIdx = s.indexOf(hi);
+    for (const [i, j] of [[0, n - 1], [Math.min(loIdx, hiIdx), Math.max(loIdx, hiIdx)]]) if (j - i > 1 && !p.some(q => q[0] === i && q[1] === j)) p.push([i, j]);
     return p;
   };
 
   for (const { label, data: s, ds: serie } of series) {
+    if (filter.keep >= 0 && serie !== filter.keep) continue;
     const tag = multi ? ` (${label})` : '';
     const pct = subtitlePct || PCT_UNIT.test(label);
     const raw = { kinds: pct ? ALL : PLAIN, scalable: !pct, serie };
@@ -262,7 +307,10 @@ function derivedValues(fd, templateId, family, subtitle, periodTokens, threshold
     const sorted = [...s].sort((a, b) => a - b);
     const mid = Math.floor(sorted.length / 2);
     const [lo, hi] = [sorted[0], sorted[sorted.length - 1]];
-    s.forEach((v, i) => add(`${L[i]}${tag}`, v, { ...level, refs: [i], nature: 'valeur' }));
+    s.forEach((v, i) => {
+      if (filter.restrict && !filter.citedSet.has(i)) return;
+      add(() => `${L[i]}${tag}`, v, { ...level, refs: [i], nature: 'valeur' });
+    });
     add(`somme${tag}`, sum, { ...raw, nature: 'somme' });
     add(`moyenne${tag}`, sum / s.length, { ...level, nature: 'moyenne' });
     add(`médiane${tag}`, sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2, { ...level, nature: 'médiane' });
@@ -276,18 +324,21 @@ function derivedValues(fd, templateId, family, subtitle, periodTokens, threshold
       add(`somme des valeurs positives${tag}`, pos.reduce((a, b) => a + b, 0), { ...raw, nature: 'somme' });
       add(`somme des valeurs négatives${tag}`, neg.reduce((a, b) => a + b, 0), { ...raw, nature: 'somme' });
     }
-    for (const [i, j] of pairsOf(s)) {
-      const extreme = temporal ? undefined : [s[i], s[j]].some(v => v === lo || v === hi);
+    for (const [i, j] of pairsOf(s, lo, hi)) {
+      const extreme = temporal ? undefined : s[i] === lo || s[i] === hi || s[j] === lo || s[j] === hi;
       pair(L[i], L[j], s[i], s[j], tag, pct, { refs: [i, j], serie, extreme }, labelDir(i, j));
     }
     if (sum && !neg.length) {
-      s.forEach((v, i) => add(`part de ${L[i]}${tag}`, (v / sum) * 100, { kinds: PCT, refs: [i], serie, nature: 'part' }));
+      s.forEach((v, i) => {
+        if (filter.restrict && !filter.citedSet.has(i)) return;
+        add(() => `part de ${L[i]}${tag}`, (v / sum) * 100, { kinds: PCT, refs: [i], serie, nature: 'part' });
+      });
       // Jusqu'aux 10 plus grandes ou plus petites : au-delà, les parts cumulées couvriraient presque tous les %.
       for (const [order, word] of /** @type {[number[], string][]} */ ([[[...sorted].reverse(), 'grandes'], [sorted, 'petites']])) {
         let cum = 0;
         order.slice(0, MAX_CUMULATED).forEach((v, k) => {
           cum += v;
-          if (k > 0) add(`part cumulée des ${k + 1} plus ${word}${tag}`, (cum / sum) * 100, { kinds: PCT, serie, nature: 'cumul' });
+          if (k > 0) add(() => `part cumulée des ${k + 1} plus ${word}${tag}`, (cum / sum) * 100, { kinds: PCT, serie, nature: 'cumul' });
         });
       }
     }
@@ -301,7 +352,7 @@ function derivedValues(fd, templateId, family, subtitle, periodTokens, threshold
       add(`nombre de valeurs en dessous de ${what}${tag}`, s.filter(v => v < Number(t)).length, count);
     }
     // Règle 11 : deux libellés nommés ou plus, leur somme.
-    if (cited.length >= 2) add(`somme de ${cited.map(i => L[i]).join(' et ')}${tag}`, cited.reduce((a, i) => a + s[i], 0), { ...raw, refs: cited, nature: 'somme' });
+    if (cited.length >= 2) add(() => `somme de ${cited.map(i => L[i]).join(' et ')}${tag}`, cited.reduce((a, i) => a + s[i], 0), { ...raw, refs: cited, nature: 'somme' });
     if (temporal) {
       add(`nombre de hausses${tag}`, s.filter((v, i) => i > 0 && v > s[i - 1]).length, count);
       add(`nombre de baisses${tag}`, s.filter((v, i) => i > 0 && v < s[i - 1]).length, count);
@@ -315,15 +366,21 @@ function derivedValues(fd, templateId, family, subtitle, periodTokens, threshold
         const B = series[b];
         const pct = subtitlePct || PCT_UNIT.test(A.label) || PCT_UNIT.test(B.label);
         const dir = seriesDir(A.label, B.label);
-        L.forEach((l, i) => pair(A.label, B.label, A.data[i], B.data[i], ` pour ${l}`, pct, { refs: [i] }, dir));
+        L.forEach((l, i) => {
+          if (filter.restrict && !filter.citedSet.has(i)) return;
+          pair(A.label, B.label, A.data[i], B.data[i], ` pour ${l}`, pct, { refs: [i] }, dir);
+        });
         const total = (/** @type {number[]} */ d) => d.reduce((x, y) => x + y, 0);
         pair(`total ${A.label}`, `total ${B.label}`, total(A.data), total(B.data), '', pct, {}, dir);
         // Écart sans nom (règle 9) : entre deux séries, aussi l'écart entre leurs moyennes.
         pair(`moyenne ${A.label}`, `moyenne ${B.label}`, total(A.data) / L.length, total(B.data) / L.length, '', pct, {}, dir);
-        add(`nombre de libellés où ${B.label} dépasse ${A.label}`, L.filter((_, i) => B.data[i] > A.data[i]).length, count);
-        add(`nombre de libellés où ${A.label} dépasse ${B.label}`, L.filter((_, i) => A.data[i] > B.data[i]).length, count);
+        add(() => `nombre de libellés où ${B.label} dépasse ${A.label}`, L.filter((_, i) => B.data[i] > A.data[i]).length, count);
+        add(() => `nombre de libellés où ${A.label} dépasse ${B.label}`, L.filter((_, i) => A.data[i] > B.data[i]).length, count);
       }
-    L.forEach((l, i) => add(`total ${l}`, series.reduce((x, s) => x + s.data[i], 0), { kinds: PLAIN, scalable: true, refs: [i], nature: 'total' }));
+    L.forEach((l, i) => {
+      if (filter.restrict && !filter.citedSet.has(i)) return;
+      add(() => `total ${l}`, series.reduce((x, s) => x + s.data[i], 0), { kinds: PLAIN, scalable: true, refs: [i], nature: 'total' });
+    });
   }
   add('nombre de catégories', L.length, count);
   add('nombre de séries', fd.datasets.length, count);
@@ -414,7 +471,8 @@ function show({ d, factor }, w) {
   let decimals = d.count ? 0 : w.kind === 'ratio' ? Math.max(2, w.decimals) : Math.max(0, w.decimals + Math.round(Math.log10(factor)));
   if (d.v && Number(Math.abs(d.v).toFixed(decimals)) === 0) decimals = 2;
   const num = fr(d.v, decimals);
-  return { num, text: `${d.name} = ${num}${w.kind === 'pct' ? ' %' : ''}` };
+  const label = typeof d.name === 'function' ? d.name() : d.name;
+  return { num, text: `${label} = ${num}${w.kind === 'pct' ? ' %' : ''}` };
 }
 
 /**
@@ -449,17 +507,21 @@ function nearest(values, w) {
  * @returns {{indices: number[], head: boolean}[]}
  */
 function namedLabels(t, labels, periodTokens) {
-  /** @type {Map<string, {name: string, indices: number[]}>} */
+  /** @type {Map<string, {name: string, indices: number[], head?: boolean}>} */
   const things = new Map();
   /** @type {Map<string, {name: string, indices: number[]}>} */
   const stems = new Map();
+  const tLower = t.toLowerCase();
   let rest = t;
+  let restLower = tLower;
   labels.forEach((l, i) => {
     if (typeof l !== 'string' || l.trim() === '') return;
     const name = norm(l).trim();
-    if (wordRe(name).test(t)) {
+    const nameLower = name.toLowerCase();
+    if (tLower.includes(nameLower) && wordRe(name).test(t)) {
       things.set(`l${i}`, { name, indices: [i] });
       rest = rest.replace(wordRe(name, 'g'), PLACEHOLDER);
+      restLower = rest.toLowerCase();
     }
     const stem = name.replace(periodTokens, '').replace(/\s+/g, ' ').trim();
     if (stem === name || !/\p{L}/u.test(stem)) return;
@@ -467,7 +529,11 @@ function namedLabels(t, labels, periodTokens) {
     if (!stems.has(key)) stems.set(key, { name: stem, indices: [] });
     /** @type {{indices: number[]}} */ (stems.get(key)).indices.push(i);
   });
-  for (const [key, g] of stems) if (g.indices.length >= 2 && wordRe(g.name).test(rest)) things.set(`g${key}`, g);
+  for (const [key, g] of stems) {
+    if (g.indices.length >= 2 && restLower.includes(g.name.toLowerCase()) && wordRe(g.name).test(rest)) {
+      things.set(`g${key}`, g);
+    }
+  }
 
   const names = labels.map(l => (typeof l === 'string' ? norm(l).trim() : ''));
   const words = names.map(n => n.split(/\s+/));
@@ -481,21 +547,38 @@ function namedLabels(t, labels, periodTokens) {
       return end.join(' ');
     });
     tails.forEach((tail, i) => {
-      const unique = tails.filter(x => x.toLowerCase() === tail.toLowerCase()).length === 1;
-      if (!things.has(`l${i}`) && unique && tail.length >= 3 && /\p{L}/u.test(tail) && wordRe(tail).test(rest)) things.set(`l${i}`, { name: tail, indices: [i] });
+      const tailLower = tail.toLowerCase();
+      if (things.has(`l${i}`) || tail.length < 3 || !restLower.includes(tailLower)) return;
+      const unique = tails.filter(x => x.toLowerCase() === tailLower).length === 1;
+      if (unique && /\p{L}/u.test(tail) && wordRe(tail).test(rest)) things.set(`l${i}`, { name: tail, indices: [i] });
     });
   }
   // Resserrage 5 : sujet abrégé en tête, par les premiers mots d'un seul libellé (deux au moins)
   // ou par le sigle de ses initiales (« Les SI » pour « Systèmes d information »).
-  const lead = t.replace(new RegExp(ARTICLE, 'iu'), '');
-  const headFound = [...things.values()].some(({ name }) => new RegExp(`${ARTICLE}${escapeRe(name)}(?![\\p{L}\\d])`, 'iu').test(t));
+  const lead = t.replace(ARTICLE_RE, '');
+  const leadLower = lead.toLowerCase();
+  /** @param {string} name */
+  const isAtHead = name =>
+    leadLower.startsWith(name.toLowerCase()) && new RegExp(`${ARTICLE}${escapeRe(name)}(?![\\p{L}\\d])`, 'iu').test(t);
+
+  let headFound = false;
+  for (const entry of things.values()) {
+    entry.head = isAtHead(entry.name);
+    if (entry.head) headFound = true;
+  }
   if (!headFound) {
     /** @param {number} i @param {number} k */
     const prefix = (i, k) => words[i].slice(0, k).join(' ').toLowerCase();
     const short = names.flatMap((_, i) => {
       for (let k = words[i].length - 1; k >= 2; k--) {
         const p = prefix(i, k);
-        if (new RegExp(`^${escapeRe(p)}(?![\\p{L}\\d])`, 'iu').test(lead) && names.filter((_, j) => words[j].length >= k && prefix(j, k) === p).length === 1) return [{ name: words[i].slice(0, k).join(' '), indices: [i] }];
+        if (
+          leadLower.startsWith(p) &&
+          new RegExp(`^${escapeRe(p)}(?![\\p{L}\\d])`, 'iu').test(lead) &&
+          names.filter((_, j) => words[j].length >= k && prefix(j, k) === p).length === 1
+        ) {
+          return [{ name: words[i].slice(0, k).join(' '), indices: [i], head: true }];
+        }
       }
       return [];
     });
@@ -504,11 +587,11 @@ function namedLabels(t, labels, periodTokens) {
     const initials = n => n.normalize('NFD').replace(/\p{M}/gu, '').split(/[\s'’-]+/).filter(x => x && !LIAISON_ACRONYM.test(x)).map(x => x[0].toUpperCase()).join('');
     const bySigle = sigle ? names.flatMap((n, i) => (n && initials(n) === sigle ? [i] : [])) : [];
     if (short.length === 1) things.set(`l${short[0].indices[0]}`, short[0]);
-    else if (bySigle.length === 1) things.set(`l${bySigle[0]}`, { name: sigle, indices: bySigle });
+    else if (bySigle.length === 1) things.set(`l${bySigle[0]}`, { name: sigle, indices: bySigle, head: isAtHead(sigle) });
   }
-  return [...things.values()].map(({ name, indices }) => ({
+  return [...things.values()].map(({ name, indices, head }) => ({
     indices,
-    head: new RegExp(`${ARTICLE}${escapeRe(name)}(?![\\p{L}\\d])`, 'iu').test(t)
+    head: head !== undefined ? head : isAtHead(name)
   }));
 }
 
@@ -539,18 +622,35 @@ function checkTitleNumbers({ title, subtitle, formattedData, templateId, family,
   // (« Le réseau gagne 12 points grâce à Lille »). Des libellés qui ne diffèrent que par une
   // période (« EBIT 2024 », « EBIT 2025 ») sont nommés ensemble par leur début (« l'EBIT »).
   const t = norm(title);
+  const tLower = t.toLowerCase();
   const named = namedLabels(t, Array.isArray(formattedData.labels) ? formattedData.labels : [], periodTokens);
   const subject = named.length === 1 && named[0].head;
   const restrict = named.length >= 2 || subject;
   const cited = new Set(named.flatMap(x => x.indices));
-  // Seuils : les autres nombres écrits, hors « N sur M » et « N fois ».
-  const thresholds = { values: [...new Set(written.filter(w => w.kind !== 'count' && w.kind !== 'ratio').map(w => w.value))], mean: /(?<!\p{L})moyen(?:ne)?s?(?!\p{L})/iu.test(t) };
-  const all = derivedValues(formattedData, templateId, family, sub, periodTokens, thresholds, named.length >= 2 ? [...cited] : []);
-  if (!all || !all.length) return null;
   // Série nommée seule (« en 2025 », « le réalisé ») : les calculs d'une autre série seule sont écartés.
-  const namedSeries = dsLabels.length > 1 ? dsLabels.flatMap(/** @param {any} l @param {number} k */ (l, k) => (typeof l === 'string' && l.trim() && wordRe(l).test(t) ? [k] : [])) : [];
+  const namedSeries =
+    dsLabels.length > 1
+      ? dsLabels.flatMap(/** @param {any} l @param {number} k */ (l, k) => {
+          if (typeof l !== 'string') return [];
+          const trimmed = norm(l).trim();
+          return trimmed && tLower.includes(trimmed.toLowerCase()) && wordRe(trimmed).test(t) ? [k] : [];
+        })
+      : [];
   // Une série de référence nommée seule (« son budget ») ne restreint rien (règle 4).
   const keep = namedSeries.length === 1 && !REFERENCE.test(dsLabels[namedSeries[0]]) ? namedSeries[0] : -1;
+  // Seuils : les autres nombres écrits, hors « N sur M » et « N fois ».
+  const thresholds = { values: [...new Set(written.filter(w => w.kind !== 'count' && w.kind !== 'ratio').map(w => w.value))], mean: /(?<!\p{L})moyen(?:ne)?s?(?!\p{L})/iu.test(t) };
+  const all = derivedValues(
+    formattedData,
+    templateId,
+    family,
+    sub,
+    periodTokens,
+    thresholds,
+    named.length >= 2 ? [...cited] : [],
+    { restrict, citedSet: cited, noNamed: named.length === 0, keep }
+  );
+  if (!all || !all.length) return null;
   const values = all.filter(
     d =>
       !(restrict && d.refs && !d.refs.every(i => cited.has(i))) &&

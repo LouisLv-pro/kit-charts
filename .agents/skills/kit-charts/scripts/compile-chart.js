@@ -12,33 +12,64 @@ const fs = require('fs');
 const path = require('path');
 const { validateChartSpec } = require('./validate-chart.js');
 const { applyFocus } = require('./focus.js');
+const {
+  THEMES_PATH,
+  STATS_PATH,
+  WORLD_ATLAS_PATH,
+  loadRegistry,
+  getTemplateEntry,
+  readPackageFileCached,
+  readTemplateSchema,
+  escapeHtml
+} = require('./shared.js');
 
-// Chemins de base du projet
-const ROOT_DIR = path.resolve(__dirname, '../../../..');
-const REGISTRY_PATH = path.join(ROOT_DIR, '.agents/skills/kit-charts/registry.json');
-const THEMES_PATH = path.join(ROOT_DIR, 'themes/theme-tokens.js');
-const STATS_PATH = path.join(ROOT_DIR, 'themes/stat-helpers.js');
-const WORLD_ATLAS_PATH = path.join(ROOT_DIR, 'themes/world-atlas.js');
-
-let WORLD_ATLAS_CODE = '';
-if (fs.existsSync(WORLD_ATLAS_PATH)) {
-  WORLD_ATLAS_CODE = fs.readFileSync(WORLD_ATLAS_PATH, 'utf8');
+// Chargement paresseux de world-atlas.js (106 Ko) : uniquement pour choropleth-map / bubble-map.
+let worldAtlasCodeCache = null;
+function getWorldAtlasCode() {
+  if (worldAtlasCodeCache === null) {
+    worldAtlasCodeCache = fs.existsSync(WORLD_ATLAS_PATH) ? readPackageFileCached(WORLD_ATLAS_PATH) : '';
+  }
+  return worldAtlasCodeCache;
 }
+
+// Identifiants DOM sûrs : lettre initiale puis alphanumérique, tiret ou underscore (anti-XSS).
+const SAFE_DOM_ID_RE = /^[A-Za-z][A-Za-z0-9_-]{0,127}$/;
+
+// Détection des templates qui consomment réellement stat-helpers.js (éviter d'embarquer 11 Ko partout).
+const STAT_HELPERS_USAGE_RE =
+  /\b(KitChartsStatHelpers|KCStatHelpers|statHelpers|quantile|studentT|ci95|checkCIOverlap|errorBarsPlugin|findModeGap|resolveThresholds)\b/;
+
+// Fonctions d'animation mortes dans theme-tokens.js (0 référence dans les templates), élaguées à l'inlining HTML.
+const DEAD_ANIMATION_SYMBOLS = [
+  'getStaggerDelay',
+  'animateStagedUpdate',
+  'kcPulsePlugin',
+  'attachPulseAlert',
+  'animateZoomDrilldown',
+  'computeEventSegmentation',
+  'createNarrativeScenePlayer',
+  'animateWithAnticipation',
+  'createAnimationTicker',
+  'animatePathDrawing',
+  'animateCountUp',
+  'animateFocusContext',
+  'animateBarChartRace',
+  'animatePanCamera',
+  'animateCrossTypeMorph',
+  'animateAxisRescale',
+  'animateMotionTrails',
+  'animateSeriesBuildup',
+  'initScrollytelling',
+  'animateCriticalDamping',
+  'kcDeltaFlashPlugin',
+  'attachDeltaFlash'
+];
+const DEAD_ANIMATION_USAGE_RE = new RegExp(`\\b(?:${DEAD_ANIMATION_SYMBOLS.join('|')})\\b`);
 
 // Plugins Chart.js non-core requis par template, injectés après chart.umd.min.js
 // pour éviter les canvas vides (erreur 'type not registered').
 // Source unique des URL épinglées : vendor-pins.js (alignée sur les previews).
 const { CHART_PLUGINS, VENDOR, parsePinnedUrl, readVendor } = require('./vendor-pins.js');
-
-/**
- * Charge le registre des templates
- */
-function loadRegistry() {
-  if (!fs.existsSync(REGISTRY_PATH)) {
-    throw new Error(`Registre introuvable : ${REGISTRY_PATH}`);
-  }
-  return JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));
-}
 
 /**
  * Charge le module de thèmes
@@ -51,14 +82,36 @@ function loadThemeModule() {
 }
 
 /**
- * Lit le contenu d'un fichier source
+ * Lit le contenu d'un fichier interne du paquet (mis en cache).
  */
 function readFileSafe(filePath) {
-  const abs = path.isAbsolute(filePath) ? filePath : path.join(ROOT_DIR, filePath);
-  if (!fs.existsSync(abs)) {
-    throw new Error(`Fichier introuvable : ${abs}`);
+  return readPackageFileCached(filePath);
+}
+
+/**
+ * Valide un identifiant DOM (containerId, canvasId, tableId) contre toute injection HTML/JS.
+ */
+function assertSafeDomId(id, fieldName) {
+  if (typeof id !== 'string' || !SAFE_DOM_ID_RE.test(id)) {
+    throw new Error(
+      `Identifiant DOM invalide pour ${fieldName} : "${String(id).slice(0, 60)}" (format attendu : /^[A-Za-z][A-Za-z0-9_-]{0,127}$/).`
+    );
   }
-  return fs.readFileSync(abs, 'utf8');
+  return id;
+}
+
+/**
+ * Valide et normalise la hauteur d'un graphique (nombre fini strictement positif).
+ */
+function resolvePositiveHeight(rawHeight) {
+  if (rawHeight === undefined || rawHeight === null || rawHeight === '') return 400;
+  const n = typeof rawHeight === 'number' ? rawHeight : Number(rawHeight);
+  if (!Number.isFinite(n) || n <= 0) {
+    throw new Error(
+      `Hauteur invalide (layout.height = ${JSON.stringify(rawHeight)}) : un nombre fini strictement positif est attendu.`
+    );
+  }
+  return n;
 }
 
 /**
@@ -152,25 +205,27 @@ function applySignedValences(data, templateId, metricPolarity) {
 
 /** Le schéma du template déclare-t-il formattedData.polarity ? */
 function schemaHasPolarity(templateEntry) {
-  if (!templateEntry.paths || !templateEntry.paths.schema) return false;
-  try {
-    const schema = JSON.parse(readFileSafe(templateEntry.paths.schema));
-    const props = (schema.properties && schema.properties.formattedData && schema.properties.formattedData.properties) || schema.properties || {};
-    return Object.prototype.hasOwnProperty.call(props, 'polarity');
-  } catch (e) {
-    return false;
-  }
+  const schema = readTemplateSchema(templateEntry);
+  if (!schema) return false;
+  const props =
+    (schema.properties && schema.properties.formattedData && schema.properties.formattedData.properties) ||
+    schema.properties ||
+    {};
+  return Object.prototype.hasOwnProperty.call(props, 'polarity');
 }
 
 /**
  * Prépare un graphique : validation, fragment DOM et script d'initialisation.
  * Partagé par la page à un graphique (compileChart) et la page à plusieurs (compilePage).
  *
- * @param {Object} rawSpec - Spécification dataviz
- * @param {Object} [options={}] - { strict, theme (impose le thème, pages multi-graphiques) }
+ * @param {Object} userSpec - Spécification dataviz
+ * @param {Object} [options={}] - { strict, theme, skipValidation, validationReport }
  * @returns {Object} parties du graphique
  */
 function prepareChart(userSpec, options = {}) {
+  if (!userSpec || typeof userSpec !== 'object' || Array.isArray(userSpec)) {
+    throw new Error('Spécification invalide : objet JSON attendu.');
+  }
   const registry = loadRegistry();
   const themeModule = loadThemeModule();
 
@@ -180,7 +235,7 @@ function prepareChart(userSpec, options = {}) {
     throw new Error('Spécification invalide : aucun "targetTemplateId" spécifié.');
   }
 
-  const templateEntry = registry.templates ? registry.templates.find(t => t.id === templateId) : null;
+  const templateEntry = getTemplateEntry(templateId);
   if (!templateEntry) {
     throw new Error(`Template "${templateId}" non trouvé dans le registre officiel (${registry.templates?.length || 0} templates).`);
   }
@@ -208,28 +263,36 @@ function prepareChart(userSpec, options = {}) {
   const themeName = options.theme || rawSpec.colorStrategy?.themeName || rawSpec.theme || themeModule.DEFAULT_THEME || 'colorbrewer-accessible';
   const tokens = themeModule.getThemeTokens ? themeModule.getThemeTokens(themeName) : {};
 
-  // Validation de la spec
-  const validationReport = validateChartSpec(rawSpec, { strict: options.strict });
+  // Validation de la spec (sautée uniquement si l'appelant a déjà validé la spec)
+  const validationReport = options.skipValidation
+    ? (options.validationReport || { valid: true, errors: [], warnings: [], errorsCount: 0, warningsCount: 0, summary: '' })
+    : validateChartSpec(rawSpec, { strict: options.strict });
   if (options.strict && !validationReport.valid) {
     throw new Error(`Échec de validation de la spec dataviz${options.label ? ` (${options.label})` : ''} :\n${validationReport.errors.map(e => ` - [${e.ruleId}] ${e.message}${e.suggestion ? `\n   Correctif : ${e.suggestion}` : ''}`).join('\n')}`);
   }
 
-  // Chargement des fichiers du triplet
+  // Chargement des fichiers du triplet (mis en cache)
   const htmlTemplateContent = readFileSafe(templateEntry.paths.html);
   const jsTemplateContent = readFileSafe(templateEntry.paths.js);
 
-  // Détermination des métadonnées de layout
+  // Détermination des métadonnées de layout (hauteur et identifiants DOM validés anti-XSS)
   const layout = rawSpec.layout || {};
   const title = layout.title || rawSpec.title || templateEntry.name;
   const subtitle = layout.subtitle || rawSpec.subtitle || templateEntry.description;
-  const height = layout.height || rawSpec.height || 400;
+  const height = resolvePositiveHeight(layout.height !== undefined ? layout.height : rawSpec.height);
   const footnote = layout.footnote || rawSpec.footnote || '';
 
   // IDs uniques pour le DOM, reproductibles : spec de l'utilisateur et place dans la page
   const fingerprint = specFingerprint(userSpec);
   const index = options.index || 0;
-  const containerId = layout.containerId || generateId(`kc-container-${templateId}`, fingerprint, index);
-  const canvasId = layout.canvasId || generateId(`kc-canvas-${templateId}`, fingerprint, index);
+  const containerId = assertSafeDomId(
+    layout.containerId !== undefined ? layout.containerId : generateId(`kc-container-${templateId}`, fingerprint, index),
+    'layout.containerId'
+  );
+  const canvasId = assertSafeDomId(
+    layout.canvasId !== undefined ? layout.canvasId : generateId(`kc-canvas-${templateId}`, fingerprint, index),
+    'layout.canvasId'
+  );
 
   // Données formatées ou données brutes
   const chartData = rawSpec.formattedData || rawSpec.data || null;
@@ -249,11 +312,11 @@ function prepareChart(userSpec, options = {}) {
     ? htmlTemplateContent
     : htmlTemplateContent.replace(/[ \t]*<p class="kit-charts-footnote"[^>]*>\{\{FOOTNOTE\}\}<\/p>\r?\n?/g, '');
   let domFragment = htmlSource
-    .replace(/\{\{CONTAINER_ID\}\}/g, containerId)
-    .replace(/\{\{CANVAS_ID\}\}/g, canvasId)
+    .replace(/\{\{CONTAINER_ID\}\}/g, escapeHtml(containerId))
+    .replace(/\{\{CANVAS_ID\}\}/g, escapeHtml(canvasId))
     .replace(/\{\{TITLE\}\}/g, escapeHtml(title))
     .replace(/\{\{SUBTITLE\}\}/g, escapeHtml(subtitle))
-    .replace(/\{\{HEIGHT\}\}/g, String(height))
+    .replace(/\{\{HEIGHT\}\}/g, escapeHtml(String(height)))
     .replace(/\{\{FOOTNOTE\}\}/g, escapeHtml(footnote));
 
   // Cartes KPI : renderCard() dessine la carte complète ; layout.footnote (et layout.title) y sont
@@ -266,7 +329,7 @@ function prepareChart(userSpec, options = {}) {
     if (renderData.title === undefined && layout.title) renderData.title = layout.title;
     if (renderData.footnote === undefined && footnote) renderData.footnote = footnote;
   }
-  // Les JSON sérialisés dans <script> ont leurs < en < : aucune donnée ne peut fermer le bloc.
+  // Les JSON sérialisés dans <script> ont leurs < en \u003c : aucune donnée ne peut fermer le bloc.
 
   // Construction du script d'initialisation
   const serializedData = renderData ? scriptJson(renderData) : 'null';
@@ -277,7 +340,10 @@ function prepareChart(userSpec, options = {}) {
   // leur propre carte dans le conteneur (renderCard, comme les previews), le reste sur le canvas.
   const isTable = htmlTemplateContent.includes('{{TABLE_ID}}');
   // Ids fixés par l'appelant (diaporama) : HTML identique d'une compilation à l'autre.
-  const tableId = layout.containerId ? `${containerId}-table` : generateId(`kc-table-${templateId}`, fingerprint, index);
+  const tableId = assertSafeDomId(
+    layout.containerId ? `${containerId}-table` : generateId(`kc-table-${templateId}`, fingerprint, index),
+    'tableId'
+  );
 
   // Échelle commune (comparaison d'un diaporama) : maximum imposé à l'axe de valeur après
   // création, sans toucher au template. Le minimum reste celui du template (0, Y=0).
@@ -294,13 +360,19 @@ function prepareChart(userSpec, options = {}) {
     }`
     : '';
   const renderTargetId = isTable ? tableId : canvasId;
-  domFragment = domFragment.replace(/\{\{TABLE_ID\}\}/g, tableId);
+  domFragment = domFragment.replace(/\{\{TABLE_ID\}\}/g, escapeHtml(tableId));
+
+  const jsContainerId = scriptJson(containerId);
+  const jsCanvasId = scriptJson(canvasId);
+  const jsTemplateId = scriptJson(templateId);
+  const jsRenderTargetId = scriptJson(renderTargetId);
+  const jsChartGlobalKey = scriptJson(`chart_${templateId.replace(/[^a-zA-Z0-9]/g, '_')}`);
 
   // Statut de rendu posé sur le conteneur, lu par test/render-check.js et `kit-charts check` :
   // data-kc-render = ok | invalid | error, data-kc-error = raison.
   const initScriptContent = `
 (function() {
-  const container = document.getElementById('${containerId}');
+  const container = document.getElementById(${jsContainerId});
   function setStatus(status, reason) {
     if (!container) return;
     container.setAttribute('data-kc-render', status);
@@ -310,8 +382,8 @@ function prepareChart(userSpec, options = {}) {
     const customData = ${serializedData};
     const themeName = ${serializedTheme};
     const options = ${serializedOptions};
-    const canvas = document.getElementById('${canvasId}');
-    const mod = (typeof KitCharts !== 'undefined' && KitCharts['${templateId}']) || null;
+    const canvas = document.getElementById(${jsCanvasId});
+    const mod = (typeof KitCharts !== 'undefined' && KitCharts[${jsTemplateId}]) || null;
 
     if (container && typeof KitChartsTheme !== 'undefined' && KitChartsTheme.applyThemeToContainer) {
       KitChartsTheme.applyThemeToContainer(container, themeName);
@@ -319,15 +391,15 @@ function prepareChart(userSpec, options = {}) {
 
     let result = null;
     if (mod && typeof mod.renderCard === 'function') {
-      result = mod.renderCard('${containerId}', customData, themeName);
+      result = mod.renderCard(${jsContainerId}, customData, themeName);
     } else if (mod && typeof mod.createChart === 'function') {
-      result = mod.createChart('${renderTargetId}', customData, themeName, options);
+      result = mod.createChart(${jsRenderTargetId}, customData, themeName, options);
     } else if (typeof createChart === 'function') {
-      result = createChart('${renderTargetId}', customData, themeName, options);
+      result = createChart(${jsRenderTargetId}, customData, themeName, options);
     } else {
-      throw new Error('module du template ${templateId} introuvable');
+      throw new Error('module du template ' + ${jsTemplateId} + ' introuvable');
     }
-    window['chart_${templateId.replace(/[^a-zA-Z0-9]/g, '_')}'] = result;${valueAxisScript}
+    window[${jsChartGlobalKey}] = result;${valueAxisScript}
 
     const earlyErrors = window.__kcErrors || [];
     const invalid = container && container.querySelector('[data-kc-invalid]');
@@ -336,7 +408,7 @@ function prepareChart(userSpec, options = {}) {
     } else if (invalid) {
       setStatus('invalid', invalid.getAttribute('data-kc-invalid'));
     } else {
-      const host = document.getElementById('${renderTargetId}');
+      const host = document.getElementById(${jsRenderTargetId});
       const chartOk = canvas && typeof Chart !== 'undefined' && Chart.getChart && Chart.getChart(canvas);
       const domOk = host && host.tagName !== 'CANVAS' && host.children.length > 0;
       const cardOk = mod && typeof mod.renderCard === 'function' && container && container.children.length > 0;
@@ -350,7 +422,7 @@ function prepareChart(userSpec, options = {}) {
     }
   } catch (err) {
     setStatus('error', err && err.message ? err.message : err);
-    console.error('[kit-charts] Erreur lors de l\\'initialisation du graphique ${templateId}:', err);
+    console.error('[kit-charts] Erreur lors de l\\'initialisation du graphique ' + ${jsTemplateId} + ':', err);
   }
 })();
   `.trim();
@@ -366,7 +438,8 @@ function prepareChart(userSpec, options = {}) {
     initScriptContent,
     jsTemplateContent,
     plugins: CHART_PLUGINS[templateId] || [],
-    needsAtlas: templateId === 'choropleth-map' || templateId === 'bubble-map'
+    needsAtlas: templateId === 'choropleth-map' || templateId === 'bubble-map',
+    needsStatHelpers: STAT_HELPERS_USAGE_RE.test(jsTemplateContent)
   };
 }
 
@@ -398,6 +471,231 @@ function vendorScriptTag(url, offline) {
   return `  <!-- ${parsePinnedUrl(url).pkg}@${parsePinnedUrl(url).version} (copie locale vérifiée) -->\n  <script>\n${readVendor(url).replace(/<\/script/gi, '<\\/script')}\n  </script>`;
 }
 
+const REGEX_PREV_KEYWORDS = new Set([
+  'return',
+  'case',
+  'in',
+  'of',
+  'typeof',
+  'void',
+  'delete',
+  'throw',
+  'new',
+  'else',
+  'do',
+  'yield',
+  'await'
+]);
+
+/** Indique si un `/` à la position `pos` ouvre un littéral regex plutôt qu'une division. */
+function isRegexStart(code, pos) {
+  let j = pos - 1;
+  while (j >= 0 && /\s/.test(code[j])) j--;
+  if (j < 0) return true;
+  const ch = code[j];
+  if (ch === ')' || ch === ']') return false;
+  if (/[A-Za-z0-9_$]/.test(ch)) {
+    let k = j;
+    while (k >= 0 && /[A-Za-z0-9_$]/.test(code[k])) k--;
+    const word = code.slice(k + 1, j + 1);
+    return REGEX_PREV_KEYWORDS.has(word);
+  }
+  return true;
+}
+
+/** Trouve l'accolade fermante `}` correspondant à `{` en `openIdx` (hors chaînes/commentaires/regex). */
+function findBalancedBraceEnd(code, openIdx) {
+  let depth = 0;
+  const n = code.length;
+  for (let i = openIdx; i < n; i++) {
+    const ch = code[i];
+    if (ch === "'" || ch === '"' || ch === '`') {
+      const q = ch;
+      i++;
+      while (i < n && code[i] !== q) {
+        if (code[i] === '\\') i++;
+        i++;
+      }
+      continue;
+    }
+    if (ch === '/' && code[i + 1] === '/') {
+      i += 2;
+      while (i < n && code[i] !== '\n') i++;
+      continue;
+    }
+    if (ch === '/' && code[i + 1] === '*') {
+      i += 2;
+      while (i < n && !(code[i] === '*' && code[i + 1] === '/')) i++;
+      i++;
+      continue;
+    }
+    if (ch === '/' && isRegexStart(code, i)) {
+      i++;
+      let inClass = false;
+      while (i < n && (inClass || code[i] !== '/')) {
+        if (code[i] === '\\') i++;
+        else if (code[i] === '[') inClass = true;
+        else if (code[i] === ']') inClass = false;
+        i++;
+      }
+      continue;
+    }
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/** Supprime les commentaires JS et lignes/indentations superflues en préservant chaînes et regex. */
+function stripJsCommentsAndWhitespace(code) {
+  let out = '';
+  const n = code.length;
+  for (let i = 0; i < n; i++) {
+    const ch = code[i];
+    if (ch === "'" || ch === '"' || ch === '`') {
+      const q = ch;
+      out += ch;
+      i++;
+      while (i < n) {
+        out += code[i];
+        if (code[i] === '\\' && i + 1 < n) {
+          out += code[++i];
+        } else if (code[i] === q) {
+          break;
+        }
+        i++;
+      }
+      continue;
+    }
+    if (ch === '/' && code[i + 1] === '/') {
+      i += 2;
+      while (i < n && code[i] !== '\n') i++;
+      if (i < n && code[i] === '\n') out += '\n';
+      continue;
+    }
+    if (ch === '/' && code[i + 1] === '*') {
+      i += 2;
+      while (i < n && !(code[i] === '*' && code[i + 1] === '/')) i++;
+      i++;
+      out += ' ';
+      continue;
+    }
+    if (ch === '/' && isRegexStart(code, i)) {
+      out += ch;
+      i++;
+      let inClass = false;
+      while (i < n) {
+        out += code[i];
+        if (code[i] === '\\' && i + 1 < n) {
+          out += code[++i];
+        } else if (code[i] === '[') {
+          inClass = true;
+        } else if (code[i] === ']') {
+          inClass = false;
+        } else if (!inClass && code[i] === '/') {
+          break;
+        }
+        i++;
+      }
+      continue;
+    }
+    out += ch;
+  }
+  return out
+    .split('\n')
+    .map(l => l.trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+/** Supprime une déclaration top-level (`function name(...) { ... }` ou `const name = { ... };`). */
+function stripTopLevelDecl(code, headerRe) {
+  const m = headerRe.exec(code);
+  if (!m) return code;
+  const braceIdx = code.indexOf('{', m.index + m[0].length - 1);
+  if (braceIdx < 0) return code;
+  const endBrace = findBalancedBraceEnd(code, braceIdx);
+  if (endBrace < 0) return code;
+  let end = endBrace + 1;
+  while (end < code.length && (code[end] === ';' || code[end] === ' ' || code[end] === '\t')) end++;
+  if (code[end] === '\r') end++;
+  if (code[end] === '\n') end++;
+  return code.slice(0, m.index) + code.slice(end);
+}
+
+const slimThemeCache = new Map();
+
+/**
+ * Allège `themes/theme-tokens.js` pour l'inlining dans une page HTML autonome :
+ * - ne conserve que le thème actif dans `THEMES` (et `DEFAULT_THEME`)
+ * - élague les 22 fonctions d'animation mortes si aucun graphique de la page ne les référence
+ * - supprime le bloc `module.exports` (inutile dans le navigateur) ainsi que commentaires et blancs.
+ * Validé par `new Function(...)` et mis en cache par `(thème, gardeAnimations)`.
+ */
+function slimThemeTokensForPage(activeThemeName, keepAnimations = false) {
+  const themeModule = loadThemeModule();
+  const resolved = themeModule.getThemeTokens ? themeModule.getThemeTokens(activeThemeName) : null;
+  const canonicalTheme =
+    (resolved && resolved.name && themeModule.THEMES && themeModule.THEMES[resolved.name] && resolved.name) ||
+    (themeModule.THEMES && themeModule.THEMES[activeThemeName] && activeThemeName) ||
+    themeModule.DEFAULT_THEME ||
+    'colorbrewer-accessible';
+  const cacheKey = `${canonicalTheme}|${keepAnimations ? '1' : '0'}`;
+  const cached = slimThemeCache.get(cacheKey);
+  if (cached !== undefined) return cached;
+
+  const rawSource = readFileSafe('themes/theme-tokens.js');
+  let code = rawSource;
+  try {
+    // 1. Filtrer THEMES au seul thème actif (conserve window.KitChartsTheme.THEMES[canonicalTheme])
+    const activeThemeObj = themeModule.THEMES && themeModule.THEMES[canonicalTheme];
+    if (activeThemeObj) {
+      const themesMatch = /const\s+THEMES\s*=\s*\{/.exec(code);
+      if (themesMatch) {
+        const openIdx = code.indexOf('{', themesMatch.index);
+        const endIdx = findBalancedBraceEnd(code, openIdx);
+        if (endIdx > openIdx) {
+          const singleThemesJson = JSON.stringify({ [canonicalTheme]: activeThemeObj })
+            .replace(/</g, '\\u003c')
+            .replace(/>/g, '\\u003e');
+          code = code.slice(0, openIdx) + singleThemesJson + code.slice(endIdx + 1);
+          code = code.replace(
+            /const\s+DEFAULT_THEME\s*=\s*['"][^'"]+['"]\s*;/,
+            `const DEFAULT_THEME = ${JSON.stringify(canonicalTheme)};`
+          );
+        }
+      }
+    }
+
+    // 2. Supprimer le bloc CommonJS `if (typeof module !== 'undefined' && module.exports) { ... }`
+    code = stripTopLevelDecl(code, /if\s*\(\s*typeof\s+module\s*!==\s*['"]undefined['"]\s*&&\s*module\.exports\s*\)\s*\{/);
+
+    // 3. Élaguer les fonctions d'animation mortes si aucun template de la page ne les appelle
+    if (!keepAnimations) {
+      for (const sym of DEAD_ANIMATION_SYMBOLS) {
+        code = stripTopLevelDecl(code, new RegExp(`(^|\\n)function\\s+${sym}\\s*\\([^)]*\\)\\s*\\{`));
+        code = stripTopLevelDecl(code, new RegExp(`(^|\\n)(?:const|let|var)\\s+${sym}\\s*=\\s*\\{`));
+        code = code.replace(new RegExp(`^[ \\t]*${sym},?[ \\t]*\\r?\\n`, 'gm'), '');
+        code = code.replace(new RegExp(`^[ \\t]*window\\.${sym}\\s*=\\s*${sym};[ \\t]*\\r?\\n`, 'gm'), '');
+      }
+    }
+
+    // 4. Supprimer commentaires et lignes/indentations vides
+    code = stripJsCommentsAndWhitespace(code).replace(/<\/script/gi, '<\\/script');
+
+    // 5. Validation syntaxique stricte (filet de sécurité absolu)
+    new Function(code);
+  } catch (e) {
+    code = rawSource.replace(/<\/script/gi, '<\\/script');
+  }
+
+  slimThemeCache.set(cacheKey, code);
+  return code;
+}
+
 /**
  * Assemble une page HTML autonome autour d'un ou plusieurs graphiques préparés.
  * Moteur de thèmes, fonctions statistiques et code de chaque template ne sont inclus qu'une fois.
@@ -411,8 +709,13 @@ function vendorScriptTag(url, offline) {
  */
 function assemblePage({ title, tokens, charts, bodyHtml, offline, maxWidth, extraCss, shell, extraScripts, afterInit, ready }) {
   const deckShell = shell === 'diaporama';
-  const themeTokensContent = readFileSafe('themes/theme-tokens.js');
-  const statHelpersContent = fs.existsSync(STATS_PATH) ? readFileSafe('themes/stat-helpers.js') : '';
+  const activeThemeName = (tokens && tokens.name) || (charts[0] && charts[0].themeName) || 'colorbrewer-accessible';
+  const keepAnimations =
+    charts.some(c => DEAD_ANIMATION_USAGE_RE.test(c.jsTemplateContent || '')) ||
+    (extraScripts || []).some(s => DEAD_ANIMATION_USAGE_RE.test(String(s || '')));
+  const themeTokensContent = slimThemeTokensForPage(activeThemeName, keepAnimations);
+  const needsStatHelpers = charts.some(c => c.needsStatHelpers);
+  const statHelpersContent = needsStatHelpers && fs.existsSync(STATS_PATH) ? readFileSafe('themes/stat-helpers.js') : '';
 
   // Hors ligne : pas de Google Fonts, la pile de polices du thème se replie sur les polices système.
   const googleFontsLink = tokens.googleFontsUrl && !offline
@@ -431,7 +734,7 @@ function assemblePage({ title, tokens, charts, bodyHtml, offline, maxWidth, extr
     seen.add(c.templateId);
     templateScripts.push(`  <!-- Logique Spécifique du Template : ${c.templateId} -->\n  <script>\n${c.jsTemplateContent}\n  </script>`);
   });
-  const needsAtlas = charts.some(c => c.needsAtlas) && WORLD_ATLAS_CODE;
+  const worldAtlasCode = charts.some(c => c.needsAtlas) ? getWorldAtlasCode() : '';
   const initScripts = charts.map(c => c.initScriptContent).join('\n');
   const initBody = `${initScripts}${afterInit ? `\n      ${afterInit}` : ''}`;
   const inlineScript = code => `  <script>\n${String(code).replace(/<\/script/gi, '<\\/script')}\n  </script>`;
@@ -507,26 +810,23 @@ function assemblePage({ title, tokens, charts, bodyHtml, offline, maxWidth, extr
   <!-- Dépendances Chart.js UMD Officielles -->
 ${vendorScriptTag(VENDOR['chart.js'], offline)}
   <!-- Plugins Chart.js non-core requis (contrôleurs treemap / matrix / sankey / candlestick) -->
-${chartPluginTags}
+${chartPluginTags}${statHelpersContent ? `
 
-  <!-- Fonctions Statistiques kit-charts : chargées AVANT le moteur de thèmes, qui les
-       lit via window.KitChartsStatHelpers. Isolées dans une IIFE : les deux fichiers
-       déclarent des const globales homonymes (errorBarsPlugin), ce qui faisait
-       échouer le second script (SyntaxError) et privait les templates des helpers. -->
+  <!-- Fonctions Statistiques kit-charts (chargées uniquement pour les templates consommateurs) -->
   <script>
 (function () {
 ${statHelpersContent}
 })();
-  </script>
+  </script>` : ''}
 
   <!-- Moteur de Thèmes kit-charts -->
   <script>
 ${themeTokensContent}
   </script>
-${needsAtlas ? `
+${worldAtlasCode ? `
   <!-- Données Cartographiques World Atlas 110m -->
   <script>
-${WORLD_ATLAS_CODE}
+${worldAtlasCode}
   </script>` : ''}
 
 ${templateScripts.join('\n')}${extraScriptTags ? `\n${extraScriptTags}` : ''}
@@ -664,9 +964,10 @@ function validatePageSpec(pageSpec) {
     warnings.push({ ruleId: 'PAGE_MISSING_TITLE', message: 'La page n\'a pas de titre (layout.title).', suggestion: 'Un titre de page qui énonce le message d\'ensemble.' });
   }
   const reports = charts.map((spec, i) => {
+    const idLabel = spec && typeof spec === 'object' ? (spec.targetTemplateId || '?') : '?';
     const r = validateChartSpec(spec);
-    r.errors.forEach(e => errors.push(Object.assign({}, e, { message: `charts[${i}] (${spec.targetTemplateId || '?'}) : ${e.message}` })));
-    r.warnings.forEach(w => warnings.push(Object.assign({}, w, { message: `charts[${i}] (${spec.targetTemplateId || '?'}) : ${w.message}` })));
+    r.errors.forEach(e => errors.push(Object.assign({}, e, { message: `charts[${i}] (${idLabel}) : ${e.message}` })));
+    r.warnings.forEach(w => warnings.push(Object.assign({}, w, { message: `charts[${i}] (${idLabel}) : ${w.message}` })));
     return r;
   });
   const valid = errors.length === 0;
@@ -693,7 +994,14 @@ function validatePageSpec(pageSpec) {
  */
 function compilePage(pageSpec, options = {}) {
   const themeModule = loadThemeModule();
-  const themeName = pageSpec.colorStrategy?.themeName || pageSpec.charts?.find(c => c.colorStrategy?.themeName)?.colorStrategy.themeName || themeModule.DEFAULT_THEME || 'colorbrewer-accessible';
+  const firstThemed = Array.isArray(pageSpec.charts)
+    ? pageSpec.charts.find(c => c && typeof c === 'object' && c.colorStrategy?.themeName)
+    : null;
+  const themeName =
+    pageSpec.colorStrategy?.themeName ||
+    firstThemed?.colorStrategy.themeName ||
+    themeModule.DEFAULT_THEME ||
+    'colorbrewer-accessible';
   const tokens = themeModule.getThemeTokens(themeName);
   const validationReport = validatePageSpec(pageSpec);
   if (options.strict && !validationReport.valid) {
@@ -701,7 +1009,16 @@ function compilePage(pageSpec, options = {}) {
   }
 
   const layout = pageSpec.layout || {};
-  const charts = pageSpec.charts.map((spec, i) => prepareChart(spec, { strict: false, theme: themeName, label: `charts[${i}]`, index: i }));
+  const charts = (Array.isArray(pageSpec.charts) ? pageSpec.charts : []).map((spec, i) =>
+    prepareChart(spec, {
+      strict: false,
+      theme: themeName,
+      label: `charts[${i}]`,
+      index: i,
+      skipValidation: true,
+      validationReport: validationReport.charts[i]
+    })
+  );
   const columns = Math.min(Math.max(parseInt(layout.columns, 10) || (charts.length >= 2 ? 2 : 1), 1), MAX_PAGE_COLUMNS);
   const cells = charts.map((c, i) => {
     const span = Math.min(Math.max(parseInt(pageSpec.charts[i].layout?.span, 10) || 1, 1), columns);
@@ -773,19 +1090,6 @@ const LS = String.fromCharCode(0x2028);
 const LINE_SEPARATORS = new RegExp(`[${LS}${String.fromCharCode(0x2029)}]`, 'g');
 
 /**
- * Échappe les caractères HTML dangereux
- */
-function escapeHtml(str) {
-  if (typeof str !== 'string') return String(str ?? '');
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
-/**
  * Parse les arguments CLI
  */
 function parseCliArgs(args) {
@@ -837,39 +1141,37 @@ function parseCliArgs(args) {
   return parsed;
 }
 
-// Interface CLI
-if (require.main === module) {
-  const cliArgs = parseCliArgs(process.argv.slice(2));
+/**
+ * Point d'entrée CLI réutilisable in-process (retourne le code de sortie sans appeler process.exit).
+ * @param {string[]} [args=process.argv.slice(2)]
+ * @returns {number}
+ */
+function runCli(args = process.argv.slice(2)) {
+  const cliArgs = parseCliArgs(args);
 
   if (cliArgs.help) {
-    console.log(`
-🚀 Compilateur Déterministe kit-charts (compile-chart.js)
+    console.log(`Compilateur Déterministe kit-charts (compile-chart.js)
 
 Usage:
   node compile-chart.js <dataviz-spec.json> [options]
   node compile-chart.js --template <templateId> --data <data.json> [options]
 
 Options:
-  --spec, -s <path>       Chemin vers le fichier de spécification dataviz-spec.json
-  --template, -t <id>     ID du template à compiler (ex: bar-chart-vertical, kpi-standard)
+  --spec, -s <path>       Chemin vers dataviz-spec.json
+  --template, -t <id>     ID du template (ex: bar-chart-vertical, kpi-standard)
   --data, -d <path|json>  Données JSON ou chemin vers un fichier JSON
-  --theme <name>          Nom du thème (default: colorbrewer-accessible)
-  --polarity <polarity>   Polarité métier (HIGHER_IS_BETTER, LOWER_IS_BETTER, TARGET_BASED)
+  --theme <name>          Nom du thème (défaut: colorbrewer-accessible)
+  --polarity <polarity>   HIGHER_IS_BETTER | LOWER_IS_BETTER | TARGET_BASED | NEUTRAL_CATEGORICAL
   --title <title>         Titre du graphique
   --subtitle <subtitle>   Sous-titre explicatif
-  --output, -o <path>     Chemin du fichier HTML/snippet généré en sortie
-  --format <html|snippet> Format de sortie (html complet ou snippet, default: html)
-  --offline               Inclut Chart.js et ses plugins dans la page (copies locales vérifiées) : s'ouvre sans réseau
-  --strict                Bloquer la génération en cas d'erreur bloquante (défaut en CLI)
-  --force                 Générer malgré les erreurs bloquantes (debug uniquement, sortie non conforme)
-  --json                  Afficher le résultat au format JSON sur stdout
-  --help, -h              Afficher cette aide
-
-Exemples:
-  node compile-chart.js dataviz-spec.json -o output/my-chart.html
-  node compile-chart.js -t bar-chart-vertical -d data.json --theme nord-cognitive-dark -o output/chart.html
-`);
-    process.exit(0);
+  --output, -o <path>     Chemin du fichier HTML/snippet généré
+  --format <html|snippet> Format de sortie (défaut: html)
+  --offline               Inclut Chart.js et plugins vérifiés localement
+  --strict                Bloquer si erreur de validation (défaut en CLI)
+  --force                 Générer malgré les erreurs bloquantes (debug)
+  --json                  Sortie JSON sur stdout
+  --help, -h              Afficher cette aide`);
+    return 0;
   }
 
   try {
@@ -879,7 +1181,7 @@ Exemples:
       const absSpec = path.isAbsolute(cliArgs.specFile) ? cliArgs.specFile : path.resolve(process.cwd(), cliArgs.specFile);
       if (!fs.existsSync(absSpec)) {
         console.error(`Erreur: Fichier de spécification non trouvé: "${absSpec}"`);
-        process.exit(1);
+        return 1;
       }
       spec = JSON.parse(fs.readFileSync(absSpec, 'utf8'));
     }
@@ -928,28 +1230,28 @@ Exemples:
         stats: result.stats
       }, null, 2));
     } else {
-      console.log('======================================================================');
-      console.log(result.validationReport.valid
-        ? ' ✨ COMPILATION DATAVIZ RÉUSSIE — KIT-CHARTS'
-        : ' ⚠️ COMPILATION FORCÉE (--force) : SORTIE NON CONFORME');
-      console.log('======================================================================');
-      console.log(` 🎯 Template      : ${result.templateId}`);
-      console.log(` 🎨 Thème         : ${result.themeName}`);
-      console.log(` 📁 Fichier généré : ${result.outputPath}`);
-      console.log(` 📏 Taille HTML   : ${result.stats.htmlLength} octets`);
-      console.log(` 🚦 Validation    : ${result.validationReport.summary}`);
-      console.log('======================================================================');
+      const status = result.validationReport.valid
+        ? 'OK'
+        : 'FORCÉ (--force) : sortie non conforme';
+      console.log(`${status} ${result.outputPath} (${result.stats.htmlLength} o)`);
+      console.log(`template : ${result.templateId} ; thème : ${result.themeName}`);
+      console.log(`validation : ${result.validationReport.summary}`);
     }
 
-    process.exit(result.validationReport.valid ? 0 : 1);
+    return result.validationReport.valid ? 0 : 1;
   } catch (err) {
     if (cliArgs.options && cliArgs.options.json) {
       console.error(JSON.stringify({ success: false, error: err.message }, null, 2));
     } else {
-      console.error(`\n❌ Erreur de compilation : ${err.message}\n`);
+      console.error(`Erreur de compilation : ${err.message}`);
     }
-    process.exit(1);
+    return 1;
   }
+}
+
+// Interface CLI
+if (require.main === module) {
+  process.exit(runCli(process.argv.slice(2)));
 }
 
 module.exports = {
@@ -961,8 +1263,11 @@ module.exports = {
   validatePageSpec,
   prepareChart,
   assemblePage,
+  slimThemeTokensForPage,
+  SAFE_DOM_ID_RE,
   themeCssVars,
   escapeHtml,
   loadRegistry,
-  loadThemeModule
+  loadThemeModule,
+  runCli
 };

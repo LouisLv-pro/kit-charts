@@ -104,6 +104,7 @@ const VENDOR_SHA384 = {
 };
 
 const VENDOR_DIR = path.resolve(__dirname, '../../../..', 'vendor');
+const vendorCache = new Map();
 
 /** Chemin local d'une URL épinglée : vendor/<paquet>@<version>/<fichier>. */
 function vendorLocalPath(url) {
@@ -114,6 +115,8 @@ function vendorLocalPath(url) {
 
 /**
  * Contenu local vérifié d'une dépendance épinglée.
+ * Mis en cache (contenu + SHA-384 calculé, invalidé si mtime/size change) tout en vérifiant
+ * systématiquement l'empreinte attendue dans VENDOR_SHA384[url].
  * @param {string} url - URL de VENDOR
  * @returns {string}
  */
@@ -122,13 +125,23 @@ function readVendor(url) {
   if (!fs.existsSync(file)) {
     throw new Error(`Copie locale absente : ${path.relative(process.cwd(), file)}. Lancer : node .agents/skills/kit-charts/scripts/vendor-fetch.js`);
   }
-  const buf = fs.readFileSync(file);
+  const stat = fs.statSync(file);
+  let entry = vendorCache.get(file);
+  if (!entry || entry.mtimeMs !== stat.mtimeMs || entry.size !== stat.size) {
+    const buf = fs.readFileSync(file);
+    entry = {
+      mtimeMs: stat.mtimeMs,
+      size: stat.size,
+      sha384: crypto.createHash('sha384').update(buf).digest('base64'),
+      content: buf.toString('utf8')
+    };
+    vendorCache.set(file, entry);
+  }
   const expected = VENDOR_SHA384[url];
-  const actual = crypto.createHash('sha384').update(buf).digest('base64');
-  if (!expected || expected !== actual) {
+  if (!expected || expected !== entry.sha384) {
     throw new Error(`Empreinte SHA-384 inattendue pour ${path.basename(file)} : copie locale refusée.`);
   }
-  return buf.toString('utf8');
+  return entry.content;
 }
 
 module.exports = { VENDOR, CHART_PLUGINS, VENDOR_SHA384, VENDOR_DIR, parsePinnedUrl, vendorLocalPath, readVendor };

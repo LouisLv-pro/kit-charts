@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const REGISTRY_PATH = path.join(__dirname, '..', 'registry.json');
+const { loadRegistry, getRegistryById } = require('./shared.js');
 const { findModeGap } = require(path.join(__dirname, '..', '..', '..', '..', 'themes', 'stat-helpers.js'));
 // Sous ce nombre d'observations par groupe, chaque point reste visible (box-strip-plot).
 const FEW_SAMPLES = 30;
@@ -71,10 +71,6 @@ const TEMPORAL = [
   MONTHS
 ];
 
-function loadRegistry() {
-  return JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));
-}
-
 function isTemporalLabel(label) {
   const s = String(label).trim();
   return TEMPORAL.some(re => re.test(s));
@@ -88,16 +84,17 @@ function isTemporalLabel(label) {
 function profileData(input) {
   const data = (input && (input.formattedData || input.data)) || input || {};
   const labels = Array.isArray(data.labels) ? data.labels : [];
-  const datasets = Array.isArray(data.datasets) ? data.datasets : [];
+  const rawDatasets = Array.isArray(data.datasets) ? data.datasets : [];
+  const datasets = rawDatasets.filter(ds => ds && typeof ds === 'object' && !Array.isArray(ds));
   const seriesCount = datasets.length;
   const pointCounts = datasets.map(ds => (Array.isArray(ds.data) ? ds.data.length : 0));
   const categoryCount = Math.max(labels.length, ...pointCounts, 0);
   const maxLabelLength = labels.reduce((m, l) => Math.max(m, String(l).length), 0);
 
   const numbers = [];
-  datasets.forEach(ds => (ds.data || []).forEach(v => { if (typeof v === 'number' && Number.isFinite(v)) numbers.push(v); }));
+  datasets.forEach(ds => (Array.isArray(ds.data) ? ds.data : []).forEach(v => { if (typeof v === 'number' && Number.isFinite(v)) numbers.push(v); }));
   const hasNegative = numbers.some(v => v < 0);
-  const hasXY = datasets.some(ds => (ds.data || []).some(v => v && typeof v === 'object' && 'x' in v && 'y' in v));
+  const hasXY = datasets.some(ds => (Array.isArray(ds.data) ? ds.data : []).some(v => v && typeof v === 'object' && 'x' in v && 'y' in v));
 
   let labelsType = 'categorical';
   if (typeof data.value === 'number' && labels.length === 0) labelsType = 'none';
@@ -143,8 +140,8 @@ function inferIntent(profile) {
  * @returns {Object} { intent, intentSource, profile, recommended, eligible, rejected, warnings }
  */
 function recommendTemplates(profile, opts = {}) {
-  const registry = loadRegistry();
-  const byId = new Map(registry.templates.map(t => [t.id, t]));
+  loadRegistry();
+  const byId = getRegistryById();
   const intentSource = opts.intent ? 'explicit' : 'inferred';
   const intent = opts.intent || inferIntent(profile);
   if (!INTENT_ORDER[intent]) {
@@ -275,11 +272,15 @@ function readData(arg) {
   return JSON.parse(fs.readFileSync(path.resolve(process.cwd(), t), 'utf8'));
 }
 
-if (require.main === module) {
-  const args = parseArgs(process.argv.slice(2));
+/**
+ * Point d'entrée CLI réutilisable in-process (retourne le code de sortie sans process.exit).
+ * @param {string[]} [argv=process.argv.slice(2)]
+ * @returns {number}
+ */
+function runCli(argv = process.argv.slice(2)) {
+  const args = parseArgs(argv);
   if (args.help || (!args.data && Object.keys(args.overrides).length === 0)) {
-    console.log(`
-Recommandation de template kit-charts (recommend-template.js)
+    console.log(`Recommandation de template kit-charts (recommend-template.js)
 
 Usage:
   node recommend-template.js <data.json | spec.json | '{"labels":[...],"datasets":[...]}'> [options]
@@ -291,9 +292,8 @@ Options:
   --series <entier>         Nombre de séries (surcharge le profil)
   --labels-type <type>      categorical | temporal | continuous | none
   --max-label-length <n>    Longueur du plus long libellé
-  --json                    Sortie JSON pour agent
-`);
-    process.exit(args.help ? 0 : 1);
+  --json                    Sortie JSON pour agent`);
+    return args.help ? 0 : 1;
   }
 
   try {
@@ -325,11 +325,15 @@ Options:
         result.warnings.forEach(w => console.log(`  - ${w}`));
       }
     }
-    process.exit(result.recommended ? 0 : 1);
+    return result.recommended ? 0 : 1;
   } catch (err) {
     console.error(`Erreur : ${err.message}`);
-    process.exit(1);
+    return 1;
   }
 }
 
-module.exports = { profileData, recommendTemplates, inferIntent, isTemporalLabel, INTENTS, INTENT_ORDER };
+if (require.main === module) {
+  process.exit(runCli(process.argv.slice(2)));
+}
+
+module.exports = { profileData, recommendTemplates, inferIntent, isTemporalLabel, INTENTS, INTENT_ORDER, runCli };
