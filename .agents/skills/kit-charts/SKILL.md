@@ -5,126 +5,65 @@ description: Produit, corrige ou audite un graphique, une carte KPI, un tableau 
 
 # kit-charts
 
-Un graphique est un argument : il doit transmettre un message vrai, vite, à tout le monde.
-Tu ne codes aucun graphique. Une commande choisit le template, convertit les données,
-compile, audite et vérifie le rendu. Ton travail porte sur ce qu'aucun script ne juge : le
-message du titre, la polarité, le bon encodage.
-
-Commande : `kit-charts` (paquet installé), ou `node bin/kit-charts.js` dans le dépôt.
+Ne code aucun graphique ni slide HTML : le CLI choisit le template, convertit les données, compile, audite et vérifie le rendu. Ton rôle : titre-constat, polarité, encodage.
+Commande : `kit-charts` (installé) ou `node bin/kit-charts.js` (dépôt).
 
 ## Workflow
 
-1. **Qualifier.** Message à faire comprendre en 5 secondes, données, polarité. Ne demande
-   que ce qui bloque (aucune donnée, polarité indéterminable). Sinon applique le défaut et
-   note l'hypothèse. N'invente jamais de données.
-2. **Écrire les données** dans un fichier : CSV (une ligne par catégorie, une colonne par
-   série) ou JSON `formattedData` pour les formes non tabulaires (KPI, Sankey, treemap...).
-3. **Un appel :**
-
+1. **Qualifier** : message en 5 s, données, polarité. Ne demande que si données absentes ou polarité indéterminable ; sinon défaut + hypothèse notée. Jamais de donnée inventée.
+2. **Données** : CSV/TSV/JSON lignes, ou JSON `formattedData` (KPI, Sankey, treemap...).
+3. **Produire** :
 ```bash
 kit-charts make donnees.csv --title "Le constat en une phrase" --subtitle "Unité, périmètre, période" \
   --footnote "Source : ..." --polarity HIGHER_IS_BETTER [--intent comparison] [--export png]
 ```
-
-4. **Lire la sortie** (quelques lignes) : template retenu et écartés, erreurs et
-   avertissements avec leur correctif, statut du rendu, fichiers exportés. Exit 0 = livrable.
-5. **Corriger sans tout refaire :** `kit-charts update output/<slug> --title "..."`
-   (ou `--data`, `--template`, `--polarity`, `--export`). Sans `--data`, la source d'origine
-   est relue : un fichier mis à jour chaque mois suffit. Trois échecs sur la même règle :
-   le template ou l'intention est mal choisi, change-les.
-6. **Relire le sens** ([review-checklist.md](references/review-checklist.md)) : recalcule le
-   constat du titre depuis les données. Ouvre le PNG si tu peux le voir.
-7. **Livrer** le rapport ci-dessous.
+4. **Lire la sortie** (template, écartés, erreurs/avertissements + correctif, rendu, exports). Exit 0 = livrable.
+5. **Corriger** : `kit-charts update output/<slug> [--title --data --template --polarity --export]` (sans `--data`, relit la source). Après 3 échecs sur une même règle, change d'intention ou de template.
+6. **Contrôler le sens** (3 points non automatisés) : recalcule le constat du titre depuis les données ; normalise toute `choropleth-map` (taux/habitant, pas de totaux bruts) ; renseigne `deltaLabel` sur toute carte KPI avec variation. Ouvre le PNG si visible (cas complexe : [review-checklist.md](references/review-checklist.md)).
+7. **Livrer** le rapport exact ci-dessous.
 
 ## Données : CSV vers le template
 
-`make` lit CSV, TSV ou JSON en lignes (`[{...}, ...]`). Nombres à la française acceptés
-(« 1 234,5 », « 12 % »). Par défaut : première colonne texte = catégories, colonnes
-numériques = séries. Préciser au besoin :
+CSV/TSV/JSON lignes (`[{...}]`), nombres français (`1 234,5`, `12 %`). Défaut : 1re colonne texte = catégories, colonnes numériques = séries.
+- Catégories × séries : `--label C --value C1,C2` (`region;CA 2025;CA 2026`)
+- Long : `--series C` (`mois,agence,ventes`) ; observations brutes : catégories répétées (`entrepot,delai`)
+- Nuage/bulles (noms = titres d'axes) : `--x C --y C [--r C] [--label C]` (`pays,PIB (k€),Vie (ans),pop`)
+- Pont `waterfall-chart` : départ, variations signées, arrivée (`poste;M€`) ; paires chaînées calculées
+- Planning `gantt-progress` : `--today 7` (`chantier,debut,fin,avancement`) ; `slope-chart` : transposé auto (`agence,2023,2025`)
 
-| Données | Options | Exemple de colonnes |
-| :--- | :--- | :--- |
-| Catégories × séries | `--label C --value C1,C2` | `region;CA 2025;CA 2026` |
-| Format long | `--series C` | `mois,agence,ventes` |
-| Observations brutes | (automatique : catégories répétées) | `entrepot,delai` |
-| Nuage, bulles (le nom des colonnes titre les axes) | `--x C --y C [--r C] [--label C]` | `pays,PIB (k€),Vie (ans),pop` |
-| Pont `waterfall-chart` | total de départ, variations signées, total d'arrivée | `poste;M€` |
-| Planning `gantt-progress` | `--today 7` (colonnes début, fin, avancement repérées) | `chantier,debut,fin,avancement` |
-| Avant / après `slope-chart` | transposé automatiquement | `agence,2023,2025` |
-
-Ce que `make` fait seul :
-- repère un planning et un pont (avec au moins une baisse), n'empile jamais des périodes ;
-- calcule les paires chaînées du waterfall ;
-- calcule les quartiles d'un `box-plot`, ou prend un `violin-plot` si un groupe a deux pics ;
-- garde l'ordre des tranches d'âge et des échelles sur `bar-chart-horizontal` ;
-- écarte les templates qui ne savent pas lire la forme des données.
-
-Autres formes : `kit-charts describe <id>` donne le contrat et un exemple. Écris le JSON
-`formattedData`, puis `make donnees.json --template <id> ...`.
+Auto dans `make` : planning, pont (avec baisse), quartiles `box-plot` ou `violin-plot` (2 pics), ordre ordinal sur `bar-chart-horizontal`, pas d'empilement de périodes, filtrage des formes incompatibles. Autres formes : `kit-charts describe <id>` puis `make donnees.json --template <id>`.
 
 ## Choix du template
 
-`make` recommande parmi les templates éligibles et écarte ceux qui violent une règle (ne
-les reprends pas). Oriente avec `--intent` : `kpi`, `comparison`, `composition`,
-`distribution`, `correlation`, `evolution`, `flow`, `hierarchy`, `geo`, `table`. Impose
-avec `--template` quand la question métier tranche. Exemple : deux années sur 7 agences
-donnent un `dumbbell-chart` (l'écart de chaque agence), mais si le message est le changement
-de rang, `slope-chart` le montre mieux. Arbre complet : [decision-matrix.md](references/decision-matrix.md).
+`make` recommande et écarte les violations (ne les reprends pas). `--intent` : `kpi`, `comparison`, `composition`, `distribution`, `correlation`, `evolution`, `flow`, `hierarchy`, `geo`, `table`. `--template` si la question tranche (2 années × 7 agences : `dumbbell-chart` pour l'écart, `slope-chart` pour le rang). Arbre : [decision-matrix.md](references/decision-matrix.md).
 
 ## Polarité métier
 
-| Polarité | Exemples | Hausse affichée en |
-| :--- | :--- | :--- |
-| `HIGHER_IS_BETTER` | CA, marge, rétention, NPS, conversion | vert |
-| `LOWER_IS_BETTER` | coûts, churn, latence, pannes, délais, émissions | rouge |
-| `TARGET_BASED` | SLA, température, budget, stock, planning | vert dans la cible, orange en tolérance, rouge hors cible |
-| `NEUTRAL_CATEGORICAL` | pays, produits, segments, canaux | aucun jugement |
+- `HIGHER_IS_BETTER` (CA, marge, rétention, NPS, conversion) : hausse = vert.
+- `LOWER_IS_BETTER` (coûts, churn, latence, pannes, délais, émissions) : hausse = rouge.
+- `TARGET_BASED` (SLA, température, budget, stock, planning) : vert cible, orange tolérance, rouge hors cible.
+- `NEUTRAL_CATEGORICAL` (pays, produits, segments, canaux ; doute réel : effectifs, appels) : neutre.
+- Écarts signés (écart budget, retard) : `LOWER_IS_BETTER` si dépasser est mauvais, `HIGHER_IS_BETTER` sinon (chaque barre garde la couleur de son signe).
 
-En cas de doute réel (« effectifs », « volume d'appels »), `NEUTRAL_CATEGORICAL`, signalé.
-Écarts positifs et négatifs (écart au budget, retard) : `LOWER_IS_BETTER` si dépasser est
-mauvais, `HIGHER_IS_BETTER` sinon. Chaque barre prend alors le rouge ou le vert de son signe.
+## Titre et mise en avant
 
-## Titre
-
-Le titre énonce le constat, pas le sujet. « CA par région » oblige à chercher ;
-« L'Île-de-France pèse autant que les trois suivantes » donne la conclusion que le graphique
-prouve. Unité et période vont dans `--subtitle`, la source dans `--footnote`. Les valeurs
-affichées n'ont pas de suffixe : l'unité doit être dans le sous-titre ou le nom de la série.
-
-**Mise en avant.** Si le titre cite une seule catégorie (« Lille passe en tête »), `make` la
-colore et grise les autres : la sortie l'indique. Sauf sur des écarts signés : chaque barre
-garde la couleur de son signe. `--focus "Lille"` l'impose, `--focus aucun` l'enlève.
+Titre = constat, pas sujet (« L'Île-de-France pèse autant que les trois suivantes », pas « CA par région »). Unité/période dans `--subtitle`, source dans `--footnote` (pas de suffixe sur les valeurs). Si le titre cite une seule catégorie (« Lille passe en tête »), `make` la met en avant et grise le reste, sauf écarts signés (`--focus "Lille"`, `--focus aucun`).
 
 ## Diaporama
 
-Une présentation (plusieurs constats qui racontent une histoire) : une demande, un appel,
-`kit-charts deck deck.json`. Aucun HTML ni mise en page à écrire.
-
+Plusieurs constats : `kit-charts deck deck.json` (jamais de HTML à la main).
 ```json
 { "title": "Bilan 2026", "data": "analyses", "conclusion": ["Ouvrir une agence à Rennes"],
   "sections": [{ "title": "Ventes", "slides": [{ "analysis": "ventes-ville", "key": true,
     "title": "Lille mène les ventes", "subtitle": "En k€", "polarity": "HIGHER_IS_BETTER" }] }] }
 ```
+- `data` : dossier (1 fichier = 1 id) ou CSV à colonne `analysis`. Structure auto (couverture, résumé `key`, sommaire ≥3, intercalaires ≥2, conclusion) ; `style` sur demande seule. Preuve : `analysis`|`analyses`, `title`, `subtitle`, `polarity`, `measure`, `comment`, `notes`, `key`, `appendix`, `captions`, `intent`, `template`, `focus`, `columns`, `labels`, `footnote`.
+- Seuils `DECK_*` : titre ≤90 car, `comment` ≤30 mots, action ≤15 mots (max 3), `key` ≤3, ≤5 preuves/section, ≤2 lourdes de suite (>7 cat., >3 séries, comparaison, fam. 06-09), même `measure` consécutive -> `analyses: [id1, id2]`. Marque/styles : `kit-charts describe-deck`.
 
-`data` : un fichier par analyse (id = nom du fichier), ou un fichier à colonne `analysis`.
-Couverture, résumé, intercalaires et conclusion sont ajoutés. Le style (l'apparence) vient de
-la marque : n'écris `style` que sur demande. Chaque avertissement `DECK_*` porte son
-correctif : corrige `deck.json` et relance. Champs, gabarits, styles et règles :
-`kit-charts describe-deck`.
+## Erreurs et interdits
 
-## Erreurs et avertissements
-
-Chaque règle violée arrive avec son correctif, souvent l'option de `make` à relancer
-(`--template`, `--polarity`, `--no-labels`, `--theme`). Applique-le avec `update`. Un
-avertissement se corrige ou se justifie dans le rapport.
-
-## Ne pas faire
-
-- Écrire du Chart.js ou modifier un `template.js` pour un cas : les garanties disparaissent.
-- Mettre des couleurs dans la spec : le thème gère contraste, daltonisme et polarité.
-- Tronquer l'axe pour « voir les écarts » : si les écarts sont petits, c'est le message.
-- Livrer une sortie `--force`.
-- Totaux bruts sur une `choropleth-map` : normaliser (par habitant, en taux) ou `bubble-map`.
+Applique chaque correctif via `update` (ou `deck.json`) ; justifie tout avertissement conservé.
+**Interdit :** Chart.js/HTML à la main ou éditer un `template.js` ; couleurs dans la spec ; tronquer Y=0 sur longueur ; livrer `--force` ; totaux bruts sur `choropleth-map`.
 
 ## Rapport
 
@@ -138,7 +77,4 @@ avertissement se corrige ou se justifie dans le rapport.
 
 ## Autres cas
 
-Tableau de bord ou rapport à plusieurs graphiques, export seul (`kit-charts export`), page hors
-ligne (`--offline`), commandes pas à pas : [pages-export.md](references/pages-export.md).
-Champs de la spec : [spec-contract.md](references/spec-contract.md). Au besoin seulement, dans
-`references/` : `interaction-tooltips-animations.md`, `color-semantics.md`, `cognitive-rules.md`.
+Multi-graphiques, export seul, `--offline`, pas à pas : [pages-export.md](references/pages-export.md). Spec : [spec-contract.md](references/spec-contract.md). Au besoin : `references/{color-semantics,cognitive-rules,interaction-tooltips-animations}.md`.

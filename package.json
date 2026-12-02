@@ -47,7 +47,8 @@
     "test:deck": "node test/deck-tests-chrome.js && node test/chiffre-cle-tests-chrome.js && node test/textes-graphiques-tests-chrome.js",
     "bench": "node test/token-benchmark.js",
     "vendor": "node .agents/skills/kit-charts/scripts/vendor-fetch.js",
-    "make": "node bin/kit-charts.js make"
+    "make": "node bin/kit-charts.js make",
+    "deck": "node bin/kit-charts.js deck"
   },
   "keywords": [
     "dataviz",

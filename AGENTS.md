@@ -1,135 +1,85 @@
-# 🤖 Directives & Architecture Agentique — Kit-Charts
+# Directives & Architecture Agentique : kit-charts
 
-Bienvenue sur le référentiel **kit-charts**. Ce fichier définit les règles fondamentales, les rôles des agents et les procédures d'orchestration pour tout agent IA (Antigravity, Claude, OpenAI, etc.) intervenant sur ce dépôt ou utilisant ses capacités de visualisation de données.
+Règles fondamentales, agent et procédures pour tout agent IA intervenant sur ce dépôt (graphiques et diaporamas Chart.js).
 
----
+## Agent unique : `dataviz`
 
-## 🏛️ Agent Unique : `dataviz`
+Toute tâche de datavisualisation ou de diaporama relève de l'agent [`dataviz`](.agents/agents/dataviz.md), en trois postures :
+1. **Qualifier** : question métier, données, polarité, thème, sortie. Hypothèses notées, sans interrogatoire.
+2. **Construire** : `kit-charts make` (graphique) ou `kit-charts deck` (diaporama) ; `compile-chart.js` / `deck.js` refusent toute entrée non conforme (exit 1).
+3. **Auditer** : zéro erreur bloquante, rendu vérifié, puis contrôles humains du sens (`SKILL.md` étape 6, et [`review-checklist.md`](.agents/skills/kit-charts/references/review-checklist.md) au besoin).
 
-Toute tâche de datavisualisation est confiée à un seul agent, [`dataviz`](.agents/agents/dataviz.md),
-qui enchaîne trois postures sans relais :
+Le workflow complet et le format du rapport sont dans [`.agents/skills/kit-charts/SKILL.md`](.agents/skills/kit-charts/SKILL.md).
 
-1. **Qualifier** : question métier, données, polarité, thème, sortie. Hypothèses notées, pas d'interrogatoire.
-2. **Construire** : `recommend-template.js` borne le choix, la spec est écrite dans `output/<slug>/spec.json`, `compile-chart.js` refuse toute spec non conforme (exit 1).
-3. **Auditer** : `validate-chart.js` à zéro erreur, puis revue experte du sens ([`review-checklist.md`](.agents/skills/kit-charts/references/review-checklist.md)).
+## Règles cognitives obligatoires (non négociables)
 
-Le workflow complet, les commandes et le format du rapport sont dans le skill
-[`.agents/skills/kit-charts/SKILL.md`](.agents/skills/kit-charts/SKILL.md).
+1. **Cleveland & McGill (1984)** : axe de valeur à zéro (`beginAtZero: true`, Y=0) sur tous les encodages par longueur (bar, column, lollipop, bullet, waterfall, pareto) ; échelle logarithmique interdite sur la longueur.
+2. **Charge cognitive (Sweller / Miller)** : `bar-chart-vertical` limité à N <= 7 (sinon `bar-chart-horizontal`) ; `multi-line-chart` limité à <= 5 courbes ; DataLabels permis si N <= 7 (ou <= 12 en barres horizontales/bullet), désactivés si N > 12. En diaporama : <= 2 diapositives lourdes consécutives, <= 5 preuves par section, <= 3 `key`, titre <= 90 car., commentaire <= 30 mots.
+3. **Polarité métier** :
+   - `HIGHER_IS_BETTER` (CA, marge, rétention) : hausse = vert (`semantic.positive`), baisse = rouge (`semantic.negative`).
+   - `LOWER_IS_BETTER` (churn, coûts, latence, pannes, délais) : hausse = rouge, baisse = vert.
+   - `TARGET_BASED` (SLA, budget, température) : cible = vert, tolérance = orange, dépassement = rouge.
+   - `NEUTRAL_CATEGORICAL` (pays, départements) : palette catégorielle sans jugement.
+4. **Accessibilité WCAG 2.2, infobulles et rendu** : contraste texte/fond >= 4,5:1 (AA) et >= 7:1 (AAA), jamais la couleur seule ; `animation: false` par défaut ; infobulles anti-occlusion (Mayer).
 
----
+## Outillage déterministe
 
-## 📜 Règles Cognitives & Directives Obligatoires (Non Négociables)
-
-Tout agent générant ou modifiant une visualisation **doit impérativement respecter les règles suivantes** :
-
-### 1. Hiérarchie Visuelle de Cleveland & McGill (1984)
-- **Ligne de base $Y=0$ absolue (`beginAtZero: true`)** sur tous les encodages de longueur (bar, column, lollipop, bullet). Il est formellement interdit de tronquer l'axe pour exagérer des variations.
-- **Interdiction des échelles logarithmiques** sur les diagrammes en barres ou encodages de longueur.
-
-### 2. Charge Cognitive & Lois de la Gestalt (Sweller / Miller)
-- **Nombre de catégories sur Bar Chart Vertical** : Strictement $N \le 7$. Si $N > 7$ ou si les libellés sont longs, basculer obligatoirement sur `bar-chart-horizontal`.
-- **Séries multi-lignes** : Strictement $\le 5$ courbes simultanées (éviter le *Spaghetti Chart*).
-- **Étiquettes de données (DataLabels)** : Autorisées si $N \le 7$ ou sur des points focaux critiques. Désactivées si $N > 12$ pour éviter l'encombrement perceptif.
-
-### 3. Sémantique de Valence & Polarité Métier
-Ne jamais supposer qu'une hausse est toujours verte ou qu'une baisse est toujours rouge :
-- **`HIGHER_IS_BETTER`** (CA, Marge, Rétention) : Hausse = Vert (`semantic.positive`), Baisse = Rouge (`semantic.negative`).
-- **`LOWER_IS_BETTER`** (Churn, Coûts, Latence, Pannes, Consommation) : Hausse = Rouge (`semantic.negative`), Baisse = Vert (`semantic.positive`).
-- **`TARGET_BASED`** (SLA, Température) : Dans la cible = Vert, Tolérance = Orange/Jaune, Dépassement = Rouge.
-- **`NEUTRAL_CATEGORICAL`** (Pays, Départements) : Palette catégorielle neutre sans jugement de valeur.
-
-### 4. Accessibilité WCAG 2.2, Infobulles & Rendu Instantané
-- **Contraste minimal texte / fond** : $\ge 4.5:1$ (WCAG AA) et $\ge 7:1$ (WCAG AAA).
-- **Rendu Instantané Déterministe** : `animation: false` par défaut pour une latence zéro (0 ms), une robustesse absolue et zéro glitch d'affichage.
-- **Infobulles** : Positionnement anti-occlusion (Mayer) obligatoire pour ne jamais masquer les points ou barres adjacentes.
-
----
-
-## 🛠️ Outillage Déterministe
-
-Point d'entrée unique : le CLI `kit-charts` (`bin/kit-charts.js`, sans installation dans le dépôt :
-`node bin/kit-charts.js`). Il délègue aux scripts de `.agents/skills/kit-charts/scripts/`.
+Point d'entrée unique : `kit-charts` (`bin/kit-charts.js`, sans installation : `node bin/kit-charts.js`). Délègue aux scripts de `.agents/skills/kit-charts/scripts/` et aux gabarits 16:9 de `gabarits/`.
 
 ```bash
-# Parcours par défaut, en un appel (CSV, TSV ou JSON en lignes ; JSON formattedData sinon) :
-# recommandation, conversion des données, compilation, audit, rendu réel, export.
+# Parcours par défaut (un appel)
 kit-charts make data.csv --title "Le constat" --subtitle "Unité, période" --polarity HIGHER_IS_BETTER [--intent X] [--export png,svg,pdf] [--offline]
-kit-charts update output/<slug> [--data data.csv] [--title ...]   # garde template, thème, polarité, colonnes
-kit-charts compile output/<page>/page.json                        # page à plusieurs graphiques (charts: [spec ou chemin])
+kit-charts update output/<slug> [--data data.csv] [--title ...]      # garde template, thème, polarité, colonnes
+kit-charts deck deck.json [-o output/<slug>] [--offline]             # diaporama HTML 16:9 complet (gabarits/ + styles)
+kit-charts describe-deck [--json]                                    # contrat de deck.json, gabarits, styles et seuils
+kit-charts brand check marque.json [--theme X] [--json]              # contrôle marque seule (couleurs, contraste, logo)
+kit-charts compile output/<page>/page.json                           # page multi-graphiques (charts: [spec ou chemin])
 kit-charts export output/<slug>/index.html --format png,svg,pdf
 
 # Pas à pas (cas non couverts par make)
 kit-charts recommend data.json --intent comparison
 kit-charts describe <id>
 kit-charts init-spec <id> -o output/<slug>/spec.json
-kit-charts compile output/<slug>/spec.json -o output/<slug>/index.html   # exit 1 si erreur bloquante, --force pour déboguer
+kit-charts compile output/<slug>/spec.json -o output/<slug>/index.html  # exit 1 si erreur bloquante, --force debug seul
 kit-charts validate output/<slug>/index.html --json
 kit-charts check output/<slug>/index.html
 
-# Tests. Toute modification d'un template DOIT passer cette porte (voir § Discipline).
-npm test             # intégration, parcours make, snapshots --check, benchmark tokens --assert
+# Qualité et tests (toute modification d'un template ou gabarit DOIT passer ces portes)
+npm run check        # format:check, lint, typecheck, test
+npm test             # intégration, workflow make, justesse, titre-chiffres, pool, deck, snapshots --check, benchmarks tokens/deck --assert
 npm run test:render  # rendu réel des 73 templates (Chrome + réseau)
-npm run test:export  # PNG, SVG, PDF (Chrome, pages hors ligne)
-npm run test:narrow  # petits écrans : libellés séparés, tableaux sans débordement (Chrome)
+npm run test:deck    # rendu réel diaporamas, chiffre-clé, textes graphiques (Chrome)
+npm run test:export  # PNG, SVG, PDF (Chrome, hors ligne)
+npm run test:narrow  # petits écrans sans débordement (Chrome)
 npm run test:cli     # paquet installé
-npm run bench        # coût en tokens, pas à pas contre make, sur les 9 cas d'eval
+npm run bench        # coût en tokens graphiques (`node test/deck-benchmark.js` pour diaporamas)
 
-# Régénérer les snapshots APRÈS modification intentionnelle d'un template.
-# Relire le diff avant de commiter : jamais de régénération aveugle pour verdir un rouge.
-npm run snapshots
-node test/snapshot-configs.js --check
+# Snapshots (après modification intentionnelle d'un template ; relire le diff avant commit)
+npm run snapshots && node test/snapshot-configs.js --check
 
-# Dépendances épinglées : changer une version dans scripts/vendor-pins.js, puis
-npm run vendor -- --update-hashes   # télécharge dans vendor/ et recalcule les SHA-384
+# Dépendances épinglées (scripts/vendor-pins.js)
+npm run vendor -- --update-hashes
 ```
 
----
+## Discipline des tests (anti-bruit)
 
-## 🧪 Discipline des Tests (Anti-Bruit)
+Tout ajout ou modification de test doit respecter ces 8 règles :
 
-Tout agent qui ajoute ou modifie un test **doit** respecter ces règles :
+1. **Un test doit pouvoir échouer.** Exhiber la mutation de prod qui le fait rougir. Interdits : `fs.existsSync()` du fichier tout juste écrit ; constante comparée à son propre littéral ; disjonctions `a || b || c` laxistes.
+2. **Tester le comportement observable, jamais le source.** Interdit d'asserter `codeSource.includes('...')`. Exécuter le script et asserter sorties, codes de retour et effets réels (ex. `compile-chart.js` sort en 1 sans écrire, Bloc 10).
+3. **Un bug = un FAIL lisible.** Ne pas tripler statut + `ruleId` + catégorie sur une même erreur. Regrouper en boucle en nommant les fautifs (Blocs 9 et 11).
+4. **Invariants relationnels, pas de nombres magiques.** Compter depuis `registry.templates.length`, jamais `=== 74`. URLs CDN versionnées exactes depuis `scripts/vendor-pins.js`.
+5. **Snapshots : filet, pas routine.** `--check` fige la config Chart.js par template x thème (PRNG seedé). Après changement voulu : régénérer, relire le diff, puis `--check`.
+6. **Y=0 vérifié à l'émission (Bloc 11).** Chaque template de `LENGTH_ENCODED_TEMPLATES` (`validate-chart.js`) émet `beginAtZero:true` sur son axe de valeur et jamais `beginAtZero:false` (exemptions DOM temporaires : `kpi-bullet`, `kpi-distribution`).
+7. **Économie de tokens surveillée.** `test/token-benchmark.js --assert` et `test/deck-benchmark.js --assert` (dans `npm test`) échouent si `make` ou `deck` régressent en coût ou en conformité. Garder les sorties CLI et `SKILL.md` compacts.
+8. **Calculs en direct.** `themes/stat-helpers.js` (`quantile`, `mean`, `studentT`, `ci95`) : asserts sur fixtures avec valeurs exactes.
 
-1. **Un test doit pouvoir échouer.** Exhiber la mutation du code de production qui le ferait
-   rougir. Interdits : `fs.existsSync()` du fichier que le code sous test vient d'écrire ;
-   constante comparée à son propre littéral ; disjonctions `a || b || c` où un membre passe
-   pour une mauvaise raison (ex. un mot présent en commentaire).
-2. **Tester le comportement observable, jamais le source.** Interdit d'asserter
-   `codeSource.includes('...')` comme preuve. Exécuter le script et asserter ses sorties
-   réelles : `compile-chart.js` sort en `1`, n'écrit rien et cite la règle sur une spec non
-   conforme (Bloc 10).
-3. **Un bug = un FAIL lisible.** Ne pas tripler statut + `ruleId` + catégorie sur le même
-   objet d'erreur. Regrouper les cas en boucle avec les fautifs nommés dans le message
-   (modèle des Blocs 9 et 11).
-4. **Invariants relationnels, pas nombres magiques.** Compter depuis le registre
-   (`registry.templates.length`), jamais `=== 74`. URLs CDN **versionnées** exactes
-   (supply-chain, source unique `scripts/vendor-pins.js`), jamais de sous-chaînes de noms.
-5. **Snapshots : filet, pas routine.** `--check` fige la config Chart émise par template ×
-   thème (PRNG seedé, déterministe). Après modification intentionnelle : régénérer, **relire
-   le diff**, puis `--check`. Un template peut violer `Y=0` en interne tout en passant la
-   validation de spec : seuls les snapshots et le filet du point 6 le détectent.
-6. **Y=0 vérifié à l'émission (Bloc 11).** Chaque template à encodage longueur
-   (`LENGTH_ENCODED_TEMPLATES` de `validate-chart.js`) doit émettre `beginAtZero:true` sur son
-   axe de valeur et jamais `beginAtZero:false`. Exemptions documentées et temporaires :
-   `kpi-bullet`, `kpi-distribution` (gabarits DOM, à statuer). Tout agent modifiant un
-   template longueur préserve cet invariant.
-7. **Économie de tokens surveillée.** `test/token-benchmark.js --assert` (dans `npm test`)
-   échoue si `make` ne coûte plus moins cher que le parcours pas à pas sur un des 9 cas
-   d'eval, ou s'il ne les produit plus sans erreur. Garder la sortie de `make` compacte.
-8. **Calculs en direct.** `themes/stat-helpers.js` (quantile, mean, studentT, ci95) : asserts
-   sur fixtures avec valeurs exactes, jamais sur la présence de chaînes dans le HTML.
+## Ressources
 
----
-
-## 📁 Ressources & Références pour Agents
-
-- [`.agents/skills/kit-charts/registry.json`](.agents/skills/kit-charts/registry.json) : Registre machine-readable exhaustif des 73 templates (le démonstrateur `template/tooltip/` n'en fait pas partie).
-- [`.agents/agents/dataviz.md`](.agents/agents/dataviz.md) : Agent unique (qualifier, construire, auditer).
-- [`.agents/skills/kit-charts/SKILL.md`](.agents/skills/kit-charts/SKILL.md) : Workflow du skill, contrat, règles et rapport.
-- [`.agents/skills/kit-charts/references/spec-contract.md`](.agents/skills/kit-charts/references/spec-contract.md) : Champs de la spec et valeurs permises.
-- [`.agents/skills/kit-charts/references/review-checklist.md`](.agents/skills/kit-charts/references/review-checklist.md) : Revue experte avant livraison.
-- [`.agents/skills/kit-charts/evals/`](.agents/skills/kit-charts/evals/) : Cas d'évaluation du skill (format `claude plugin eval`).
-- [`.agents/skills/kit-charts/references/decision-matrix.md`](.agents/skills/kit-charts/references/decision-matrix.md) : Arbre de décision analytique.
-- [`.agents/skills/kit-charts/references/color-semantics.md`](.agents/skills/kit-charts/references/color-semantics.md) : Guide des 8 thèmes et polarités.
-- [`.agents/skills/kit-charts/references/interaction-tooltips-animations.md`](.agents/skills/kit-charts/references/interaction-tooltips-animations.md) : Guide décisionnel infobulles, étiquettes directes et légendes.
-- [`.agents/rules/dataviz-rules.md`](.agents/rules/dataviz-rules.md) : Fiche de synthèse des règles de garde.
-
+- [`.agents/skills/kit-charts/registry.json`](.agents/skills/kit-charts/registry.json) : registre des 73 templates (hors `template/tooltip/`).
+- [`gabarits/`](gabarits/) : gabarits 16:9 de diaporama, moteur et styles (`editorial`, `institutionnel`, `projection`).
+- [`.agents/agents/dataviz.md`](.agents/agents/dataviz.md) et [`.agents/skills/kit-charts/SKILL.md`](.agents/skills/kit-charts/SKILL.md) : agent unique et skill.
+- [`.agents/rules/dataviz-rules.md`](.agents/rules/dataviz-rules.md) : synthèse des règles par famille.
+- [`.agents/skills/kit-charts/references/`](.agents/skills/kit-charts/references/) : `spec-contract.md`, `review-checklist.md`, `decision-matrix.md`, `color-semantics.md`, `interaction-tooltips-animations.md`, `pages-export.md`, `cognitive-rules.md`.
+- [`.agents/skills/kit-charts/evals/`](.agents/skills/kit-charts/evals/) : cas d'évaluation du skill (graphiques et diaporamas).
+- [`docs/glossary.md`](docs/glossary.md) : vocabulaire unique du projet.

@@ -1,10 +1,8 @@
 # Revue experte avant livraison
 
-Le linter garantit les règles mesurables. Cette revue couvre ce qu'il ne peut pas voir :
-le sens. Un graphique peut passer `kit-charts validate` et `kit-charts check` et tromper son lecteur.
+Le linter garantit les règles mesurables (`TITLE_IS_TOPIC`, `TITLE_NUMBER_UNVERIFIED`, `MISSING_UNIT`, `UNSORTED_BARS`, `ORDINAL_ORDER_LOST`, `DATALABELS_OVERCROWDING`). Cette grille sert à la revue experte des cas complexes : elle couvre ce que le linter ne voit pas (sens métier, normalisation, pertinence de l'encodage).
 
-Ouvre `output/<slug>/spec.json` et vérifie chaque point. Un point en échec se corrige dans
-la spec, puis on recompile.
+Pour un graphique courant produit par `make`, inutile d'ouvrir `spec.json` : les trois contrôles non automatisés (calcul du titre, normalisation choroplèthe, `deltaLabel` KPI) suffisent. En cas de doute ou d'avertissement, corrige avec `kit-charts update` (ou dans la spec) puis recompile.
 
 ## Message
 

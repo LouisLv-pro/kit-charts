@@ -15,6 +15,7 @@
     "bin/**/*.js",
     "themes/*.js",
     "template/**/*.js",
+    "gabarits/**/*.js",
     "test/*.js",
     ".agents/skills/kit-charts/scripts/*.js",
     ".claude/hooks/*.js"

@@ -32,8 +32,10 @@ module.exports = [
     }
   },
   {
-    // Templates et thèmes : exécutés tels quels dans le navigateur (file://) et requis par Node.
-    files: ['template/**/*.js', 'themes/**/*.js'],
+    // Templates, gabarits UMD et thèmes : exécutés dans le navigateur (file://) et requis par Node.
+    // gabarits/_moteur/moteur.js déclare déjà ses globaux navigateur en en-tête (/* global ... */).
+    files: ['template/**/*.js', 'themes/**/*.js', 'gabarits/**/*.js'],
+    ignores: ['gabarits/_moteur/moteur.js'],
     languageOptions: {
       sourceType: 'script',
       globals: {
