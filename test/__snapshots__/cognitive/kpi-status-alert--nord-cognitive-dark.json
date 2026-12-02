@@ -10,7 +10,7 @@
       "data": {
         "datasets": [
           {
-            "backgroundColor": "rgba(163, 190, 140, 0.35)",
+            "backgroundColor": "rgba(198, 223, 176, 0.35)",
             "barThickness": 16,
             "borderRadius": {
               "bottomLeft": 4,
@@ -22,7 +22,7 @@
             "label": "Normal (<100ms)"
           },
           {
-            "backgroundColor": "rgba(235, 203, 139, 0.35)",
+            "backgroundColor": "rgba(245, 221, 166, 0.35)",
             "barThickness": 16,
             "data": [
               50
@@ -30,7 +30,7 @@
             "label": "Attention (100-150ms)"
           },
           {
-            "backgroundColor": "rgba(191, 97, 106, 0.35)",
+            "backgroundColor": "rgba(248, 185, 191, 0.35)",
             "barThickness": 16,
             "borderRadius": {
               "bottomRight": 4,

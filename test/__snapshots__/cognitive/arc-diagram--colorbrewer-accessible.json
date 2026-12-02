@@ -272,8 +272,8 @@
                 "info": "#1565C0",
                 "negative": "#C62828",
                 "neutral": "#999999",
-                "positive": "#2E7D32",
-                "warning": "#EF6C00"
+                "positive": "#2A752E",
+                "warning": "#A84900"
               },
               "sequential": [
                 "#EFF3FF",
@@ -287,8 +287,8 @@
                 "danger": "#C62828",
                 "info": "#1565C0",
                 "neutral": "#94A3B8",
-                "success": "#2E7D32",
-                "warning": "#EF6C00"
+                "success": "#2A752E",
+                "warning": "#A84900"
               },
               "surface": "#F8FAFC",
               "surfaceRaised": "#FFFFFF",

@@ -741,8 +741,8 @@
             "info": "#1D4ED8",
             "negative": "#B91C1C",
             "neutral": "#737373",
-            "positive": "#15803D",
-            "warning": "#B8860B"
+            "positive": "#137537",
+            "warning": "#875F00"
           },
           "sequential": [
             "#EEEEEE",
@@ -755,12 +755,12 @@
             "danger": "#B91C1C",
             "info": "#1D4ED8",
             "neutral": "#737373",
-            "success": "#15803D",
-            "warning": "#B8860B"
+            "success": "#137537",
+            "warning": "#875F00"
           },
           "surface": "#FFFFFF",
           "surfaceRaised": "#FFFFFF",
-          "textMuted": "#777777",
+          "textMuted": "#666666",
           "textPrimary": "#111111",
           "textSecondary": "#333333",
           "tooltipBg": "#111111",

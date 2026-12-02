@@ -11,9 +11,9 @@
         "datasets": [
           {
             "backgroundColor": [
-              "#A3BE8C",
-              "#A3BE8C",
-              "#BF616A"
+              "#C6DFB0",
+              "#C6DFB0",
+              "#F8B9BF"
             ],
             "barThickness": 16,
             "borderRadius": 4,

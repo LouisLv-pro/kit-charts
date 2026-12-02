@@ -204,8 +204,8 @@
       const textPrimary = tokens.textPrimary || (isDark ? '#ECEFF4' : '#0F172A');
       const textSecondary = tokens.textSecondary || (isDark ? '#D8DEE9' : '#475569');
       const textMuted = tokens.textMuted || (isDark ? '#9EABC0' : '#64748B');
-      const fontSans = tokens.fontFamily || "'Inter', sans-serif";
-      const fontMono = tokens.fontMono || "'JetBrains Mono', monospace";
+      const fontSans = String(tokens.fontFamily || "'Inter', sans-serif").replace(/"/g, "'");
+      const fontMono = String(tokens.fontMono || "'JetBrains Mono', monospace").replace(/"/g, "'");
       let sequentialPalette = tokens.sequential || ['#EFF3FF', '#C6DBEF', '#9ECAE1', '#6BAED6', '#3182BD', '#08519C'];
       // Le premier cran ne doit pas se confondre avec le fond de la carte (thèmes sombres)
       if (isDark && sequentialPalette.length > 2 && String(sequentialPalette[0]).toLowerCase() === String(tokens.surface || '').toLowerCase()) {

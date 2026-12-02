@@ -276,7 +276,7 @@
       ? (tokens.semantic?.positive || '#2E7D32')
       : (st.near ? (tokens.palette[0] || '#2B8CBE') : (tokens.semantic?.negative || '#C62828'));
 
-    const badgeBg = hexToRgba(statusColor, tokens.isDark ? 0.18 : 0.10);
+    const badgeBg = hexToRgba(statusColor, tokens.isDark ? 0.12 : 0.10);
     const badgeBorder = hexToRgba(statusColor, tokens.isDark ? 0.35 : 0.25);
 
     el.innerHTML = `
@@ -286,7 +286,7 @@
         border-radius: 14px;
         padding: 1.25rem 1.4rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        font-family: ${tokens.fontFamily};
+        font-family: ${String(tokens.fontFamily || 'sans-serif').replace(/"/g, "'")};
         color: ${tokens.textPrimary};
         display: flex;
         flex-direction: column;
@@ -318,7 +318,7 @@
             white-space: nowrap;
             font-variant-numeric: tabular-nums;
             background: ${badgeBg};
-            color: ${readableText(statusColor, (tokens.surfaceRaised || tokens.surface), tokens.isDark ? 0.18 : 0.10)};
+            color: ${readableText(statusColor, (tokens.surfaceRaised || tokens.surface), tokens.isDark ? 0.12 : 0.10)};
             border: 1px solid ${badgeBorder};
           ">
             <span style="display: block; text-align: center;">${attainment}%</span>

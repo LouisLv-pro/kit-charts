@@ -222,7 +222,6 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
     }],
     data: chartData,
     options: {
-      scales: {},
       ...defaultOpts,
       animation: getAccessibleAnimationOptions(tokens, {
         duration: (isTufte || reduceMotion) ? 0 : 400,

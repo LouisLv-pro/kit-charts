@@ -167,7 +167,7 @@
     const isPositive = data.delta >= 0;
     const valence = isPositive ? 1 : -1;
     const valenceColor = getValenceColor(tokens, valence, data.metricType || 'gain');
-    const badgeBg = hexToRgba(valenceColor, isDark ? 0.18 : 0.10);
+    const badgeBg = hexToRgba(valenceColor, isDark ? 0.12 : 0.10);
     const badgeBorder = hexToRgba(valenceColor, isDark ? 0.35 : 0.25);
 
     // Construction de la barre segmentée HTML pure (ultra-rapide, zéro-latence)
@@ -199,7 +199,7 @@
         border-radius: 14px;
         padding: 1.25rem 1.4rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        font-family: ${tokens.fontFamily};
+        font-family: ${String(tokens.fontFamily || 'sans-serif').replace(/"/g, "'")};
         color: ${tokens.textPrimary};
         display: flex;
         flex-direction: column;

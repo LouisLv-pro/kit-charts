@@ -10,8 +10,8 @@
       "data": {
         "datasets": [
           {
-            "backgroundColor": "rgba(163, 190, 140, 0.12)",
-            "borderColor": "#A3BE8C",
+            "backgroundColor": "rgba(198, 223, 176, 0.12)",
+            "borderColor": "#C6DFB0",
             "borderWidth": 2.2,
             "data": [
               2.9,
@@ -29,7 +29,7 @@
             ],
             "fill": true,
             "pointBackgroundColor": "[Function:pointBackgroundColor]",
-            "pointBorderColor": "#434C5E",
+            "pointBorderColor": "#3B4252",
             "pointBorderWidth": 1.5,
             "pointHoverRadius": 5,
             "pointRadius": "[Function:pointRadius]",

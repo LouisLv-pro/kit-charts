@@ -31,7 +31,7 @@
             "fill": false,
             "label": "Taux de Conversion (%)",
             "pointBackgroundColor": "#88C0D0",
-            "pointBorderColor": "#434C5E",
+            "pointBorderColor": "#3B4252",
             "pointBorderWidth": 1.5,
             "pointHoverRadius": 5,
             "pointRadius": "[Function:anonymous]",

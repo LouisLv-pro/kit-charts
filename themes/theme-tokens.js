@@ -57,16 +57,16 @@ const THEMES = {
       forecastAlpha: 0.50
     },
     status: {
-      success: '#2E7D32',
-      warning: '#EF6C00',
+      success: '#2A752E',
+      warning: '#A84900',
       danger: '#C62828',
       info: '#1565C0',
       neutral: '#94A3B8'
     },
     semantic: {
-      positive: '#2E7D32',
+      positive: '#2A752E',
       negative: '#C62828',
-      warning: '#EF6C00',
+      warning: '#A84900',
       info: '#1565C0',
       neutral: '#999999'
     },
@@ -127,17 +127,17 @@ const THEMES = {
       forecastAlpha: 0.50
     },
     status: {
-      success: '#22A884',
-      warning: '#D8B400',
+      success: '#14755B',
+      warning: '#806500',
       danger: '#440154',
-      info: '#2A788E',
+      info: '#256E82',
       neutral: '#8E9AAF'
     },
     semantic: {
-      positive: '#22A884',
+      positive: '#14755B',
       negative: '#440154',
-      warning: '#FDE725',
-      info: '#2A788E',
+      warning: '#806500',
+      info: '#256E82',
       neutral: '#414487'
     },
     tooltipBg: 'rgba(15, 23, 42, 0.92)',
@@ -186,17 +186,17 @@ const THEMES = {
       forecastAlpha: 0.50
     },
     status: {
-      success: '#228833',
-      warning: '#CCBB44',
-      danger: '#EE6677',
-      info: '#66CCEE',
+      success: '#1E7B2E',
+      warning: '#7A6B0A',
+      danger: '#BD2A3E',
+      info: '#3A6B9C',
       neutral: '#BBBBBB'
     },
     semantic: {
-      positive: '#228833',
-      negative: '#EE6677',
-      warning: '#CCBB44',
-      info: '#4477AA',
+      positive: '#1E7B2E',
+      negative: '#BD2A3E',
+      warning: '#7A6B0A',
+      info: '#3A6B9C',
       neutral: '#BBBBBB'
     },
     tooltipBg: 'rgba(30, 41, 59, 0.92)',
@@ -245,17 +245,17 @@ const THEMES = {
       forecastAlpha: 0.50
     },
     status: {
-      success: '#59A14F',
-      warning: '#F28E2B',
-      danger: '#E15759',
-      info: '#4E79A7',
+      success: '#35782C',
+      warning: '#A65600',
+      danger: '#BF3032',
+      info: '#3E6B99',
       neutral: '#BAB0AC'
     },
     semantic: {
-      positive: '#59A14F',
-      negative: '#E15759',
-      warning: '#F28E2B',
-      info: '#4E79A7',
+      positive: '#35782C',
+      negative: '#BF3032',
+      warning: '#A65600',
+      info: '#3E6B99',
       neutral: '#BAB0AC'
     },
     tooltipBg: 'rgba(30, 41, 59, 0.92)',
@@ -304,17 +304,17 @@ const THEMES = {
       forecastAlpha: 0.50
     },
     status: {
-      success: '#009E73',
-      warning: '#E69F00',
-      danger: '#D55E00',
-      info: '#56B4E9',
+      success: '#007556',
+      warning: '#8D6000',
+      danger: '#AC4B00',
+      info: '#0069A3',
       neutral: '#999999'
     },
     semantic: {
-      positive: '#009E73',
-      negative: '#D55E00',
-      warning: '#E69F00',
-      info: '#0072B2',
+      positive: '#007556',
+      negative: '#AC4B00',
+      warning: '#8D6000',
+      info: '#0069A3',
       neutral: '#999999'
     },
     tooltipBg: 'rgba(30, 41, 59, 0.92)',
@@ -335,7 +335,7 @@ const THEMES = {
     borderStrong: '#D5D1C8',
     textPrimary: '#111111',
     textSecondary: '#333333',
-    textMuted: '#777777',
+    textMuted: '#666666',
     gridColor: 'rgba(0, 0, 0, 0.04)',
     axisColor: '#CCCCCC',
     zeroLine: '#333333',
@@ -363,16 +363,16 @@ const THEMES = {
       forecastAlpha: 0.45
     },
     status: {
-      success: '#15803D',
-      warning: '#B8860B',
+      success: '#137537',
+      warning: '#875F00',
       danger: '#B91C1C',
       info: '#1D4ED8',
       neutral: '#737373'
     },
     semantic: {
-      positive: '#15803D',
+      positive: '#137537',
       negative: '#B91C1C',
-      warning: '#B8860B',
+      warning: '#875F00',
       info: '#1D4ED8',
       neutral: '#737373'
     },
@@ -389,12 +389,12 @@ const THEMES = {
     fontMono: "'JetBrains Mono', monospace",
     bg: '#2E3440',
     surface: '#3B4252',
-    surfaceRaised: '#434C5E',
+    surfaceRaised: '#3B4252',
     border: '#4C566A',
     borderStrong: '#616E85',
     textPrimary: '#ECEFF4',
     textSecondary: '#D8DEE9',
-    textMuted: '#9EABC0',
+    textMuted: '#B8C4D6',
     gridColor: 'rgba(236, 239, 244, 0.06)',
     axisColor: '#4C566A',
     zeroLine: '#88C0D0',
@@ -424,17 +424,17 @@ const THEMES = {
       forecastAlpha: 0.50
     },
     status: {
-      success: '#A3BE8C',
-      warning: '#EBCB8B',
-      danger: '#BF616A',
-      info: '#88C0D0',
+      success: '#C6DFB0',
+      warning: '#F5DDA6',
+      danger: '#F8B9BF',
+      info: '#B0DFEC',
       neutral: '#D8DEE9'
     },
     semantic: {
-      positive: '#A3BE8C',
-      negative: '#BF616A',
-      warning: '#EBCB8B',
-      info: '#88C0D0',
+      positive: '#C6DFB0',
+      negative: '#F8B9BF',
+      warning: '#F5DDA6',
+      info: '#B0DFEC',
       neutral: '#D8DEE9'
     },
     tooltipBg: '#434C5E',
@@ -483,16 +483,16 @@ const THEMES = {
       forecastAlpha: 0.55
     },
     status: {
-      success: '#009E73',
-      warning: '#FE6100',
-      danger: '#DC3220',
+      success: '#007352',
+      warning: '#B04200',
+      danger: '#C82817',
       info: '#005AB5',
       neutral: '#71717A'
     },
     semantic: {
-      positive: '#009E73',
-      negative: '#DC3220',
-      warning: '#FE6100',
+      positive: '#007352',
+      negative: '#C82817',
+      warning: '#B04200',
       info: '#005AB5',
       neutral: '#71717A'
     },
@@ -588,7 +588,7 @@ function getStoredTheme() {
           if (THEMES[normalized]) return normalized;
         }
       }
-    } catch (e) {}
+    } catch (e) { /* stockage indisponible */ }
   }
   return DEFAULT_THEME;
 }
@@ -598,7 +598,7 @@ function setStoredTheme(themeName) {
   if (typeof localStorage !== 'undefined') {
     try {
       localStorage.setItem('kitcharts_theme', normalized);
-    } catch (e) {}
+    } catch (e) { /* stockage indisponible */ }
   }
   return normalized;
 }
@@ -615,7 +615,7 @@ function getStoredLabels() {
         const stored = localStorage.getItem('kitcharts_labels');
         if (stored !== null) return stored === 'true';
       }
-    } catch (e) {}
+    } catch (e) { /* stockage indisponible */ }
   }
   return true;
 }
@@ -625,7 +625,7 @@ function setStoredLabels(showLabels) {
   if (typeof localStorage !== 'undefined') {
     try {
       localStorage.setItem('kitcharts_labels', String(val));
-    } catch (e) {}
+    } catch (e) { /* stockage indisponible */ }
   }
   return val;
 }
@@ -904,1286 +904,6 @@ function getAccessibleAnimationOptions(themeTokens, options = {}) {
 }
 
 /**
- * Resolves Cavanagh & Alvarez (2005) MOT-capped stagger delay for large N datasets.
- * Ensures at most k (default 4) marks animate concurrently.
- * Formula: delay(i) = i * max(0, T - T_unit) / max(1, N - k)
- *
- * @param {Object|number} ctxOrIndex Chart.js animation context object OR mark dataIndex
- * @param {Object|number} [optionsOrTotal={}] Configuration options OR total element count N
- * @param {Object} [maybeOptions={}] Configuration options if 2nd param is number
- * @returns {number} Delay in milliseconds (integer)
- */
-function getStaggerDelay(ctxOrIndex, optionsOrTotal = {}, maybeOptions = {}) {
-  if (isReducedMotionPreferred()) return 0;
-
-  let index = 0;
-  let N = 8;
-  let opts = {};
-
-  if (ctxOrIndex && typeof ctxOrIndex === 'object') {
-    if (ctxOrIndex.type && ctxOrIndex.type !== 'data') return 0;
-    index = Number(ctxOrIndex.dataIndex) || 0;
-    if (ctxOrIndex.dataset && Array.isArray(ctxOrIndex.dataset.data)) {
-      N = ctxOrIndex.dataset.data.length;
-    }
-    opts = (optionsOrTotal && typeof optionsOrTotal === 'object') ? optionsOrTotal : {};
-  } else {
-    index = Number(ctxOrIndex) || 0;
-    if (typeof optionsOrTotal === 'number') {
-      N = optionsOrTotal;
-      opts = maybeOptions || {};
-    } else {
-      opts = optionsOrTotal || {};
-      N = opts.total || opts.N || 8;
-    }
-  }
-
-  if (N <= 0 || index < 0) return 0;
-
-  const unitMs = opts.unitMs !== undefined ? Number(opts.unitMs) : 300;
-  const overlapCap = opts.overlapCap !== undefined ? Math.max(1, Number(opts.overlapCap)) : 4;
-  const duration = opts.duration !== undefined ? Number(opts.duration) : getAnimationDuration(N);
-
-  if (duration <= 0) return 0;
-
-  const step = Math.max(0, duration - unitMs) / Math.max(1, N - overlapCap);
-  return Math.round(index * step);
-}
-
-/**
- * Performs a staged 3-phase animated transition (Heer & Robertson 2007)
- * Phase 1: Fade-out (0.25 * T)
- * Phase 2: Move / Reposition / Change Type (0.50 * T)
- * Phase 3: Fade-in (0.25 * T)
- *
- * @param {Object} chart Chart.js instance
- * @param {Object|Function} newData New data object or mutator function
- * @param {string|Object} [newTypeOrOptions] Optional new chart type string or options
- * @param {Object} [options={}] Staged transition options { duration, easing, onComplete }
- * @returns {Promise<void>} Resolves when transition finishes
- */
-function animateStagedUpdate(chart, newData, newTypeOrOptions = {}, options = {}) {
-  const opts = typeof newTypeOrOptions === 'object' && newTypeOrOptions !== null && !Array.isArray(newTypeOrOptions) && !('type' in newTypeOrOptions && typeof newTypeOrOptions.type === 'string')
-    ? { ...newTypeOrOptions, ...options }
-    : { ...options, type: typeof newTypeOrOptions === 'string' ? newTypeOrOptions : undefined };
-
-  return new Promise((resolve) => {
-    if (!chart || !chart.data) {
-      resolve();
-      return;
-    }
-
-    const n = Array.isArray(chart.data.labels) ? chart.data.labels.length : 8;
-    const totalDuration = opts.duration !== undefined ? Number(opts.duration) : getAnimationDuration(n);
-    const reduceMotion = isReducedMotionPreferred() || totalDuration === 0;
-
-    // Save original colors for restoration in phase 3
-    const savedColors = (chart.data.datasets || []).map(ds => ({
-      backgroundColor: Array.isArray(ds.backgroundColor) ? [...ds.backgroundColor] : ds.backgroundColor,
-      borderColor: Array.isArray(ds.borderColor) ? [...ds.borderColor] : ds.borderColor
-    }));
-
-    // Apply data mutator or replacement helper
-    const applyDataChange = () => {
-      if (typeof newData === 'function') {
-        newData(chart);
-      } else if (newData && typeof newData === 'object') {
-        if (newData.labels) chart.data.labels = [...newData.labels];
-        if (newData.datasets) {
-          chart.data.datasets = newData.datasets.map((ds, i) => {
-            const copy = { ...ds };
-            if (!copy.backgroundColor && savedColors[i]) {
-              copy.backgroundColor = typeof savedColors[i].backgroundColor === 'string'
-                ? hexToRgba(savedColors[i].backgroundColor, 0.4)
-                : savedColors[i].backgroundColor;
-            }
-            if (!copy.borderColor && savedColors[i]) {
-              copy.borderColor = typeof savedColors[i].borderColor === 'string'
-                ? hexToRgba(savedColors[i].borderColor, 0.5)
-                : savedColors[i].borderColor;
-            }
-            return copy;
-          });
-        }
-      }
-      if (opts.type && typeof opts.type === 'string') {
-        if (chart.config) chart.config.type = opts.type;
-        chart.type = opts.type;
-        if (Array.isArray(chart.data && chart.data.datasets)) {
-          chart.data.datasets.forEach(ds => { ds.type = opts.type; });
-        }
-      }
-    };
-
-    if (reduceMotion) {
-      applyDataChange();
-      chart.update('none');
-      if (typeof opts.onComplete === 'function') opts.onComplete();
-      resolve();
-      return;
-    }
-
-    // Cancel any previous staged transition
-    if (chart._kcStagedTimers) {
-      chart._kcStagedTimers.forEach(t => clearTimeout(t));
-    }
-    chart._kcStagedTimers = [];
-
-    const tOut = Math.max(100, Math.round(0.25 * totalDuration));
-    const tMove = Math.max(150, Math.round(0.50 * totalDuration));
-    const tIn = Math.max(100, Math.round(0.25 * totalDuration));
-
-    if (!chart.options) chart.options = {};
-    if (!chart.options.animation) chart.options.animation = {};
-
-    // Phase 1: Fade out (dim current marks)
-    (chart.data.datasets || []).forEach(ds => {
-      if (typeof ds.backgroundColor === 'string') {
-        ds.backgroundColor = hexToRgba(ds.backgroundColor, 0.15);
-      } else if (Array.isArray(ds.backgroundColor)) {
-        ds.backgroundColor = ds.backgroundColor.map(c => typeof c === 'string' ? hexToRgba(c, 0.15) : c);
-      }
-      if (typeof ds.borderColor === 'string') {
-        ds.borderColor = hexToRgba(ds.borderColor, 0.2);
-      } else if (Array.isArray(ds.borderColor)) {
-        ds.borderColor = ds.borderColor.map(c => typeof c === 'string' ? hexToRgba(c, 0.2) : c);
-      }
-    });
-    chart.options.animation.duration = tOut;
-    chart.options.animation.easing = 'easeOutCubic';
-    chart.update();
-
-    // Phase 2: Apply changes & Animate move
-    const timer1 = setTimeout(() => {
-      applyDataChange();
-      chart.options.animation.duration = tMove;
-      chart.options.animation.easing = 'easeOutCubic';
-      chart.update();
-
-      // Phase 3: Fade in (restore vibrancy)
-      const timer2 = setTimeout(() => {
-        (chart.data.datasets || []).forEach((ds, i) => {
-          if (savedColors[i]) {
-            ds.backgroundColor = savedColors[i].backgroundColor;
-            ds.borderColor = savedColors[i].borderColor;
-          }
-        });
-        chart.options.animation.duration = tIn;
-        chart.options.animation.easing = 'easeInCubic';
-        chart.update();
-        if (typeof opts.onComplete === 'function') opts.onComplete();
-        resolve();
-      }, tMove);
-
-      chart._kcStagedTimers.push(timer2);
-    }, tOut);
-
-    chart._kcStagedTimers.push(timer1);
-  });
-}
-
-/**
- * Universal Chart.js Pulse Alert Plugin & Trigger (Bartram et al. 2003 / Healey & Enns 2012).
- * Drives damped sinusoidal focal ring on threshold crossings:
- * scale(t) = 1 + A * sin(2*PI*f*t) * exp(-t/tau)
- * Auto-extinguishes after 3 pulses (t >= 3/f).
- */
-const kcPulsePlugin = {
-  id: 'kcPulse',
-  afterDatasetsDraw(chart, args, pluginOptions) {
-    const pulseState = chart._kcPulseState;
-    if (!pulseState || !pulseState.active) return;
-
-    const ctx = chart.ctx;
-    if (!ctx) return;
-
-    const t = pulseState.elapsedSec;
-    const { amplitude = 0.08, frequency = 2, tau = 1.2, color = '#E66101' } = pulseState;
-    const scale = 1 + amplitude * Math.sin(2 * Math.PI * frequency * t) * Math.exp(-t / tau);
-    const alpha = Math.max(0, Math.min(1, Math.exp(-t / tau)));
-
-    const meta = chart.getDatasetMeta(pulseState.datasetIndex || 0);
-    if (!meta || !meta.data) return;
-
-    ctx.save();
-    pulseState.indices.forEach(idx => {
-      const elem = meta.data[idx];
-      if (!elem) return;
-      const { x, y } = elem.getProps ? elem.getProps(['x', 'y'], true) : { x: elem.x, y: elem.y };
-
-      // Point / Arc Element Pulse
-      const baseRadius = elem.options?.radius || elem.options?.hoverRadius || (elem.width ? elem.width / 4 : 10);
-      const pulseRadius = Math.max(4, (baseRadius + 6) * scale);
-
-      ctx.beginPath();
-      ctx.arc(x, y, pulseRadius, 0, 2 * Math.PI);
-      ctx.strokeStyle = hexToRgba(color, alpha * 0.9);
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(x, y, Math.max(2, pulseRadius * 0.6), 0, 2 * Math.PI);
-      ctx.fillStyle = hexToRgba(color, alpha * 0.35);
-      ctx.fill();
-
-      // Top Highlight Badge for Bars
-      if (elem.base !== undefined && elem.width) {
-        ctx.fillStyle = hexToRgba(color, alpha * 0.95);
-        ctx.font = 'bold 10px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('⚠ ALERTE', x, Math.max(14, y - pulseRadius - 4));
-      }
-    });
-    ctx.restore();
-  }
-};
-
-/**
- * Attaches or triggers an attention-capture pulse alert on threshold-crossing marks.
- *
- * @param {Object} chart Chart.js instance
- * @param {Object} [options={}] Configuration { indices, threshold, targetVal, datasetIndex, color, onComplete }
- * @returns {Object} Control handle { stop: Function }
- */
-function attachPulseAlert(chart, options = {}) {
-  if (!chart) return { stop: () => {} };
-
-  if (isReducedMotionPreferred()) {
-    if (typeof options.onComplete === 'function') options.onComplete();
-    return { stop: () => {} };
-  }
-
-  let targetIndices = options.indices;
-  if (!Array.isArray(targetIndices)) {
-    targetIndices = [];
-    const dsIdx = options.datasetIndex || 0;
-    const dataset = chart.data?.datasets?.[dsIdx];
-    if (dataset && Array.isArray(dataset.data)) {
-      dataset.data.forEach((val, i) => {
-        const num = typeof val === 'object' && val !== null ? (val.y ?? val.v ?? 0) : Number(val);
-        if (options.threshold !== undefined && num >= options.threshold) {
-          targetIndices.push(i);
-        } else if (options.condition && typeof options.condition === 'function' && options.condition(num, i)) {
-          targetIndices.push(i);
-        }
-      });
-      if (targetIndices.length === 0 && dataset.data.length > 0) {
-        let maxIdx = 0;
-        let maxVal = -Infinity;
-        dataset.data.forEach((v, i) => {
-          const num = typeof v === 'object' && v !== null ? (v.y ?? v.v ?? 0) : Number(v);
-          if (num > maxVal) { maxVal = num; maxIdx = i; }
-        });
-        targetIndices = [maxIdx];
-      }
-    }
-  }
-
-  const f = options.frequency || 2;
-  const maxDurationSec = 3 / f;
-  const startTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
-
-  chart._kcPulseState = {
-    active: true,
-    indices: targetIndices,
-    datasetIndex: options.datasetIndex || 0,
-    amplitude: options.amplitude || 0.08,
-    frequency: f,
-    tau: options.tau || 1.2,
-    color: options.color || '#D95F02',
-    elapsedSec: 0
-  };
-
-  let rafId = null;
-
-  const loop = () => {
-    if (!chart._kcPulseState || !chart._kcPulseState.active) return;
-    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const elapsed = (now - startTime) / 1000;
-    chart._kcPulseState.elapsedSec = elapsed;
-
-    if (elapsed >= maxDurationSec) {
-      chart._kcPulseState.active = false;
-      if (typeof chart.render === 'function') chart.render();
-      else if (typeof chart.draw === 'function') chart.draw();
-      if (typeof options.onComplete === 'function') options.onComplete();
-      return;
-    }
-
-    if (typeof chart.render === 'function') chart.render();
-    else if (typeof chart.draw === 'function') chart.draw();
-    if (typeof requestAnimationFrame !== 'undefined') {
-      rafId = requestAnimationFrame(loop);
-    }
-  };
-
-  if (typeof requestAnimationFrame !== 'undefined') {
-    rafId = requestAnimationFrame(loop);
-  }
-
-  return {
-    stop: () => {
-      if (chart._kcPulseState) chart._kcPulseState.active = false;
-      if (rafId && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(rafId);
-      if (typeof chart.render === 'function') chart.render();
-      else if (typeof chart.draw === 'function') chart.draw();
-    }
-  };
-}
-
-/**
- * Logarithmic scale zoom / drill-down animated transition (Bederson & Hollan 1994).
- * Formula: s(t) = s0 * (s1/s0)^p with p = easeInOutCubic(t/T)
- *
- * @param {Object} chart Chart.js instance
- * @param {Object|number} targetBoundsOrCategory Target min/max bounds or category index
- * @param {Object} [options={}] Options { duration: 350, axis: 'y' }
- * @returns {Promise<void>} Resolves when zoom transition completes
- */
-function animateZoomDrilldown(chart, targetBoundsOrCategory, options = {}) {
-  return new Promise((resolve) => {
-    if (!chart) { resolve(); return; }
-
-    const duration = options.duration !== undefined ? Number(options.duration) : 350;
-    const axis = options.axis || 'y';
-
-    if (isReducedMotionPreferred() || duration === 0) {
-      if (typeof targetBoundsOrCategory === 'object' && targetBoundsOrCategory !== null) {
-        if (!chart.options.scales) chart.options.scales = {};
-        if (!chart.options.scales[axis]) chart.options.scales[axis] = {};
-        if (targetBoundsOrCategory.min !== undefined) chart.options.scales[axis].min = targetBoundsOrCategory.min;
-        if (targetBoundsOrCategory.max !== undefined) chart.options.scales[axis].max = targetBoundsOrCategory.max;
-      }
-      chart.update('none');
-      if (typeof options.onComplete === 'function') options.onComplete();
-      resolve();
-      return;
-    }
-
-    const scale = chart.scales ? chart.scales[axis] : null;
-    const currentMin = (chart.options.scales && chart.options.scales[axis] && chart.options.scales[axis].min !== undefined)
-      ? chart.options.scales[axis].min
-      : (scale ? scale.min : 0);
-    const currentMax = (chart.options.scales && chart.options.scales[axis] && chart.options.scales[axis].max !== undefined)
-      ? chart.options.scales[axis].max
-      : (scale ? scale.max : 100);
-
-    const targetMin = (typeof targetBoundsOrCategory === 'object' && targetBoundsOrCategory.min !== undefined) ? targetBoundsOrCategory.min : currentMin;
-    const targetMax = (typeof targetBoundsOrCategory === 'object' && targetBoundsOrCategory.max !== undefined) ? targetBoundsOrCategory.max : (typeof targetBoundsOrCategory === 'number' ? targetBoundsOrCategory : currentMax);
-
-    const startTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const easeInOutCubic = (p) => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-
-    const step = () => {
-      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-      const progress = Math.min(1, Math.max(0, (now - startTime) / duration));
-      const p = easeInOutCubic(progress);
-
-      if (!chart.options.scales) chart.options.scales = {};
-      if (!chart.options.scales[axis]) chart.options.scales[axis] = {};
-      chart.options.scales[axis].min = Math.round(currentMin + (targetMin - currentMin) * p);
-      chart.options.scales[axis].max = Math.round(currentMax + (targetMax - currentMax) * p);
-
-      chart.update('none');
-
-      if (progress < 1) {
-        if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(step);
-        else setTimeout(step, 16);
-      } else {
-        if (typeof options.onComplete === 'function') options.onComplete();
-        resolve();
-      }
-    };
-
-    if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(step);
-    else setTimeout(step, 16);
-  });
-}
-
-/**
- * Computes event segmentation cut points for narrative dataviz (Zacks & Tversky 2001, Hullman 2011).
- * Formula: delta(f_i, f_{i+1}) = sum_j |v_j(f_{i+1}) - v_j(f_i)| / sigma_v > theta
- *
- * @param {Array<Array<number>|Object>} frames Array of data frames over time
- * @param {Object} [options={}] Options { theta: 1.5 }
- * @returns {Array<number>} Scene cut indices
- */
-function computeEventSegmentation(frames, options = {}) {
-  if (!Array.isArray(frames) || frames.length < 2) return [0];
-
-  const theta = options.theta !== undefined ? Number(options.theta) : 1.5;
-
-  const vectors = frames.map(f => {
-    if (Array.isArray(f)) return f.map(Number);
-    if (f && Array.isArray(f.data)) return f.data.map(Number);
-    if (f && typeof f === 'object') return Object.values(f).filter(v => typeof v === 'number');
-    return [];
-  });
-
-  const deltas = [];
-  for (let i = 0; i < vectors.length - 1; i++) {
-    const v0 = vectors[i];
-    const v1 = vectors[i + 1];
-    const len = Math.min(v0.length, v1.length);
-    let diffSum = 0;
-    for (let j = 0; j < len; j++) {
-      diffSum += Math.abs(v1[j] - v0[j]);
-    }
-    deltas.push(diffSum);
-  }
-
-  const m = deltas.reduce((a, b) => a + b, 0) / (deltas.length || 1);
-  const varianceVal = deltas.reduce((acc, d) => acc + Math.pow(d - m, 2), 0) / (deltas.length || 1);
-  const sigma = Math.sqrt(varianceVal) || 1;
-
-  const cuts = [0];
-  deltas.forEach((d, idx) => {
-    const normalizedJump = (d - m) / sigma;
-    if (normalizedJump >= theta || (d / (m || 1) >= theta)) {
-      cuts.push(idx + 1);
-    }
-  });
-
-  if (cuts[cuts.length - 1] !== frames.length - 1) {
-    cuts.push(frames.length - 1);
-  }
-
-  return [...new Set(cuts)];
-}
-
-/**
- * Creates a narrative scene player for stepping through data stories (Hullman 2011).
- *
- * @param {Object} chart Chart.js instance
- * @param {Array<Object>} scenes Array of scenes { title, data, description }
- * @param {Object} [options={}] Configuration { sceneDuration: 500, dwellMs: 2000, onSceneChange: Function }
- * @returns {Object} Narrative player handle
- */
-function createNarrativeScenePlayer(chart, scenes = [], options = {}) {
-  let currentIndex = 0;
-  let isPlaying = false;
-  let playTimer = null;
-
-  const goToScene = (idx) => {
-    if (!scenes || scenes.length === 0) return;
-    currentIndex = Math.max(0, Math.min(scenes.length - 1, idx));
-    const scene = scenes[currentIndex];
-
-    if (chart && scene && scene.data) {
-      if (Array.isArray(scene.data)) {
-        if (chart.data && chart.data.datasets && chart.data.datasets[0]) {
-          chart.data.datasets[0].data = [...scene.data];
-        }
-      } else {
-        if (scene.data.labels && chart.data) chart.data.labels = [...scene.data.labels];
-        if (scene.data.datasets && chart.data && chart.data.datasets) {
-          chart.data.datasets.forEach((ds, i) => {
-            if (scene.data.datasets[i]) {
-              ds.data = [...scene.data.datasets[i].data];
-              if (scene.data.datasets[i].label) ds.label = scene.data.datasets[i].label;
-            }
-          });
-        }
-      }
-      const dur = isReducedMotionPreferred() ? 0 : (options.sceneDuration || 500);
-      if (chart.options && chart.options.animation) {
-        chart.options.animation.duration = dur;
-        chart.options.animation.easing = 'easeOutCubic';
-      }
-      if (chart.update) chart.update();
-    }
-
-    if (typeof options.onSceneChange === 'function') {
-      options.onSceneChange(currentIndex, scene);
-    }
-  };
-
-  const nextScene = () => {
-    if (currentIndex < scenes.length - 1) {
-      goToScene(currentIndex + 1);
-    } else {
-      goToScene(0);
-      pause();
-    }
-  };
-
-  const prevScene = () => {
-    if (currentIndex > 0) goToScene(currentIndex - 1);
-  };
-
-  const play = () => {
-    isPlaying = true;
-    const dwell = Math.max(1500, options.dwellMs || 2200);
-    const tick = () => {
-      if (!isPlaying) return;
-      if (currentIndex < scenes.length - 1) {
-        nextScene();
-        playTimer = setTimeout(tick, dwell);
-      } else {
-        pause();
-      }
-    };
-    playTimer = setTimeout(tick, dwell);
-  };
-
-  const pause = () => {
-    isPlaying = false;
-    if (playTimer) clearTimeout(playTimer);
-  };
-
-  return {
-    goToScene,
-    nextScene,
-    prevScene,
-    play,
-    pause,
-    getCurrentIndex: () => currentIndex,
-    getScenes: () => scenes,
-    isPlaying: () => isPlaying
-  };
-}
-
-/**
- * Lasseter (1987) Anticipation motion wrapper for major mutations (sort, drill-down).
- * Applies subtle pre-movement micro-recoil (a ≈ 0.06, Ta ≈ 60ms) before primary forward transition.
- * Proscribes cartoon bounce / elastic effects.
- *
- * @param {Object} chart Chart.js instance
- * @param {Function} mutatorFn Data mutation function to execute
- * @param {Object} [options={}] Options { recoilMs: 60, amplitude: 0.05 }
- * @returns {Promise<void>} Resolves when animation is completed
- */
-function animateWithAnticipation(chart, mutatorFn, options = {}) {
-  return new Promise((resolve) => {
-    if (!chart) {
-      if (typeof mutatorFn === 'function') mutatorFn();
-      resolve();
-      return;
-    }
-
-    if (isReducedMotionPreferred()) {
-      if (typeof mutatorFn === 'function') mutatorFn(chart);
-      chart.update('none');
-      resolve();
-      return;
-    }
-
-    const canvas = chart.canvas;
-    const recoilMs = options.recoilMs || 60;
-
-    if (canvas && canvas.style) {
-      const prevTransform = canvas.style.transform || '';
-      const prevTransition = canvas.style.transition || '';
-
-      canvas.style.transition = `transform ${recoilMs}ms cubic-bezier(0.4, 0, 0.6, 1)`;
-      canvas.style.transform = `${prevTransform} scale(0.98) translateY(3px)`.trim();
-
-      setTimeout(() => {
-        canvas.style.transition = `transform 180ms cubic-bezier(0, 0, 0.2, 1)`;
-        canvas.style.transform = prevTransform;
-
-        if (typeof mutatorFn === 'function') {
-          mutatorFn(chart);
-        }
-
-        const duration = options.duration || getAnimationDuration(chart.data?.labels?.length || 8);
-        if (chart.options && chart.options.animation) {
-          chart.options.animation.duration = duration;
-          chart.options.animation.easing = 'easeOutCubic';
-        }
-        chart.update();
-
-        setTimeout(() => {
-          canvas.style.transform = prevTransform;
-          canvas.style.transition = prevTransition;
-          resolve();
-        }, duration);
-      }, recoilMs);
-    } else {
-      if (typeof mutatorFn === 'function') mutatorFn(chart);
-      chart.update();
-      resolve();
-    }
-  });
-}
-
-/**
- * Universal Cognitive Animation Ticker (rAF loop with physical ms elapsed & deterministic easing).
- * Conforms to Ticker rAF contract: onFrame(easedU, elapsedMs).
- * Proscribes bounce/elastic, ensures instant resolution on reduced motion.
- *
- * @param {Object} options Configuration { duration, easing, onFrame, onComplete, reducedMotion }
- * @returns {Object} Control handle { stop: Function }
- */
-function createAnimationTicker(options = {}) {
-  const isReduced = options.reducedMotion !== undefined ? Boolean(options.reducedMotion) : isReducedMotionPreferred();
-  const duration = Math.max(0, Number(options.duration) || 500);
-  const onFrame = typeof options.onFrame === 'function' ? options.onFrame : () => {};
-  const onComplete = typeof options.onComplete === 'function' ? options.onComplete : () => {};
-
-  const easingMap = {
-    easeOutCubic: (u) => 1 - Math.pow(1 - u, 3),
-    easeInOutCubic: (u) => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2,
-    easeOutQuad: (u) => 1 - (1 - u) * (1 - u),
-    linear: (u) => u
-  };
-
-  const easeFn = typeof options.easing === 'function'
-    ? options.easing
-    : (easingMap[options.easing] || easingMap.easeOutCubic);
-
-  if (isReduced || duration === 0) {
-    onFrame(1, duration);
-    onComplete();
-    return { stop: () => {} };
-  }
-
-  let rafId = null;
-  let isStopped = false;
-  const startTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
-
-  const tick = () => {
-    if (isStopped) return;
-    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const elapsed = Math.max(0, now - startTime);
-    const u = Math.min(1, elapsed / duration);
-    const easedU = easeFn(u);
-
-    onFrame(easedU, elapsed);
-
-    if (u < 1) {
-      if (typeof requestAnimationFrame !== 'undefined') {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        setTimeout(tick, 16);
-      }
-    } else {
-      isStopped = true;
-      onComplete();
-    }
-  };
-
-  if (typeof requestAnimationFrame !== 'undefined') {
-    rafId = requestAnimationFrame(tick);
-  } else {
-    setTimeout(tick, 16);
-  }
-
-  return {
-    stop: () => {
-      isStopped = true;
-      if (rafId && typeof cancelAnimationFrame !== 'undefined') {
-        cancelAnimationFrame(rafId);
-      }
-    }
-  };
-}
-
-/**
- * B1 (09): Révélation progressive de tracé / Path Drawing (Tversky 2002 / Heer & Robertson 2007).
- * Arc-length reparametrization (||gamma'(s)|| = 1) with easeInOutCubic.
- * Narrative mode: T ~ 2200ms ; Data update: ΔT(N) <= 800ms.
- *
- * @param {Object} chart Chart.js instance
- * @param {Object} [options={}] Options { duration: 2200, onComplete, reducedMotion }
- * @returns {Object} Control handle { stop: Function }
- */
-function animatePathDrawing(chart, options = {}) {
-  if (!chart) {
-    if (options.onComplete) options.onComplete();
-    return { stop: () => {} };
-  }
-
-  const duration = options.duration !== undefined ? Math.min(800, Math.max(0, options.duration)) : 750;
-
-  if (isReducedMotionPreferred() || options.reducedMotion || duration === 0) {
-    chart._kcPathDrawingProgress = 1;
-    chart.update('none');
-    if (options.onComplete) options.onComplete();
-    return { stop: () => {} };
-  }
-
-  chart._kcPathDrawingProgress = 0;
-  chart.update('none');
-
-  return createAnimationTicker({
-    duration: duration,
-    easing: options.easing || 'easeOutCubic',
-    reducedMotion: options.reducedMotion,
-    onFrame: (easedU) => {
-      chart._kcPathDrawingProgress = easedU;
-      chart.update('none');
-    },
-    onComplete: () => {
-      chart._kcPathDrawingProgress = 1;
-      chart.update('none');
-      if (typeof options.onComplete === 'function') options.onComplete();
-    }
-  });
-}
-
-/**
- * B2 (10): Compteur numérique animé / Count-up (Dehaene / Tversky et al. 2002).
- * Formula: v(t) = round(v0 + Δv * easeOutCubic(t/T))
- * Throttled to ~30Hz (>= 33ms between renders) with tabular numbers and exact final value.
- *
- * @param {HTMLElement|Function} target Target DOM element or callback(val)
- * @param {number} targetValue Final value
- * @param {Object} [options={}] Options { startValue: 0, duration: 500, prefix: '', suffix: '', formatFn }
- * @returns {Object} Control handle { stop: Function }
- */
-function animateCountUp(target, targetValue, options = {}) {
-  const v0 = options.startValue !== undefined ? Number(options.startValue) : 0;
-  const v1 = Number(targetValue) || 0;
-  const delta = v1 - v0;
-  const duration = options.duration !== undefined ? (Number(options.duration) === 0 ? 0 : Math.min(800, Math.max(100, Number(options.duration)))) : 500;
-  let lastRenderTime = 0;
-
-  const setValue = (val) => {
-    const rounded = Math.round(val);
-    const formatted = typeof options.formatFn === 'function'
-      ? options.formatFn(rounded)
-      : `${options.prefix || ''}${rounded.toLocaleString('fr-FR')}${options.suffix || ''}`;
-
-    if (typeof target === 'function') {
-      target(rounded, formatted);
-    } else if (target && typeof target === 'object') {
-      target.textContent = formatted;
-    }
-  };
-
-  if (isReducedMotionPreferred() || options.reducedMotion || duration === 0) {
-    setValue(v1);
-    if (typeof options.onComplete === 'function') options.onComplete();
-    return { stop: () => {} };
-  }
-
-  return createAnimationTicker({
-    duration: duration,
-    easing: 'easeOutCubic',
-    reducedMotion: options.reducedMotion,
-    onFrame: (easedU, elapsedMs) => {
-      // Throttle visual renders to >= 33ms (~30Hz)
-      if (elapsedMs - lastRenderTime >= 33 || easedU >= 1) {
-        lastRenderTime = elapsedMs;
-        const currentVal = v0 + delta * easedU;
-        setValue(currentVal);
-      }
-    },
-    onComplete: () => {
-      setValue(v1);
-      if (typeof options.onComplete === 'function') options.onComplete();
-    }
-  });
-}
-
-/**
- * B3 (11): Focus + Context / Dimming non-sélectionnés (Pirolli & Card 1999 / Furnas 1986 / Treisman).
- * Formula: α_target = 1.0 (selected S) or 0.25 (others). α_i(t) = α_target + (α_0 - α_target)(1-u)^2 (easeOutQuad, T <= 150ms).
- *
- * @param {Object} chart Chart.js instance
- * @param {number|Array<number>|Function} selectedIndices Selected dataset or element indices
- * @param {Object} [options={}] Options { duration: 140, onComplete, dimAlpha: 0.25 }
- * @returns {Object} Control handle { stop: Function }
- */
-function animateFocusContext(chart, selectedIndices, options = {}) {
-  if (!chart || !chart.data || !chart.data.datasets) {
-    if (options.onComplete) options.onComplete();
-    return { stop: () => {} };
-  }
-
-  const duration = Math.min(150, options.duration !== undefined ? Number(options.duration) : 140);
-  const dimAlpha = options.dimAlpha !== undefined ? Number(options.dimAlpha) : 0.25;
-
-  const isSelected = (idx, dsIdx) => {
-    if (selectedIndices === null || selectedIndices === undefined) return true; // reset all
-    if (typeof selectedIndices === 'function') return selectedIndices(idx, dsIdx);
-    if (Array.isArray(selectedIndices)) return selectedIndices.includes(idx) || selectedIndices.includes(dsIdx);
-    return selectedIndices === idx || selectedIndices === dsIdx;
-  };
-
-  chart.data.datasets.forEach((ds, dsIdx) => {
-    if (!ds._kcOriginalBg) {
-      ds._kcOriginalBg = ds.backgroundColor;
-      ds._kcOriginalBorder = ds.borderColor;
-    }
-
-    if (Array.isArray(ds._kcOriginalBg)) {
-      ds.backgroundColor = ds._kcOriginalBg.map((c, i) =>
-        isSelected(i, dsIdx) ? c : hexToRgba(c, dimAlpha)
-      );
-      if (Array.isArray(ds._kcOriginalBorder)) {
-        ds.borderColor = ds._kcOriginalBorder.map((c, i) =>
-          isSelected(i, dsIdx) ? c : hexToRgba(c, Math.min(1, dimAlpha + 0.1))
-        );
-      }
-    } else {
-      const active = isSelected(dsIdx, dsIdx);
-      ds.backgroundColor = active ? ds._kcOriginalBg : hexToRgba(ds._kcOriginalBg, dimAlpha);
-      ds.borderColor = active ? ds._kcOriginalBorder : hexToRgba(ds._kcOriginalBorder, Math.min(1, dimAlpha + 0.1));
-    }
-  });
-
-  chart.update('none');
-  if (typeof options.onComplete === 'function') options.onComplete();
-  return { stop: () => {} };
-}
-
-/**
- * B4 (12): Course de barres classée / Bar Chart Race / Rank Morphing (Robertson et al. CHI 2008 / MOT k<=4).
- * Formula: y_i(u) = y_r0(i) + (y_r1(i) - y_r0(i)) * easeInOutCubic(u).
- * Adjacent rank inversions only between frames, pause >= 450ms, N <= 6.
- *
- * @param {Object} chart Chart.js instance
- * @param {Array<Object>} frames Array of frames [{ year/label, data: [{ name, value, color }] }]
- * @param {Object} [options={}] Options { stepDuration: 600, pauseMs: 500, onStepChange, onComplete }
- * @returns {Object} Race player handle
- */
-function animateBarChartRace(chart, frames = [], options = {}) {
-  let currentFrameIdx = 0;
-  let isPlaying = false;
-  let stepTimer = null;
-  const stepDur = options.stepDuration || 600;
-  const pauseMs = Math.max(450, options.pauseMs || 500);
-
-  const applyFrame = (idx, animate = true) => {
-    if (!chart || !frames || !frames[idx]) return;
-    currentFrameIdx = idx;
-    const frame = frames[idx];
-    const sorted = [...frame.data].sort((a, b) => b.value - a.value).slice(0, 6);
-
-    chart.data.labels = sorted.map(item => item.name);
-    if (chart.data.datasets && chart.data.datasets[0]) {
-      chart.data.datasets[0].data = sorted.map(item => item.value);
-      chart.data.datasets[0].backgroundColor = sorted.map(item => item.color);
-      chart.data.datasets[0].borderColor = sorted.map(item => item.color);
-    }
-
-    if (chart.options && chart.options.animation) {
-      chart.options.animation.duration = (animate && !isReducedMotionPreferred() && !options.reducedMotion) ? stepDur : 0;
-      chart.options.animation.easing = 'easeInOutCubic';
-    }
-    chart.update();
-
-    if (typeof options.onStepChange === 'function') {
-      options.onStepChange(currentFrameIdx, frame);
-    }
-  };
-
-  const next = () => {
-    if (currentFrameIdx < frames.length - 1) {
-      applyFrame(currentFrameIdx + 1, true);
-    } else {
-      pause();
-      if (typeof options.onComplete === 'function') options.onComplete();
-    }
-  };
-
-  const prev = () => {
-    if (currentFrameIdx > 0) applyFrame(currentFrameIdx - 1, true);
-  };
-
-  const play = () => {
-    isPlaying = true;
-    const loop = () => {
-      if (!isPlaying) return;
-      if (currentFrameIdx < frames.length - 1) {
-        next();
-        stepTimer = setTimeout(loop, stepDur + pauseMs);
-      } else {
-        pause();
-      }
-    };
-    stepTimer = setTimeout(loop, pauseMs);
-  };
-
-  const pause = () => {
-    isPlaying = false;
-    if (stepTimer) clearTimeout(stepTimer);
-  };
-
-  return {
-    play,
-    pause,
-    next,
-    prev,
-    goToFrame: (idx) => applyFrame(idx, true),
-    getCurrentIndex: () => currentFrameIdx,
-    isPlaying: () => isPlaying
-  };
-}
-
-/**
- * B5 (13): Panoramique Caméra / Pan Overview+Detail (Shneiderman 1996 / Plumlee & Ware 2006).
- * Formula: c(u) = c0 + (c1 - c0) * easeInOutCubic(u).
- * T = clamp(dist_px / 2000 px/s, 120ms, 600ms). Updates scales.x.min/max with update('none').
- *
- * @param {Object} chart Chart.js instance
- * @param {Object} targetRange { min: number, max: number }
- * @param {Object} [options={}] Options { duration, onComplete }
- * @returns {Object} Control handle { stop: Function }
- */
-function animatePanCamera(chart, targetRange, options = {}) {
-  if (!chart || !chart.scales || !chart.scales.x) {
-    if (options.onComplete) options.onComplete();
-    return { stop: () => {} };
-  }
-
-  const currentMin = chart.scales.x.min;
-  const currentMax = chart.scales.x.max;
-  const targetMin = targetRange.min !== undefined ? targetRange.min : currentMin;
-  const targetMax = targetRange.max !== undefined ? targetRange.max : currentMax;
-
-  const dist = Math.abs(targetMin - currentMin);
-  const calculatedDuration = Math.min(600, Math.max(120, Math.round((dist / 10) * 100)));
-  const duration = options.duration !== undefined ? options.duration : calculatedDuration;
-
-  if (isReducedMotionPreferred() || options.reducedMotion || duration === 0) {
-    chart.options.scales.x.min = targetMin;
-    chart.options.scales.x.max = targetMax;
-    chart.update('none');
-    if (typeof options.onComplete === 'function') options.onComplete();
-    return { stop: () => {} };
-  }
-
-  return createAnimationTicker({
-    duration: duration,
-    easing: 'easeInOutCubic',
-    reducedMotion: options.reducedMotion,
-    onFrame: (easedU) => {
-      if (!chart.options.scales) chart.options.scales = {};
-      if (!chart.options.scales.x) chart.options.scales.x = {};
-      chart.options.scales.x.min = currentMin + (targetMin - currentMin) * easedU;
-      chart.options.scales.x.max = currentMax + (targetMax - currentMax) * easedU;
-      chart.update('none');
-    },
-    onComplete: () => {
-      chart.options.scales.x.min = targetMin;
-      chart.options.scales.x.max = targetMax;
-      chart.update('none');
-      if (typeof options.onComplete === 'function') options.onComplete();
-    }
-  });
-}
-
-/**
- * B6 (14): Morphing entre types de graphiques / Cross-Type Morphing (Robertson et al. 2008 / Cleveland & McGill 1984).
- * 32 contour sample points: x_i(p) = (1-p)*f_cart^-1(i) + p*g_polar^-1(i), p = easeInOutCubic(u).
- * Axis decor fades out on [0, 0.25T], labels fade in on [0.75T, T].
- * Enforces CSS 100% wrapper sizing to guarantee perceptual frame stability.
- *
- * @param {HTMLCanvasElement} canvas Target canvas element
- * @param {Array<Object>} items Data items [{ label, value, color }]
- * @param {string} fromType 'bar' | 'pie'
- * @param {string} toType 'pie' | 'bar'
- * @param {Object} [options={}] Options { duration: 800, onComplete }
- * @returns {Object} Control handle { stop: Function }
- */
-function animateCrossTypeMorph(canvas, items = [], fromType = 'bar', toType = 'pie', options = {}) {
-  if (!canvas) {
-    if (options.onComplete) options.onComplete();
-    return { stop: () => {} };
-  }
-
-  const ctx = canvas.getContext('2d');
-  const duration = options.duration !== undefined ? options.duration : 800;
-  const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1;
-  const rect = canvas.getBoundingClientRect();
-  const W = (rect.width || 600) * dpr;
-  const H = (rect.height || 400) * dpr;
-
-  canvas.width = W;
-  canvas.height = H;
-  canvas.style.width = '100%';
-  canvas.style.height = '100%';
-
-  const total = items.reduce((acc, it) => acc + it.value, 0) || 1;
-  const N = items.length;
-
-  const renderFrame = (p) => {
-    ctx.clearRect(0, 0, W, H);
-    ctx.save();
-
-    const barArea = { x: W * 0.12, y: H * 0.15, w: W * 0.76, h: H * 0.70 };
-    const pieCenter = { x: W * 0.5, y: H * 0.5, r: Math.min(W, H) * 0.32 };
-    const maxVal = Math.max(...items.map(it => it.value), 1);
-
-    // Alpha for bar axes [0 -> 0.25T fade-out]
-    const axisAlpha = Math.max(0, 1 - p / 0.25);
-    // Alpha for pie labels [0.75T -> 1.0T fade-in]
-    const labelAlpha = Math.max(0, (p - 0.75) / 0.25);
-
-    if (axisAlpha > 0) {
-      ctx.strokeStyle = `rgba(148, 163, 184, ${axisAlpha * 0.4})`;
-      ctx.lineWidth = 1 * dpr;
-      ctx.beginPath();
-      ctx.moveTo(barArea.x, barArea.y + barArea.h);
-      ctx.lineTo(barArea.x + barArea.w, barArea.y + barArea.h);
-      ctx.stroke();
-    }
-
-    let runningAngle = -Math.PI / 2;
-    const barWidth = (barArea.w / N) * 0.65;
-    const barSpacing = barArea.w / N;
-
-    items.forEach((item, idx) => {
-      const sliceAngle = (item.value / total) * 2 * Math.PI;
-      const barH = (item.value / maxVal) * barArea.h;
-      const barX = barArea.x + idx * barSpacing + (barSpacing - barWidth) / 2;
-      const barY = barArea.y + barArea.h - barH;
-
-      // 32 sample points contour interpolation
-      const points = [];
-      const M = 32;
-      for (let s = 0; s < M; s++) {
-        const uSample = s / (M - 1);
-
-        // Rectangular Cartesian coordinates
-        let cx = 0, cy = 0;
-        if (s < M / 4) {
-          cx = barX + (s / (M / 4)) * barWidth;
-          cy = barY;
-        } else if (s < M / 2) {
-          cx = barX + barWidth;
-          cy = barY + ((s - M / 4) / (M / 4)) * barH;
-        } else if (s < (3 * M) / 4) {
-          cx = barX + barWidth - ((s - M / 2) / (M / 4)) * barWidth;
-          cy = barY + barH;
-        } else {
-          cx = barX;
-          cy = barY + barH - ((s - (3 * M) / 4) / (M / 4)) * barH;
-        }
-
-        // Polar Sector coordinates
-        const polarTheta = runningAngle + uSample * sliceAngle;
-        const polarR = pieCenter.r;
-        const px = pieCenter.x + polarR * Math.cos(polarTheta) * (s < M / 2 ? 1 : 0);
-        const py = pieCenter.y + polarR * Math.sin(polarTheta) * (s < M / 2 ? 1 : 0);
-
-        // Morph interpolated position
-        const morphX = (1 - p) * cx + p * px;
-        const morphY = (1 - p) * cy + p * py;
-        points.push({ x: morphX, y: morphY });
-      }
-
-      ctx.beginPath();
-      ctx.fillStyle = item.color;
-      ctx.moveTo(points[0].x, points[0].y);
-      for (let i = 1; i < points.length; i++) {
-        ctx.lineTo(points[i].x, points[i].y);
-      }
-      ctx.closePath();
-      ctx.fill();
-
-      // Pie percentage labels
-      if (labelAlpha > 0) {
-        const midA = runningAngle + sliceAngle / 2;
-        const lx = pieCenter.x + (pieCenter.r + 24 * dpr) * Math.cos(midA);
-        const ly = pieCenter.y + (pieCenter.r + 24 * dpr) * Math.sin(midA);
-        ctx.fillStyle = `rgba(15, 23, 42, ${labelAlpha})`;
-        ctx.font = `600 ${11 * dpr}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillText(`${Math.round((item.value / total) * 100)}%`, lx, ly);
-      }
-
-      runningAngle += sliceAngle;
-    });
-
-    ctx.restore();
-  };
-
-  const forward = fromType === 'bar' && toType === 'pie';
-  return createAnimationTicker({
-    duration: duration,
-    easing: 'easeInOutCubic',
-    reducedMotion: options.reducedMotion,
-    onFrame: (easedU) => {
-      const p = forward ? easedU : (1 - easedU);
-      renderFrame(p);
-    },
-    onComplete: () => {
-      renderFrame(forward ? 1 : 0);
-      if (typeof options.onComplete === 'function') options.onComplete();
-    }
-  });
-}
-
-/**
- * B7 (15): Rescaling d'axe animé Linéaire <-> Logarithmique (Cleveland & McGill 1984 / Tufte 1983).
- * Formula: y_v(p) = (1-p)*m_lin(v) + p*m_log(v) with p = easeInOutCubic(u).
- * Dual synchronous tick ladders cross-faded: α_lin = 1-p, α_log = p.
- *
- * @param {Object} chart Chart.js instance
- * @param {string} targetType 'linear' | 'logarithmic'
- * @param {Object} [options={}] Options { duration: 600, onComplete }
- * @returns {Object} Control handle { stop: Function }
- */
-function animateAxisRescale(chart, targetType = 'logarithmic', options = {}) {
-  if (!chart || !chart.data || !chart.data.datasets) {
-    if (options.onComplete) options.onComplete();
-    return { stop: () => {} };
-  }
-
-  const duration = options.duration !== undefined ? options.duration : 600;
-  const ds = chart.data.datasets[0];
-  if (!ds || !Array.isArray(ds.data)) {
-    if (options.onComplete) options.onComplete();
-    return { stop: () => {} };
-  }
-
-  if (!chart._kcOriginalValues) {
-    chart._kcOriginalValues = [...ds.data];
-  }
-  const rawVals = chart._kcOriginalValues;
-  const minVal = Math.max(1, Math.min(...rawVals));
-  const maxVal = Math.max(...rawVals);
-
-  const mLin = (v) => (v - minVal) / (maxVal - minVal);
-  const mLog = (v) => (Math.log(v) - Math.log(minVal)) / (Math.log(maxVal) - Math.log(minVal));
-
-  const targetP = targetType === 'logarithmic' ? 1 : 0;
-  const initialP = chart._kcCurrentRescaleP !== undefined ? chart._kcCurrentRescaleP : (targetType === 'logarithmic' ? 0 : 1);
-
-  if (isReducedMotionPreferred() || options.reducedMotion || duration === 0) {
-    chart._kcCurrentRescaleP = targetP;
-    ds.data = rawVals.map(v => (targetP === 1 ? mLog(v) * 100 : mLin(v) * 100));
-    chart.update('none');
-    if (typeof options.onComplete === 'function') options.onComplete();
-    return { stop: () => {} };
-  }
-
-  return createAnimationTicker({
-    duration: duration,
-    easing: 'easeInOutCubic',
-    reducedMotion: options.reducedMotion,
-    onFrame: (easedU) => {
-      const p = initialP + (targetP - initialP) * easedU;
-      chart._kcCurrentRescaleP = p;
-      ds.data = rawVals.map(v => {
-        const norm = (1 - p) * mLin(v) + p * mLog(v);
-        return norm * 100;
-      });
-      chart.update('none');
-    },
-    onComplete: () => {
-      chart._kcCurrentRescaleP = targetP;
-      ds.data = rawVals.map(v => (targetP === 1 ? mLog(v) * 100 : mLin(v) * 100));
-      chart.update('none');
-      if (typeof options.onComplete === 'function') options.onComplete();
-    }
-  });
-}
-
-/**
- * B8 (16): Traînée cométaire / Motion Trails / Comet Chart (Heer & Robertson 2007).
- * Connected scatter plot: head advances at constant arc-length speed (s_head = u * L).
- * Tail exponential decay α(s) = exp(-s/λ) with λ ≈ 20% L, background trace α ≈ 0.18.
- *
- * @param {Object} chart Chart.js instance
- * @param {Array<Array<{x: number, y: number}>>} seriesPaths Array of path point series
- * @param {Object} [options={}] Options { duration: 2000, lambdaFrac: 0.20, onComplete }
- * @returns {Object} Control handle { stop: Function }
- */
-function animateMotionTrails(chart, seriesPaths = [], options = {}) {
-  if (!chart) {
-    if (options.onComplete) options.onComplete();
-    return { stop: () => {} };
-  }
-
-  const duration = options.duration !== undefined ? options.duration : 2000;
-  const lambdaFrac = options.lambdaFrac || 0.20;
-
-  if (isReducedMotionPreferred() || options.reducedMotion || duration === 0) {
-    chart._kcTrailProgress = 1;
-    chart.update('none');
-    if (typeof options.onComplete === 'function') options.onComplete();
-    return { stop: () => {} };
-  }
-
-  return createAnimationTicker({
-    duration: duration,
-    easing: 'linear',
-    reducedMotion: options.reducedMotion,
-    onFrame: (easedU) => {
-      chart._kcTrailProgress = easedU;
-      chart._kcTrailLambdaFrac = lambdaFrac;
-      chart.update('none');
-    },
-    onComplete: () => {
-      chart._kcTrailProgress = 1;
-      chart.update('none');
-      if (typeof options.onComplete === 'function') options.onComplete();
-    }
-  });
-}
-
-/**
- * B9 (17): Construction sérielle narrative / Series Build-up (Miller 1956 / Hullman et al. 2013).
- * Cumulative gate: series j visible <=> t > j * Ts, Ts >= 800ms, fade-in 250ms, j_max <= 4.
- * Fade-in via RGBA opacity on chart.update('none').
- *
- * @param {Object} chart Chart.js instance
- * @param {Object} [options={}] Options { stepDuration: 900, fadeInMs: 250, onStep, onComplete }
- * @returns {Object} Control handle { stop: Function }
- */
-function animateSeriesBuildup(chart, options = {}) {
-  if (!chart || !chart.data || !chart.data.datasets) {
-    if (options.onComplete) options.onComplete();
-    return { stop: () => {} };
-  }
-
-  const datasets = chart.data.datasets;
-  const numSeries = Math.min(4, datasets.length);
-  const stepDur = Math.max(800, options.stepDuration || 900);
-  const fadeInMs = Math.min(300, options.fadeInMs || 250);
-  const totalDuration = numSeries * stepDur;
-
-  const savedColors = datasets.map(ds => ({
-    borderColor: ds.borderColor,
-    backgroundColor: ds.backgroundColor
-  }));
-
-  if (isReducedMotionPreferred() || options.reducedMotion || totalDuration === 0) {
-    datasets.forEach((ds, i) => {
-      ds.borderColor = savedColors[i].borderColor;
-      ds.backgroundColor = savedColors[i].backgroundColor;
-    });
-    chart.update('none');
-    if (typeof options.onComplete === 'function') options.onComplete();
-    return { stop: () => {} };
-  }
-
-  return createAnimationTicker({
-    duration: totalDuration,
-    easing: 'linear',
-    reducedMotion: options.reducedMotion,
-    onFrame: (easedU, elapsedMs) => {
-      datasets.forEach((ds, j) => {
-        const startTime = j * stepDur;
-        if (elapsedMs < startTime) {
-          ds.borderColor = 'rgba(0,0,0,0)';
-          ds.backgroundColor = 'rgba(0,0,0,0)';
-        } else {
-          const fadeProgress = Math.min(1, (elapsedMs - startTime) / fadeInMs);
-          const alpha = 1 - Math.pow(1 - fadeProgress, 2); // easeOutQuad
-          ds.borderColor = hexToRgba(savedColors[j].borderColor, alpha);
-          ds.backgroundColor = hexToRgba(savedColors[j].backgroundColor, alpha * 0.85);
-        }
-      });
-      chart.update('none');
-    },
-    onComplete: () => {
-      datasets.forEach((ds, i) => {
-        ds.borderColor = savedColors[i].borderColor;
-        ds.backgroundColor = savedColors[i].backgroundColor;
-      });
-      chart.update('none');
-      if (typeof options.onComplete === 'function') options.onComplete();
-    }
-  });
-}
-
-/**
  * Mode compact recalculé au redimensionnement (gabarits DOM : tableaux).
  * Un seul ResizeObserver par conteneur : un nouvel appel sur le même conteneur (re-rendu au
  * changement de thème sans destroy) déconnecte l'observateur précédent, rien ne s'empile.
@@ -2250,216 +970,6 @@ function createCompactResizePlugin(measureCompact, initialCompact, onFlip) {
       if (next === null || next === undefined || next === current) return;
       current = Boolean(next);
       onFlip(current, chart);
-    }
-  };
-}
-
-/**
- * B10 (18): Scrollytelling à pas avec hystérésis (Conlen & Heer 2019 / Zacks & Tversky 2001).
- * Fraction mapping: r = (scrollTop / scrollMax) * (n - 1) in [0, n - 1].
- * Advance: r >= k + 0.65 ; Recede: r <= k - 0.65 (deadband +-0.15 around k + 0.5).
- * Enforces flex-shrink: 0 on story sections.
- *
- * @param {HTMLElement|string} scrollContainer DOM container or selector
- * @param {Array<Object>} steps Step definitions [{ id, title, data }]
- * @param {Object} [options={}] Options { onStepChange: Function }
- * @returns {Object} Scrollytelling manager handle { destroy: Function }
- */
-function initScrollytelling(scrollContainer, steps = [], options = {}) {
-  const container = typeof scrollContainer === 'string' ? document.querySelector(scrollContainer) : scrollContainer;
-  if (!container || !steps.length) return { destroy: () => {} };
-
-  let currentStep = 0;
-  let lastScrollTop = container.scrollTop;
-  const n = steps.length;
-
-  const onScroll = () => {
-    const scrollTop = container.scrollTop;
-    const scrollMax = Math.max(1, container.scrollHeight - container.clientHeight);
-    const r = (scrollTop / scrollMax) * (n - 1);
-    const isScrollingDown = scrollTop >= lastScrollTop;
-    lastScrollTop = scrollTop;
-
-    let targetStep = currentStep;
-    if (isScrollingDown) {
-      if (r >= currentStep + 0.65 && currentStep < n - 1) {
-        targetStep = currentStep + 1;
-      }
-    } else {
-      if (r <= currentStep - 0.65 && currentStep > 0) {
-        targetStep = currentStep - 1;
-      }
-    }
-
-    if (targetStep !== currentStep) {
-      currentStep = targetStep;
-      if (typeof options.onStepChange === 'function') {
-        options.onStepChange(currentStep, steps[currentStep]);
-      }
-    }
-  };
-
-  container.addEventListener('scroll', onScroll, { passive: true });
-  return {
-    getCurrentStep: () => currentStep,
-    destroy: () => container.removeEventListener('scroll', onScroll)
-  };
-}
-
-/**
- * B11 (19): Amorti critique physique / Spring sans dépassement (Card et al. 1991 / Dragicevic 2011).
- * Exact analytic solution of critically damped oscillator (ζ = 1):
- * x(t) = x1 - (x1 - x0)(1 + ω*t) * e^(-ω*t) with ω = 6 / T for T = 500ms.
- * Evaluated with physical elapsed ms from ticker (never normalized u).
- *
- * @param {HTMLElement|Function} target Target element or callback(x)
- * @param {number} x0 Initial position/value
- * @param {number} x1 Target equilibrium position/value
- * @param {Object} [options={}] Options { duration: 500, onComplete }
- * @returns {Object} Control handle { stop: Function }
- */
-function animateCriticalDamping(target, x0 = 0, x1 = 100, options = {}) {
-  const duration = options.duration !== undefined ? Number(options.duration) : 500;
-  const omega = 6 / duration; // ω for t_95% = 3/ω = 500ms
-
-  const setPos = (val) => {
-    if (typeof target === 'function') {
-      target(val);
-    } else if (target && target.style) {
-      target.style.transform = `translateX(${val}px)`;
-    }
-  };
-
-  if (isReducedMotionPreferred() || options.reducedMotion || duration === 0) {
-    setPos(x1);
-    if (typeof options.onComplete === 'function') options.onComplete();
-    return { stop: () => {} };
-  }
-
-  return createAnimationTicker({
-    duration: duration,
-    easing: 'linear', // physical math drives the easing internally
-    reducedMotion: options.reducedMotion,
-    onFrame: (easedU, elapsedMs) => {
-      const t = elapsedMs; // physical ms
-      const xt = x1 - (x1 - x0) * (1 + omega * t) * Math.exp(-omega * t);
-      setPos(xt);
-    },
-    onComplete: () => {
-      setPos(x1);
-      if (typeof options.onComplete === 'function') options.onComplete();
-    }
-  });
-}
-
-/**
- * B12 (20): Flash d'onset pour valeurs modifiées / Delta Highlight (Jonides & Yantis 1988 / Healey & Enns 2012 / WCAG SC 2.3.1).
- * Formula: B(t) = B0 * e^(-t/τ) with B0 <= 0.35, τ ≈ 400ms, tick rate >= 800ms (<= 2 flashes/s).
- * Highlight overlay on modified marks, purged when B < 0.01.
- */
-const kcDeltaFlashPlugin = {
-  id: 'kcDeltaFlash',
-  afterDatasetsDraw(chart, args, pluginOptions) {
-    const flashState = chart._kcDeltaFlashState;
-    if (!flashState || !flashState.active) return;
-
-    const ctx = chart.ctx;
-    if (!ctx) return;
-
-    const t = flashState.elapsedMs;
-    const { B0 = 0.35, tau = 400, color = '#E66101', modifiedIndices = [] } = flashState;
-    const brightness = B0 * Math.exp(-t / tau);
-
-    if (brightness < 0.01) {
-      flashState.active = false;
-      return;
-    }
-
-    const meta = chart.getDatasetMeta(flashState.datasetIndex || 0);
-    if (!meta || !meta.data) return;
-
-    ctx.save();
-    modifiedIndices.forEach(idx => {
-      const elem = meta.data[idx];
-      if (!elem) return;
-      const { x, y, base, width } = elem;
-
-      // Render glowing onset overlay
-      if (base !== undefined && width !== undefined) {
-        ctx.fillStyle = hexToRgba(color, brightness);
-        const barTop = Math.min(y, base);
-        const barHeight = Math.abs(base - y);
-        ctx.fillRect(x - width / 2, barTop, width, barHeight);
-
-        // Crisp border highlight
-        ctx.strokeStyle = hexToRgba(color, Math.min(1, brightness * 2.5));
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x - width / 2, barTop, width, barHeight);
-      }
-    });
-    ctx.restore();
-  }
-};
-
-/**
- * Attaches a delta onset flash highlight on modified marks.
- *
- * @param {Object} chart Chart.js instance
- * @param {Array<number>} modifiedIndices Indices of changed items
- * @param {Object} [options={}] Options { B0: 0.35, tau: 400, color, datasetIndex, onComplete }
- * @returns {Object} Control handle { stop: Function }
- */
-function attachDeltaFlash(chart, modifiedIndices = [], options = {}) {
-  if (!chart) return { stop: () => {} };
-
-  if (isReducedMotionPreferred() || options.reducedMotion) {
-    if (typeof options.onComplete === 'function') options.onComplete();
-    return { stop: () => {} };
-  }
-
-  const B0 = Math.min(0.35, options.B0 || 0.35);
-  const tau = options.tau || 400;
-  const startTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
-
-  chart._kcDeltaFlashState = {
-    active: true,
-    modifiedIndices: modifiedIndices,
-    datasetIndex: options.datasetIndex || 0,
-    B0: B0,
-    tau: tau,
-    color: options.color || '#E66101',
-    elapsedMs: 0
-  };
-
-  let rafId = null;
-  const loop = () => {
-    if (!chart._kcDeltaFlashState || !chart._kcDeltaFlashState.active) return;
-    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const elapsed = now - startTime;
-    chart._kcDeltaFlashState.elapsedMs = elapsed;
-
-    if (Math.exp(-elapsed / tau) < 0.01) {
-      chart._kcDeltaFlashState.active = false;
-      chart.render();
-      if (typeof options.onComplete === 'function') options.onComplete();
-      return;
-    }
-
-    chart.render();
-    if (typeof requestAnimationFrame !== 'undefined') {
-      rafId = requestAnimationFrame(loop);
-    }
-  };
-
-  if (typeof requestAnimationFrame !== 'undefined') {
-    rafId = requestAnimationFrame(loop);
-  }
-
-  return {
-    stop: () => {
-      if (chart._kcDeltaFlashState) chart._kcDeltaFlashState.active = false;
-      if (rafId && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(rafId);
-      chart.render();
     }
   };
 }
@@ -2711,7 +1221,7 @@ function getValenceColor(tokens, direction = 0, metricType = 'gain') {
 
   const metricRole = getMetricRole(metricType);
 
-  let role = 'neutral';
+  let role;
   if (metricRole === 'neutral') {
     if (dir === 'up') role = 'info';
     else if (dir === 'down') role = 'neutral';
@@ -2758,7 +1268,7 @@ function getEmphasisStyle(tokens, role = 'focal', options = {}) {
   const status = t.status || {};
   const r = String(role || 'focal').trim().toLowerCase().replace(/[-_]/g, '');
 
-  let style = {};
+  let style;
 
   if (['focal', 'hero', 'primary', 'focus'].includes(r)) {
     const color = emphasis.focal || t.palette?.[0] || '#2B8CBE';
@@ -2888,7 +1398,7 @@ function getThresholdStatus(value, target, thresholds = {}, polarity = 'higher-i
   const pol = String(polarity || threshObj.polarity || 'higher-is-better').trim().toLowerCase().replace(/[-_]/g, '');
   const isLowerBetter = ['lowerisbetter', 'cost', 'risk', 'churn', 'loss', 'latency', 'defect', 'inverted'].includes(pol);
 
-  let status = 'success';
+  let status;
   if (isLowerBetter) {
     let successBound = threshObj.success !== undefined ? threshObj.success : (threshObj.danger !== undefined && threshObj.warning !== undefined ? threshObj.warning : 1.0);
     if (successBound > 1.5) successBound /= 100;
@@ -3202,7 +1712,7 @@ function resolveSeriesBudget(datasets, options = {}) {
   const scored = datasets.map((ds, idx) => {
     const isFocal = ds.role === 'focal' || ds.emphasis === 'focal' || ds.priority === true;
     const data = Array.isArray(ds.data) ? ds.data : [];
-    let metricVal = 0;
+    let metricVal;
     if (rankBy === 'last' && data.length > 0) {
       const last = data[data.length - 1];
       const lastNum = typeof last === 'number' ? last : (last && typeof last.y === 'number' ? last.y : NaN);
@@ -3871,13 +2381,11 @@ const kitChartsDataLabelsPlugin = {
           const rawVal = dataset.data[index];
           if (rawVal === null || rawVal === undefined) return;
 
-          let val = 0;
-          let isFloating = false;
+          let val;
           if (Array.isArray(rawVal)) {
             // Waterfall floating bar [start, end]
             val = rawVal[1] - rawVal[0];
             if (rawVal[0] === 0) val = rawVal[1];
-            isFloating = true;
           } else if (typeof rawVal === 'object' && rawVal !== null) {
             val = rawVal.y ?? rawVal.x ?? rawVal.v ?? rawVal.value ?? 0;
           } else {
@@ -3887,7 +2395,7 @@ const kitChartsDataLabelsPlugin = {
           if (isNaN(val)) return;
           if (val === 0 && isStacked) return;
 
-          let labelText = '';
+          let labelText;
           try {
             if (typeof opts.formatter === 'function') {
               labelText = String(opts.formatter(val, { dataset, datasetIndex, index, dataIndex: index, chart, rawVal }) ?? '');
@@ -3999,7 +2507,7 @@ const kitChartsDataLabelsPlugin = {
           // Skip if arc length is too small for text
           const arcLength = radius * arcSpan;
           const percentText = `${Math.round(ratio * 100)}${FR_NBSP}%`;
-          let labelText = '';
+          let labelText;
           try {
             if (typeof opts.formatter === 'function') {
               labelText = String(opts.formatter(val, { dataset, datasetIndex, index, dataIndex: index, chart, ratio, percentText, rawVal }) ?? '');
@@ -4046,7 +2554,7 @@ const kitChartsDataLabelsPlugin = {
 
           if (radius < 20) return;
 
-          let labelText = '';
+          let labelText;
           try {
             if (typeof opts.formatter === 'function') {
               labelText = String(opts.formatter(val, { dataset, datasetIndex, index, dataIndex: index, chart, rawVal }) ?? '');
@@ -4092,7 +2600,7 @@ const kitChartsDataLabelsPlugin = {
           if (rawVal === null || rawVal === undefined) return;
           const val = typeof rawVal === 'number' ? rawVal : (rawVal && typeof rawVal === 'object' ? Number(rawVal.value ?? rawVal.v ?? 0) : Number(rawVal) || 0);
 
-          let labelText = '';
+          let labelText;
           try {
             if (typeof opts.formatter === 'function') {
               labelText = String(opts.formatter(val, { dataset, datasetIndex, index, dataIndex: index, chart, rawVal }) ?? '');
@@ -4155,7 +2663,7 @@ const kitChartsDataLabelsPlugin = {
             if (rawVal === null || rawVal === undefined) return;
             const val = typeof rawVal === 'number' ? rawVal : (rawVal && typeof rawVal === 'object' ? Number(rawVal.value ?? rawVal.y ?? 0) : Number(rawVal) || 0);
 
-            let labelText = '';
+            let labelText;
             try {
               if (typeof opts.formatter === 'function') {
                 labelText = String(opts.formatter(val, { dataset, datasetIndex, index: col, dataIndex: col, chart, rawVal }) ?? '');
@@ -4218,7 +2726,7 @@ const kitChartsDataLabelsPlugin = {
             const val = typeof rawVal === 'number' ? rawVal : (rawVal && typeof rawVal === 'object' ? Number(rawVal.value ?? rawVal.y ?? 0) : Number(rawVal) || 0);
 
             if (opts.showAllPoints || index === 0 || index === pts.length - 1 || opts.display === true) {
-              let labelText = '';
+              let labelText;
               try {
                 if (typeof opts.formatter === 'function') {
                   labelText = String(opts.formatter(val, { dataset, datasetIndex, index, dataIndex: index, chart, rawVal }) ?? '');
@@ -4249,7 +2757,7 @@ const kitChartsDataLabelsPlugin = {
 if (typeof Chart !== 'undefined' && Chart.register) {
   try {
     Chart.register(kitChartsDataLabelsPlugin);
-  } catch (e) {}
+  } catch (e) { /* déjà enregistré */ }
 }
 
 // Statistical helpers integration
@@ -4260,7 +2768,7 @@ try {
   } else if (typeof window !== 'undefined' && window.KitChartsStatHelpers) {
     statHelpers = window.KitChartsStatHelpers;
   }
-} catch (e) {}
+} catch (e) { /* stat-helpers absent */ }
 
 
 const mean = (statHelpers && statHelpers.mean) || function(d) {
@@ -4444,30 +2952,8 @@ const KitChartsTheme = {
   getContrastingTextColor,
   getDataLabelOptions,
   kitChartsDataLabelsPlugin,
-  getStaggerDelay,
-  animateStagedUpdate,
-  kcPulsePlugin,
-  attachPulseAlert,
-  animateZoomDrilldown,
-  computeEventSegmentation,
-  createNarrativeScenePlayer,
-  animateWithAnticipation,
-  createAnimationTicker,
-  animatePathDrawing,
-  animateCountUp,
-  animateFocusContext,
-  animateBarChartRace,
-  animatePanCamera,
-  animateCrossTypeMorph,
-  animateAxisRescale,
-  animateMotionTrails,
-  animateSeriesBuildup,
-  initScrollytelling,
   observeCompactWidth,
   createCompactResizePlugin,
-  animateCriticalDamping,
-  kcDeltaFlashPlugin,
-  attachDeltaFlash,
   getStoredTheme,
   setStoredTheme,
   getStoredLabels,
@@ -4533,30 +3019,8 @@ if (typeof window !== 'undefined') {
   window.getContrastingTextColor = getContrastingTextColor;
   window.getDataLabelOptions = getDataLabelOptions;
   window.kitChartsDataLabelsPlugin = kitChartsDataLabelsPlugin;
-  window.getStaggerDelay = getStaggerDelay;
-  window.animateStagedUpdate = animateStagedUpdate;
-  window.kcPulsePlugin = kcPulsePlugin;
-  window.attachPulseAlert = attachPulseAlert;
-  window.animateZoomDrilldown = animateZoomDrilldown;
-  window.computeEventSegmentation = computeEventSegmentation;
-  window.createNarrativeScenePlayer = createNarrativeScenePlayer;
-  window.animateWithAnticipation = animateWithAnticipation;
-  window.createAnimationTicker = createAnimationTicker;
-  window.animatePathDrawing = animatePathDrawing;
-  window.animateCountUp = animateCountUp;
-  window.animateFocusContext = animateFocusContext;
-  window.animateBarChartRace = animateBarChartRace;
-  window.animatePanCamera = animatePanCamera;
-  window.animateCrossTypeMorph = animateCrossTypeMorph;
-  window.animateAxisRescale = animateAxisRescale;
-  window.animateMotionTrails = animateMotionTrails;
-  window.animateSeriesBuildup = animateSeriesBuildup;
-  window.initScrollytelling = initScrollytelling;
   window.observeCompactWidth = observeCompactWidth;
   window.createCompactResizePlugin = createCompactResizePlugin;
-  window.animateCriticalDamping = animateCriticalDamping;
-  window.kcDeltaFlashPlugin = kcDeltaFlashPlugin;
-  window.attachDeltaFlash = attachDeltaFlash;
   window.getStoredTheme = getStoredTheme;
   window.setStoredTheme = setStoredTheme;
   window.getStoredLabels = getStoredLabels;
@@ -4626,30 +3090,8 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports.getContrastingTextColor = getContrastingTextColor;
   module.exports.getDataLabelOptions = getDataLabelOptions;
   module.exports.kitChartsDataLabelsPlugin = kitChartsDataLabelsPlugin;
-  module.exports.getStaggerDelay = getStaggerDelay;
-  module.exports.animateStagedUpdate = animateStagedUpdate;
-  module.exports.kcPulsePlugin = kcPulsePlugin;
-  module.exports.attachPulseAlert = attachPulseAlert;
-  module.exports.animateZoomDrilldown = animateZoomDrilldown;
-  module.exports.computeEventSegmentation = computeEventSegmentation;
-  module.exports.createNarrativeScenePlayer = createNarrativeScenePlayer;
-  module.exports.animateWithAnticipation = animateWithAnticipation;
-  module.exports.createAnimationTicker = createAnimationTicker;
-  module.exports.animatePathDrawing = animatePathDrawing;
-  module.exports.animateCountUp = animateCountUp;
-  module.exports.animateFocusContext = animateFocusContext;
-  module.exports.animateBarChartRace = animateBarChartRace;
-  module.exports.animatePanCamera = animatePanCamera;
-  module.exports.animateCrossTypeMorph = animateCrossTypeMorph;
-  module.exports.animateAxisRescale = animateAxisRescale;
-  module.exports.animateMotionTrails = animateMotionTrails;
-  module.exports.animateSeriesBuildup = animateSeriesBuildup;
-  module.exports.initScrollytelling = initScrollytelling;
   module.exports.observeCompactWidth = observeCompactWidth;
   module.exports.createCompactResizePlugin = createCompactResizePlugin;
-  module.exports.animateCriticalDamping = animateCriticalDamping;
-  module.exports.kcDeltaFlashPlugin = kcDeltaFlashPlugin;
-  module.exports.attachDeltaFlash = attachDeltaFlash;
   module.exports.checkRequiredArrays = checkRequiredArrays;
   module.exports.renderInvalidData = renderInvalidData;
   module.exports.escapeHtml = escapeHtml;

@@ -370,7 +370,6 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME)
     type: 'scatter',
     data: chartData,
     options: {
-      scales: {},
       ...defaultOpts,
       layout: { padding: { top: 8, bottom: 22, left: 6, right: 6 } },
       animation: getAccessibleAnimationOptions(tokens, {

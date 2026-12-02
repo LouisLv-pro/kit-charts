@@ -208,8 +208,8 @@
       const textPrimary = tokens.textPrimary || (isDark ? '#ECEFF4' : '#0F172A');
       const textSecondary = tokens.textSecondary || (isDark ? '#D8DEE9' : '#475569');
       const textMuted = tokens.textMuted || (isDark ? '#9EABC0' : '#64748B');
-      const fontSans = tokens.fontFamily || "'Inter', sans-serif";
-      const fontMono = tokens.fontMono || "'JetBrains Mono', monospace";
+      const fontSans = String(tokens.fontFamily || "'Inter', sans-serif").replace(/"/g, "'");
+      const fontMono = String(tokens.fontMono || "'JetBrains Mono', monospace").replace(/"/g, "'");
 
       // Calcul du maximum absolu pour calibrer l'échelle de toutes les barres de la colonne
       const maxRevenueCol = Math.max(...data.rows.map(r => r.revenue || 0));

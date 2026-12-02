@@ -10,7 +10,7 @@
       "data": {
         "datasets": [
           {
-            "backgroundColor": "rgba(34, 168, 132, 0.25)",
+            "backgroundColor": "rgba(20, 117, 91, 0.25)",
             "barThickness": 16,
             "borderRadius": {
               "bottomLeft": 4,
@@ -22,7 +22,7 @@
             "label": "Normal (<100ms)"
           },
           {
-            "backgroundColor": "rgba(216, 180, 0, 0.25)",
+            "backgroundColor": "rgba(128, 101, 0, 0.25)",
             "barThickness": 16,
             "data": [
               50

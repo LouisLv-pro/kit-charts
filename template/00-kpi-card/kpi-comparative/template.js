@@ -214,12 +214,12 @@
 
     const histValence = hist.deltaAbs >= 0 ? 1 : -1;
     const histColor = getValenceColor(tokens, histValence, data.metricType || 'gain');
-    const histBg = hexToRgba(histColor, isDark ? 0.18 : 0.10);
+    const histBg = hexToRgba(histColor, isDark ? 0.12 : 0.10);
     const histBorder = hexToRgba(histColor, isDark ? 0.35 : 0.25);
 
     const budValence = bud.deltaAbs >= 0 ? 1 : -1;
     const budColor = getValenceColor(tokens, budValence, data.metricType || 'gain');
-    const budBg = hexToRgba(budColor, isDark ? 0.18 : 0.10);
+    const budBg = hexToRgba(budColor, isDark ? 0.12 : 0.10);
     const budBorder = hexToRgba(budColor, isDark ? 0.35 : 0.25);
 
     function formatRefValue(val, unit) {
@@ -248,7 +248,7 @@
         border-radius: 14px;
         padding: 1.25rem 1.4rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        font-family: ${tokens.fontFamily};
+        font-family: ${String(tokens.fontFamily || 'sans-serif').replace(/"/g, "'")};
         color: ${tokens.textPrimary};
         display: flex;
         flex-direction: column;

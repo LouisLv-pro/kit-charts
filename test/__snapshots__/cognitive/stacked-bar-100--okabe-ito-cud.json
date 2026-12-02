@@ -10,9 +10,9 @@
       "data": {
         "datasets": [
           {
-            "backgroundColor": "#009E73",
+            "backgroundColor": "#007556",
             "barPercentage": 0.9,
-            "borderColor": "#009E73",
+            "borderColor": "#007556",
             "borderRadius": 0,
             "borderSkipped": false,
             "borderWidth": 0,
@@ -54,9 +54,9 @@
             ]
           },
           {
-            "backgroundColor": "#D55E00",
+            "backgroundColor": "#AC4B00",
             "barPercentage": 0.9,
-            "borderColor": "#D55E00",
+            "borderColor": "#AC4B00",
             "borderRadius": 4,
             "borderSkipped": false,
             "borderWidth": 0,

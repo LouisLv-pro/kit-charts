@@ -11,20 +11,20 @@
         "datasets": [
           {
             "backgroundColor": [
-              "rgba(34, 168, 132, 0.85)",
-              "rgba(253, 231, 37, 0.85)",
-              "rgba(34, 168, 132, 0.85)",
-              "rgba(253, 231, 37, 0.85)",
-              "rgba(34, 168, 132, 0.85)",
-              "rgba(34, 168, 132, 0.85)"
+              "rgba(20, 117, 91, 0.85)",
+              "rgba(128, 101, 0, 0.85)",
+              "rgba(20, 117, 91, 0.85)",
+              "rgba(128, 101, 0, 0.85)",
+              "rgba(20, 117, 91, 0.85)",
+              "rgba(20, 117, 91, 0.85)"
             ],
             "borderColor": [
-              "#22A884",
-              "#FDE725",
-              "#22A884",
-              "#FDE725",
-              "#22A884",
-              "#22A884"
+              "#14755B",
+              "#806500",
+              "#14755B",
+              "#806500",
+              "#14755B",
+              "#14755B"
             ],
             "borderRadius": 4,
             "borderWidth": 1.5,
@@ -87,11 +87,11 @@
             "#1F9E89"
           ],
           "semantic": {
-            "info": "#2A788E",
+            "info": "#256E82",
             "negative": "#440154",
             "neutral": "#414487",
-            "positive": "#22A884",
-            "warning": "#FDE725"
+            "positive": "#14755B",
+            "warning": "#806500"
           },
           "sequential": [
             "#440154",
@@ -107,10 +107,10 @@
           ],
           "status": {
             "danger": "#440154",
-            "info": "#2A788E",
+            "info": "#256E82",
             "neutral": "#8E9AAF",
-            "success": "#22A884",
-            "warning": "#D8B400"
+            "success": "#14755B",
+            "warning": "#806500"
           },
           "surface": "#F8FAFC",
           "surfaceRaised": "#FFFFFF",

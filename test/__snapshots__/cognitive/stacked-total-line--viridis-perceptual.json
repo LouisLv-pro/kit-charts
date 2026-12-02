@@ -153,11 +153,11 @@
             "#1F9E89"
           ],
           "semantic": {
-            "info": "#2A788E",
+            "info": "#256E82",
             "negative": "#440154",
             "neutral": "#414487",
-            "positive": "#22A884",
-            "warning": "#FDE725"
+            "positive": "#14755B",
+            "warning": "#806500"
           },
           "sequential": [
             "#440154",
@@ -173,10 +173,10 @@
           ],
           "status": {
             "danger": "#440154",
-            "info": "#2A788E",
+            "info": "#256E82",
             "neutral": "#8E9AAF",
-            "success": "#22A884",
-            "warning": "#D8B400"
+            "success": "#14755B",
+            "warning": "#806500"
           },
           "surface": "#F8FAFC",
           "surfaceRaised": "#FFFFFF",

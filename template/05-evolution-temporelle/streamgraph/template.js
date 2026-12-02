@@ -255,7 +255,7 @@ function createChart(canvasTarget, customData = null, themeName = DEFAULT_THEME,
       },
       plugins: {
         legend: {
-          display: true && !isTufte,
+          display: !isTufte,
           position: 'top',
           align: 'end',
           labels: {

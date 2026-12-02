@@ -10,8 +10,8 @@
       "data": {
         "datasets": [
           {
-            "backgroundColor": "rgba(34, 136, 51, 0.12)",
-            "borderColor": "#228833",
+            "backgroundColor": "rgba(30, 123, 46, 0.12)",
+            "borderColor": "#1E7B2E",
             "borderWidth": 2.2,
             "data": [
               2.9,

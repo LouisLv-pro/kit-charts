@@ -126,6 +126,8 @@ function palette(style, tokens, brand) {
 
 /** @param {string} family @param {string} fallback */
 const stack = (family, fallback) => `"${family}", ${fallback}`;
+/** Pile entre apostrophes pour les graphiques, KPI et tableaux : aucun guillemet double ne peut tronquer un attribut style="...". */
+const chartStack = (family, fallback) => `'${String(family).replace(/'/g, '')}', ${fallback}`;
 
 /**
  * Piles de polices : la police de la marque d'abord, puis celle du style, puis le repli. Les
@@ -138,7 +140,7 @@ function fontStacks(style, brand) {
     const own = brand && brand.fonts ? brand.fonts[role] : null;
     return own ? `"${own}", ${base}` : base;
   };
-  return { heading: of('heading'), body: of('body'), chart: stack(style.fonts.body.family, style.fonts.body.fallback) };
+  return { heading: of('heading'), body: of('body'), chart: chartStack(style.fonts.body.family, style.fonts.body.fallback) };
 }
 
 /** @param {string} family @param {Buffer} bytes @param {string} format @param {string|number} weight */
@@ -146,9 +148,19 @@ function fontFace(family, bytes, format, weight) {
   return `@font-face { font-family: "${family}"; src: url(data:${FONT_MIME[format]};base64,${bytes.toString('base64')}) format("${format}"); font-weight: ${weight}; font-style: normal; font-display: block; }`;
 }
 
-/** @font-face du style (fichiers du dépôt) puis de la marque (fonts.files), en base64. */
+/** @type {Map<string, string[]>} */
+const styleFontFacesCache = new Map();
+/** @type {Map<string, string>} */
+const styleCssCache = new Map();
+
+/** @font-face du style (fichiers du dépôt, mis en cache) puis de la marque (fonts.files), en base64. */
 function fontFaces(style, brand) {
-  const own = style.fonts.files.map((/** @type {any} */ f) => fontFace(f.family, fs.readFileSync(path.join(style.dir, f.file)), 'woff2', f.weight));
+  const key = `${style.id}|${style.dir}`;
+  let own = styleFontFacesCache.get(key);
+  if (!own) {
+    own = style.fonts.files.map((/** @type {any} */ f) => fontFace(f.family, fs.readFileSync(path.join(style.dir, f.file)), 'woff2', f.weight));
+    styleFontFacesCache.set(key, own);
+  }
   const branded = ((brand && brand.fontFiles) || []).map((/** @type {any} */ f) => fontFace(f.family, f.bytes, f.format, f.weight));
   return [...own, ...branded];
 }
@@ -198,7 +210,13 @@ function styleCss(style, tokens, brand) {
   const fonts = fontStacks(style, brand);
   const vars = Object.entries(palette(style, tokens, brand)).map(([k, v]) => `  --ds-${k}: ${v};`);
   vars.push(`  --ds-font-heading: ${fonts.heading};`, `  --ds-font-body: ${fonts.body};`);
-  return [...fontFaces(style, brand), `.kc-deck[data-kc-style] {\n${vars.join('\n')}\n}`, zonesCss(style), fs.readFileSync(path.join(style.dir, 'style.css'), 'utf8')].join('\n');
+  const key = `${style.id}|${style.dir}`;
+  let css = styleCssCache.get(key);
+  if (css === undefined) {
+    css = fs.readFileSync(path.join(style.dir, 'style.css'), 'utf8');
+    styleCssCache.set(key, css);
+  }
+  return [...fontFaces(style, brand), `.kc-deck[data-kc-style] {\n${vars.join('\n')}\n}`, zonesCss(style), css].join('\n');
 }
 
 /**

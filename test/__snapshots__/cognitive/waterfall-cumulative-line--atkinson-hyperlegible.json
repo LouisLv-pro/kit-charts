@@ -12,20 +12,20 @@
           {
             "backgroundColor": [
               "rgba(0, 90, 181, 0.75)",
-              "rgba(0, 158, 115, 0.75)",
-              "rgba(0, 158, 115, 0.75)",
-              "rgba(220, 50, 32, 0.75)",
-              "rgba(220, 50, 32, 0.75)",
-              "rgba(220, 50, 32, 0.75)",
+              "rgba(0, 115, 82, 0.75)",
+              "rgba(0, 115, 82, 0.75)",
+              "rgba(200, 40, 23, 0.75)",
+              "rgba(200, 40, 23, 0.75)",
+              "rgba(200, 40, 23, 0.75)",
               "rgba(0, 90, 181, 0.75)"
             ],
             "borderColor": [
               "#005AB5",
-              "#009E73",
-              "#009E73",
-              "#DC3220",
-              "#DC3220",
-              "#DC3220",
+              "#007352",
+              "#007352",
+              "#C82817",
+              "#C82817",
+              "#C82817",
               "#005AB5"
             ],
             "borderRadius": 4,
@@ -139,10 +139,10 @@
           ],
           "semantic": {
             "info": "#005AB5",
-            "negative": "#DC3220",
+            "negative": "#C82817",
             "neutral": "#71717A",
-            "positive": "#009E73",
-            "warning": "#FE6100"
+            "positive": "#007352",
+            "warning": "#B04200"
           },
           "sequential": [
             "#E6F0FA",
@@ -152,11 +152,11 @@
             "#003B75"
           ],
           "status": {
-            "danger": "#DC3220",
+            "danger": "#C82817",
             "info": "#005AB5",
             "neutral": "#71717A",
-            "success": "#009E73",
-            "warning": "#FE6100"
+            "success": "#007352",
+            "warning": "#B04200"
           },
           "surface": "#F4F4F5",
           "surfaceRaised": "#FFFFFF",

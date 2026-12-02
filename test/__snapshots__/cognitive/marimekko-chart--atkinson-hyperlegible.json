@@ -220,7 +220,7 @@
                 "y1": 100
               },
               {
-                "borderColor": "#DC3220",
+                "borderColor": "#C82817",
                 "borderWidth": 3,
                 "col": "Citadines (20%)",
                 "colWeightPct": "20.0",
@@ -487,7 +487,7 @@
                 "y1": 75
               },
               {
-                "borderColor": "#DC3220",
+                "borderColor": "#C82817",
                 "borderWidth": 3,
                 "col": "Citadines (20%)",
                 "colWeightPct": "20.0",
@@ -548,10 +548,10 @@
               ],
               "semantic": {
                 "info": "#005AB5",
-                "negative": "#DC3220",
+                "negative": "#C82817",
                 "neutral": "#71717A",
-                "positive": "#009E73",
-                "warning": "#FE6100"
+                "positive": "#007352",
+                "warning": "#B04200"
               },
               "sequential": [
                 "#E6F0FA",
@@ -561,11 +561,11 @@
                 "#003B75"
               ],
               "status": {
-                "danger": "#DC3220",
+                "danger": "#C82817",
                 "info": "#005AB5",
                 "neutral": "#71717A",
-                "success": "#009E73",
-                "warning": "#FE6100"
+                "success": "#007352",
+                "warning": "#B04200"
               },
               "surface": "#F4F4F5",
               "surfaceRaised": "#FFFFFF",

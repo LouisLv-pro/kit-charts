@@ -12,8 +12,8 @@
           {
             "backgroundColor": [
               "rgba(43, 140, 190, 0.75)",
-              "rgba(46, 125, 50, 0.75)",
-              "rgba(46, 125, 50, 0.75)",
+              "rgba(42, 117, 46, 0.75)",
+              "rgba(42, 117, 46, 0.75)",
               "rgba(198, 40, 40, 0.75)",
               "rgba(198, 40, 40, 0.75)",
               "rgba(198, 40, 40, 0.75)",
@@ -21,8 +21,8 @@
             ],
             "borderColor": [
               "#2B8CBE",
-              "#2E7D32",
-              "#2E7D32",
+              "#2A752E",
+              "#2A752E",
               "#C62828",
               "#C62828",
               "#C62828",
@@ -148,8 +148,8 @@
             "info": "#1565C0",
             "negative": "#C62828",
             "neutral": "#999999",
-            "positive": "#2E7D32",
-            "warning": "#EF6C00"
+            "positive": "#2A752E",
+            "warning": "#A84900"
           },
           "sequential": [
             "#EFF3FF",
@@ -163,8 +163,8 @@
             "danger": "#C62828",
             "info": "#1565C0",
             "neutral": "#94A3B8",
-            "success": "#2E7D32",
-            "warning": "#EF6C00"
+            "success": "#2A752E",
+            "warning": "#A84900"
           },
           "surface": "#F8FAFC",
           "surfaceRaised": "#FFFFFF",

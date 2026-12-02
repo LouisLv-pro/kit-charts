@@ -12,24 +12,24 @@
           {
             "backgroundColor": "#4E79A7",
             "backgroundColors": {
-              "down": "#E15759",
+              "down": "#BF3032",
               "unchanged": "#BAB0AC",
-              "up": "rgba(89, 161, 79, 0.18)"
+              "up": "rgba(53, 120, 44, 0.18)"
             },
             "borderColor": {
-              "down": "#E15759",
+              "down": "#BF3032",
               "unchanged": "#BAB0AC",
-              "up": "#59A14F"
+              "up": "#35782C"
             },
             "borderColors": {
-              "down": "#E15759",
+              "down": "#BF3032",
               "unchanged": "#BAB0AC",
-              "up": "#59A14F"
+              "up": "#35782C"
             },
             "color": {
-              "down": "#E15759",
+              "down": "#BF3032",
               "unchanged": "#BAB0AC",
-              "up": "#59A14F"
+              "up": "#35782C"
             },
             "data": [
               {

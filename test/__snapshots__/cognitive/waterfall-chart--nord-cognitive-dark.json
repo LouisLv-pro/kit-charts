@@ -12,10 +12,10 @@
           {
             "backgroundColor": [
               "#ECEFF4",
-              "#A3BE8C",
-              "#A3BE8C",
-              "#BF616A",
-              "#BF616A",
+              "#C6DFB0",
+              "#C6DFB0",
+              "#F8B9BF",
+              "#F8B9BF",
               "#ECEFF4"
             ],
             "barPercentage": 0.85,
