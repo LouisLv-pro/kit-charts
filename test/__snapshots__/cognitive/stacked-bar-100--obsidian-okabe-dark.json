@@ -1,0 +1,248 @@
+{
+  "_meta": {
+    "family": "02-composition-part-to-whole",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "stacked-bar-100",
+    "themeName": "obsidian-okabe-dark"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": "#34D399",
+            "barPercentage": 0.9,
+            "borderColor": "#34D399",
+            "borderRadius": 0,
+            "borderSkipped": false,
+            "borderWidth": 0,
+            "categoryPercentage": 0.8,
+            "data": [
+              75,
+              60,
+              82,
+              90
+            ],
+            "label": "Succès",
+            "rawValues": [
+              75,
+              60,
+              82,
+              90
+            ]
+          },
+          {
+            "backgroundColor": "#94A3B8",
+            "barPercentage": 0.9,
+            "borderColor": "#94A3B8",
+            "borderRadius": 0,
+            "borderSkipped": false,
+            "borderWidth": 0,
+            "categoryPercentage": 0.8,
+            "data": [
+              15,
+              25,
+              10,
+              5
+            ],
+            "label": "En cours",
+            "rawValues": [
+              15,
+              25,
+              10,
+              5
+            ]
+          },
+          {
+            "backgroundColor": "#F87171",
+            "barPercentage": 0.9,
+            "borderColor": "#F87171",
+            "borderRadius": 4,
+            "borderSkipped": false,
+            "borderWidth": 0,
+            "categoryPercentage": 0.8,
+            "data": [
+              10,
+              15,
+              8,
+              5
+            ],
+            "label": "Échec",
+            "rawValues": [
+              10,
+              15,
+              8,
+              5
+            ]
+          }
+        ],
+        "labels": [
+          "Équipe A",
+          "Équipe B",
+          "Équipe C",
+          "Équipe D"
+        ]
+      },
+      "options": {
+        "animation": false,
+        "barPercentage": 0.9,
+        "categoryPercentage": 0.8,
+        "elements": {
+          "bar": {
+            "borderRadius": 4
+          },
+          "line": {
+            "borderWidth": 2,
+            "tension": 0
+          },
+          "point": {
+            "hitRadius": 10,
+            "hoverRadius": 6,
+            "radius": 4
+          }
+        },
+        "hover": {
+          "animationDuration": 100,
+          "axis": "x",
+          "intersect": false,
+          "mode": "index"
+        },
+        "interaction": {
+          "axis": "x",
+          "intersect": false,
+          "mode": "index"
+        },
+        "layout": {
+          "padding": {
+            "bottom": 16,
+            "left": 16,
+            "right": 20,
+            "top": 20
+          }
+        },
+        "maintainAspectRatio": false,
+        "plugins": {
+          "datalabels": {
+            "color": "#F0F4F8",
+            "display": true,
+            "font": {
+              "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+              "size": 10,
+              "weight": "600"
+            },
+            "formatter": "[Function:formatter]",
+            "isPercent": true,
+            "padding": 4,
+            "thresholdRatio": 0.05
+          },
+          "legend": {
+            "align": "end",
+            "display": true,
+            "labels": {
+              "boxHeight": 12,
+              "boxWidth": 12,
+              "color": "#F0F4F8",
+              "font": {
+                "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 12,
+                "weight": "500"
+              },
+              "padding": 16,
+              "usePointStyle": true
+            },
+            "position": "top",
+            "reverse": true
+          },
+          "tooltip": {
+            "animation": {
+              "duration": 150,
+              "easing": "easeOutQuad"
+            },
+            "backgroundColor": "#26303D",
+            "bodyColor": "#F0F4F8",
+            "bodyFont": {
+              "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+              "size": 12,
+              "weight": "400"
+            },
+            "borderColor": "#475569",
+            "borderWidth": 1,
+            "boxPadding": 6,
+            "callbacks": {
+              "label": "[Function:label]"
+            },
+            "cornerRadius": 6,
+            "enabled": true,
+            "intersect": false,
+            "mode": "index",
+            "padding": {
+              "bottom": 10,
+              "left": 14,
+              "right": 14,
+              "top": 10
+            },
+            "titleColor": "#F0F4F8",
+            "titleFont": {
+              "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            },
+            "usePointStyle": true
+          }
+        },
+        "responsive": true,
+        "scales": {
+          "x": {
+            "border": {
+              "display": false
+            },
+            "grid": {
+              "display": false,
+              "drawBorder": false
+            },
+            "stacked": true,
+            "ticks": {
+              "color": "#CBD5E1",
+              "font": {
+                "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "padding": 6
+            }
+          },
+          "y": {
+            "beginAtZero": true,
+            "border": {
+              "display": false
+            },
+            "grid": {
+              "color": "rgba(240, 244, 248, 0.08)",
+              "drawBorder": false,
+              "lineWidth": 1
+            },
+            "max": 100,
+            "stacked": true,
+            "ticks": {
+              "callback": "[Function:callback]",
+              "color": "#CBD5E1",
+              "font": {
+                "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+                "size": 11
+              },
+              "padding": 8
+            }
+          }
+        },
+        "themeName": "obsidian-okabe-dark"
+      },
+      "plugins": [
+        {
+          "afterDatasetsDraw": "[Function:afterDatasetsDraw]",
+          "id": "kitChartsSmallSegmentLabels"
+        }
+      ],
+      "type": "bar"
+    },
+    "kind": "chart-config"
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "_meta": {
+    "family": "02-composition-part-to-whole",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "sunburst",
+    "themeName": "obsidian-okabe-dark"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": [
+              "#4a9ac7",
+              "#346c8c",
+              "#d28709",
+              "#935f07",
+              "#2db583",
+              "#1f7f5c",
+              "#cc5c42",
+              "#8f402e"
+            ],
+            "borderColor": "#161B22",
+            "borderWidth": 2,
+            "data": [
+              20,
+              20,
+              15,
+              15,
+              12,
+              8,
+              6,
+              4
+            ],
+            "kcLabels": [
+              "Europe de l'Ouest",
+              "Europe du Nord",
+              "Amérique du Nord",
+              "Amérique latine",
+              "Asie de l'Est",
+              "Asie du Sud-Est",
+              "Moyen-Orient",
+              "Afrique"
+            ],
+            "label": "Sous-Régions",
+            "weight": 1.4
+          },
+          {
+            "backgroundColor": [
+              "#56B4E9",
+              "#F59E0B",
+              "#34D399",
+              "#EE6B4D"
+            ],
+            "borderColor": "#161B22",
+            "borderWidth": 2,
+            "data": [
+              40,
+              30,
+              20,
+              10
+            ],
+            "kcLabels": [
+              "Europe",
+              "Amériques",
+              "Asie-Pacifique",
+              "Afrique & ME"
+            ],
+            "label": "Régions",
+            "weight": 1
+          }
+        ],
+        "labels": [
+          "Europe de l'Ouest",
+          "Europe du Nord",
+          "Amérique du Nord",
+          "Amérique latine",
+          "Asie de l'Est",
+          "Asie du Sud-Est",
+          "Moyen-Orient",
+          "Afrique"
+        ]
+      },
+      "options": {
+        "animation": false,
+        "barPercentage": 0.9,
+        "categoryPercentage": 0.8,
+        "cutout": 0,
+        "elements": {
+          "bar": {
+            "borderRadius": 4
+          },
+          "line": {
+            "borderWidth": 2,
+            "tension": 0
+          },
+          "point": {
+            "hitRadius": 10,
+            "hoverRadius": 6,
+            "radius": 4
+          }
+        },
+        "hover": {
+          "animationDuration": 120,
+          "intersect": true,
+          "mode": "nearest"
+        },
+        "interaction": {
+          "axis": "xy",
+          "intersect": true,
+          "mode": "nearest"
+        },
+        "layout": {
+          "padding": {
+            "bottom": 16,
+            "left": 16,
+            "right": 20,
+            "top": 20
+          }
+        },
+        "maintainAspectRatio": false,
+        "plugins": {
+          "datalabels": {
+            "color": "#F0F4F8",
+            "display": "[Function:display]",
+            "font": {
+              "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+              "size": 10,
+              "weight": "600"
+            },
+            "formatter": "[Function:anonymous]",
+            "padding": 4,
+            "thresholdRatio": 0.05
+          },
+          "legend": {
+            "align": "center",
+            "display": true,
+            "labels": {
+              "boxWidth": 12,
+              "color": "#F0F4F8",
+              "font": {
+                "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 12,
+                "weight": "500"
+              },
+              "generateLabels": "[Function:generateLabels]",
+              "padding": 12,
+              "pointStyle": "circle",
+              "usePointStyle": true
+            },
+            "onClick": "[Function:onClick]",
+            "position": "right"
+          },
+          "tooltip": {
+            "animation": {
+              "duration": 150,
+              "easing": "easeOutQuad"
+            },
+            "backgroundColor": "#26303D",
+            "bodyColor": "#F0F4F8",
+            "bodyFont": {
+              "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+              "size": 12,
+              "weight": "400"
+            },
+            "borderColor": "#475569",
+            "borderWidth": 1,
+            "boxPadding": 6,
+            "callbacks": {
+              "label": "[Function:label]",
+              "title": "[Function:title]"
+            },
+            "cornerRadius": 6,
+            "enabled": true,
+            "padding": {
+              "bottom": 10,
+              "left": 14,
+              "right": 14,
+              "top": 10
+            },
+            "titleColor": "#F0F4F8",
+            "titleFont": {
+              "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            },
+            "usePointStyle": true
+          }
+        },
+        "responsive": true,
+        "rotation": -90,
+        "scales": {},
+        "themeName": "obsidian-okabe-dark"
+      },
+      "plugins": [
+        {
+          "id": "kcCompactResize",
+          "resize": "[Function:resize]"
+        },
+        {
+          "afterDatasetsDraw": "[Function:afterDatasetsDraw]",
+          "id": "kitChartsSunburstLabels"
+        }
+      ],
+      "type": "doughnut"
+    },
+    "kind": "chart-config"
+  }
+}

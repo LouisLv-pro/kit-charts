@@ -17,7 +17,7 @@
  *   kit-charts compile <spec.json> [-o output/<slug>/index.html] [--force] [--json]
  *   kit-charts validate <spec.json|index.html> [--json] [--strict]
  *   kit-charts check <index.html...> [--json]            (rendu réel, Chrome headless)
- *   kit-charts install-skill [--dir <dossier>] [--force]  (copie skill + agent dans .claude/)
+ *   kit-charts install-skill [--dir <dossier>] [--target claude|agents|all] [--force]  (copie skills + agent)
  *   kit-charts list [--family <famille>] [--json]
  */
 
@@ -66,7 +66,7 @@ Pas à pas :
   validate <spec.json|page.html>       Audit cognitif, WCAG et contrat de données
   check <page.html...>                 Rendu réel dans Chrome headless (data-kc-render)
   compile <page.json>                  Page à plusieurs graphiques : { layout, colorStrategy, charts: [spec ou "chemin/spec.json"] }
-  install-skill [--dir D]              Installe le skill et l'agent dataviz dans D/.claude/
+  install-skill [--dir D] [--target T] Installe skills + agent dataviz dans .claude/ (.agents/ ou all)
   list [--family F]                    Liste les templates du registre
 
 Options communes : --json (sortie machine), --help.
@@ -344,28 +344,57 @@ function copyDir(src, dest, skip) {
   }
 }
 
+const SETUP_SKILL_DIR = path.join(PKG_ROOT, '.agents/skills/kit-charts-setup');
+
 function installSkill(rawArgs) {
-  const args = parseFlags(rawArgs, { value: ['--dir'], bool: ['--force', '--help', '-h'], command: 'install-skill' });
+  const args = parseFlags(rawArgs, { value: ['--dir', '--target'], bool: ['--force', '--help', '-h'], command: 'install-skill' });
   if (args.includes('--help') || args.includes('-h')) { console.log(HELP); return; }
   const base = path.resolve(process.cwd(), optionValue(args, ['--dir']) || '.');
-  const skillDest = path.join(base, '.claude/skills/kit-charts');
-  const agentDest = path.join(base, '.claude/agents/dataviz.md');
-  if ((fs.existsSync(skillDest) || fs.existsSync(agentDest)) && !args.includes('--force')) {
-    fail(`${skillDest} ou ${agentDest} existe déjà (--force pour remplacer).`, 2);
-  }
-  // Le skill installé s'appuie sur la commande kit-charts : scripts, registre et evals restent dans le paquet.
-  fs.rmSync(skillDest, { recursive: true, force: true });
-  fs.mkdirSync(skillDest, { recursive: true });
-  fs.copyFileSync(path.join(SKILL_DIR, 'SKILL.md'), path.join(skillDest, 'SKILL.md'));
-  copyDir(path.join(SKILL_DIR, 'references'), path.join(skillDest, 'references'));
+  const target = (optionValue(args, ['--target']) || 'claude').toLowerCase();
+  const targetRoots = target === 'claude' ? ['.claude'] : target === 'agents' ? ['.agents'] : target === 'all' ? ['.agents', '.claude'] : null;
+  if (!targetRoots) fail(`Cible inconnue "${target}". Attendu : claude, agents ou all.`, 2);
+
+  const force = args.includes('--force');
   const agentSrc = path.join(PKG_ROOT, '.agents/agents/dataviz.md');
-  if (fs.existsSync(agentSrc)) {
-    fs.mkdirSync(path.dirname(agentDest), { recursive: true });
-    fs.copyFileSync(agentSrc, agentDest);
+  const hasSetup = fs.existsSync(path.join(SETUP_SKILL_DIR, 'SKILL.md'));
+
+  for (const root of targetRoots) {
+    const skillDest = path.join(base, root, 'skills/kit-charts');
+    const setupDest = path.join(base, root, 'skills/kit-charts-setup');
+    const agentDest = path.join(base, root, 'agents/dataviz.md');
+    if ((fs.existsSync(skillDest) || (hasSetup && fs.existsSync(setupDest)) || fs.existsSync(agentDest)) && !force) {
+      fail(`${skillDest} ou ${agentDest} existe déjà (--force pour remplacer).`, 2);
+    }
   }
-  console.log(`Skill installé : ${skillDest}`);
-  if (fs.existsSync(agentSrc)) console.log(`Agent installé : ${agentDest}`);
-  console.log('Les agents de ce projet appellent désormais la commande kit-charts (recommend, describe, compile, validate, check).');
+
+  // Les skills installés s'appuient sur la commande kit-charts : scripts, registre et evals restent dans le paquet.
+  for (const root of targetRoots) {
+    const skillDest = path.join(base, root, 'skills/kit-charts');
+    fs.rmSync(skillDest, { recursive: true, force: true });
+    fs.mkdirSync(skillDest, { recursive: true });
+    fs.copyFileSync(path.join(SKILL_DIR, 'SKILL.md'), path.join(skillDest, 'SKILL.md'));
+    copyDir(path.join(SKILL_DIR, 'references'), path.join(skillDest, 'references'));
+    console.log(`Skill installé : ${skillDest}`);
+
+    if (hasSetup) {
+      const setupDest = path.join(base, root, 'skills/kit-charts-setup');
+      fs.rmSync(setupDest, { recursive: true, force: true });
+      fs.mkdirSync(setupDest, { recursive: true });
+      fs.copyFileSync(path.join(SETUP_SKILL_DIR, 'SKILL.md'), path.join(setupDest, 'SKILL.md'));
+      if (fs.existsSync(path.join(SETUP_SKILL_DIR, 'references'))) {
+        copyDir(path.join(SETUP_SKILL_DIR, 'references'), path.join(setupDest, 'references'));
+      }
+      console.log(`Skill setup installé : ${setupDest}`);
+    }
+
+    if (fs.existsSync(agentSrc)) {
+      const agentDest = path.join(base, root, 'agents/dataviz.md');
+      fs.mkdirSync(path.dirname(agentDest), { recursive: true });
+      fs.copyFileSync(agentSrc, agentDest);
+      console.log(`Agent installé : ${agentDest}`);
+    }
+  }
+  console.log('Les agents de ce projet appellent désormais la commande kit-charts (make, deck, brand, recommend, describe, compile, validate, check).');
 }
 
 /** Options communes de make et update. */

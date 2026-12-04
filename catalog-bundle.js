@@ -3,7 +3,7 @@
  * @description All kit-charts template generators pre-bundled for instant zero-CORS execution.
  * Allows index.html and npm consumers to render every catalog chart immediately on file://, http://, and Node.js.
  * @version 1.0.0
- * @generated 2026-12-02T09:56:25.657Z
+ * @generated 2026-12-03T21:40:22.858Z
  */
 
 (function(global) {

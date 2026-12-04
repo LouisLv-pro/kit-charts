@@ -145,13 +145,37 @@
 
 /* === Par gabarit ======================================================================= */
 
-/* Comparaison : le commentaire passe en bande sous les deux graphiques */
-.kc-slide.kc-slide--comparaison .kc-comment {
+/* Comparaison, rangée KPI et tableau : le commentaire passe en bande inférieure */
+.kc-slide.kc-slide--comparaison .kc-comment,
+.kc-slide.kc-slide--rangee-kpi .kc-comment,
+.kc-slide.kc-slide--tableau .kc-comment {
   left: 120px;
   top: 846px;
   width: 1680px;
   padding-top: 0;
   border-top: 0;
+  font-size: 28px;
+}
+
+/* KPI + graphique : filet vertical dans la gouttière, commentaire optionnel sous le KPI */
+.kc-slide.kc-slide--kpi-graphique::before {
+  content: '';
+  position: absolute;
+  left: 630px;
+  top: 270px;
+  width: 1px;
+  height: 676px;
+  background-color: var(--kc-border);
+}
+
+.kc-slide.kc-slide--kpi-graphique:has(.kc-comment) .kc-slide-chart--1 {
+  --zh: 380px;
+}
+
+.kc-slide.kc-slide--kpi-graphique .kc-comment {
+  left: 120px;
+  top: 690px;
+  width: 480px;
   font-size: 28px;
 }
 

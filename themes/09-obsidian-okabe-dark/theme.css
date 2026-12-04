@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Thème Dataviz 09 : Obsidian Okabe Dark (Mode Sombre Neutre CVD-Safe)
+   Adapté d'Okabe-Ito CUD pour fond ardoise sombre neutre (#161B22)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root,
+[data-theme='obsidian-okabe-dark'],
+[data-theme='obsidian-dark'],
+[data-theme='obsidian'] {
+  /* Typographie Dark Mode */
+  --chart-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --chart-font-mono: 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Surfaces & Fonds (Ardoise Neutre Profonde) */
+  --chart-bg: #161B22;
+  --chart-surface: #1F2630;
+  --chart-surface-raised: #26303D;
+  --chart-border: #303B4A;
+  --chart-border-strong: #475569;
+
+  /* Textes (Contraste AAA sans halation) */
+  --chart-text-primary: #F0F4F8;   /* 15.65:1 AAA */
+  --chart-text-secondary: #CBD5E1; /* 11.65:1 AAA */
+  --chart-text-muted: #8B98A9;     /* 5.90:1 AA */
+
+  /* Grille & Axes */
+  --chart-grid-color: rgba(240, 244, 248, 0.08);
+  --chart-axis-color: #475569;
+  --chart-zero-line: #94A3B8;
+
+  /* Palette Okabe-Ito CUD Dark (8 couleurs, contraste >= 5.39:1, CVD-safe) */
+  --chart-color-1: #56B4E9; /* Bleu ciel focal (7.50:1) */
+  --chart-color-2: #F59E0B; /* Ambre Okabe (8.05:1) */
+  --chart-color-3: #34D399; /* Émeraude sarcelle (9.00:1) */
+  --chart-color-4: #EE6B4D; /* Vermillon corail (5.64:1) */
+  --chart-color-5: #F5E663; /* Jaune sable lumineux (13.49:1) */
+  --chart-color-6: #DF7EB8; /* Orchidée magenta (6.44:1) */
+  --chart-color-7: #638BF5; /* Bleu cobalt (5.39:1) */
+  --chart-color-8: #BCC8D6; /* Ardoise argent neutre (10.19:1) */
+
+  /* Sémantique Dark Mode (tous >= 6.25:1 sur #161B22) */
+  --chart-positive: #34D399;
+  --chart-negative: #F87171;
+  --chart-warning: #FBBF24;
+  --chart-info: #60A5FA;
+  --chart-neutral: #94A3B8;
+
+  /* Accentuation & Focus Cognitif */
+  --chart-emphasis-focal: #56B4E9;
+  --chart-emphasis-benchmark: #F0F4F8;
+  --chart-emphasis-context: #64748B;
+  --chart-emphasis-anomaly: #F87171;
+  --chart-emphasis-forecast-alpha: 0.50;
+
+  /* Statuts Universels Standardisés */
+  --chart-status-success: #34D399;
+  --chart-status-warning: #FBBF24;
+  --chart-status-danger: #F87171;
+  --chart-status-info: #60A5FA;
+  --chart-status-neutral: #94A3B8;
+}
+
+.chart-container-obsidian {
+  font-family: var(--chart-font-sans);
+  background-color: var(--chart-bg);
+  color: var(--chart-text-primary);
+  border: 1px solid var(--chart-border);
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+}

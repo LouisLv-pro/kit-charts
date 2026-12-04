@@ -1,0 +1,101 @@
+{
+  "_meta": {
+    "family": "00-kpi-card",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "kpi-bullet",
+    "themeName": "obsidian-okabe-dark"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": "#56B4E9",
+            "barThickness": 12,
+            "borderRadius": 4,
+            "data": [
+              460000
+            ],
+            "label": "Réalisé",
+            "order": 1,
+            "zIndex": 10
+          },
+          {
+            "backgroundColor": "rgba(255, 255, 255, 0.144)",
+            "barThickness": 24,
+            "borderRadius": 4,
+            "data": [
+              300000
+            ],
+            "grouped": false,
+            "label": "Plage Insatisfaisant",
+            "order": 4
+          },
+          {
+            "backgroundColor": "rgba(255, 255, 255, 0.08800000000000001)",
+            "barThickness": 24,
+            "borderRadius": 4,
+            "data": [
+              425000
+            ],
+            "grouped": false,
+            "label": "Plage Satisfaisant",
+            "order": 3
+          },
+          {
+            "backgroundColor": "rgba(255, 255, 255, 0.04000000000000001)",
+            "barThickness": 24,
+            "borderRadius": 4,
+            "data": [
+              550000
+            ],
+            "grouped": false,
+            "label": "Plage Optimale",
+            "order": 2
+          }
+        ],
+        "labels": [
+          "Performance"
+        ]
+      },
+      "options": {
+        "animation": false,
+        "indexAxis": "y",
+        "maintainAspectRatio": false,
+        "plugins": {
+          "legend": {
+            "display": false
+          },
+          "tooltip": {
+            "callbacks": {
+              "label": "[Function:label]",
+              "title": "[Function:title]"
+            },
+            "enabled": true,
+            "filter": "[Function:filter]"
+          }
+        },
+        "responsive": true,
+        "scales": {
+          "x": {
+            "display": false,
+            "max": 550000,
+            "min": 0
+          },
+          "y": {
+            "display": false,
+            "stacked": false
+          }
+        }
+      },
+      "plugins": [
+        {
+          "afterDatasetsDraw": "[Function:afterDatasetsDraw]",
+          "id": "bulletTargetMarker"
+        }
+      ],
+      "type": "bar"
+    },
+    "kind": "chart-config"
+  }
+}

@@ -35,7 +35,7 @@ const { launchChrome, connect } = require(path.join(SCRIPTS, 'export-chart.js'))
 const { findChrome } = require(path.join(SCRIPTS, 'render-check.js'));
 const { compileChart } = require(path.join(SCRIPTS, 'compile-chart.js'));
 
-const STYLE_IDS = ['editorial', 'institutionnel', 'projection'];
+const STYLE_IDS = ['editorial', 'institutionnel', 'lisible', 'observatoire', 'projection', 'suisse'];
 const STYLES_DIR = path.join(ROOT, 'gabarits/_styles');
 
 // Seuils de la spec (docs/specs/diaporama-chiffre-cle.md § Comportement attendu).
@@ -395,7 +395,8 @@ async function main() {
     const compileStyled = (src, style, label) => {
       const d = readJson(src);
       d.data = path.resolve(path.dirname(src), d.data);
-      if (d.brand) d.brand = style === 'projection' ? path.join(DECK_FIXTURES, 'marques/sombre/marque.json') : path.resolve(path.dirname(src), d.brand);
+      const isDark = readJson(path.join(STYLES_DIR, style, 'style.json')).mode === 'sombre';
+      if (d.brand) d.brand = isDark ? path.join(DECK_FIXTURES, 'marques/sombre/marque.json') : path.resolve(path.dirname(src), d.brand);
       delete d.theme;
       d.style = style;
       const dir = path.join(tmp, `src-${label}`);

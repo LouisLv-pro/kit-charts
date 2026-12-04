@@ -1,0 +1,45 @@
+{
+  "id": "suisse",
+  "name": "Suisse",
+  "usage": "Rapports analytiques, finance, études et impression : grille suisse, filets fins, zéro aplat, zone graphique maximisée",
+  "mode": "clair",
+  "fonts": {
+    "heading": {
+      "family": "Instrument Sans",
+      "fallback": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    },
+    "body": {
+      "family": "IBM Plex Sans",
+      "fallback": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    },
+    "files": [
+      {
+        "family": "Instrument Sans",
+        "file": "polices/instrument-sans-latin-wght-normal.woff2",
+        "weight": "400 700"
+      },
+      {
+        "family": "IBM Plex Sans",
+        "file": "polices/ibm-plex-sans-latin-wght-normal.woff2",
+        "weight": "100 700"
+      }
+    ]
+  },
+  "commentBand": 112,
+  "chart": { "minFontPx": 24 },
+  "zones": {
+    "graphique": [{ "x": 96, "y": 236, "w": 1728, "h": 720 }],
+    "graphique-commentaire": [{ "x": 96, "y": 236, "w": 1200, "h": 720 }],
+    "comparaison": [
+      { "x": 96, "y": 344, "w": 840, "h": 612 },
+      { "x": 984, "y": 344, "w": 840, "h": 612 }
+    ],
+    "chiffre-cle": [{ "x": 96, "y": 260, "w": 1200, "h": 560 }],
+    "rangee-kpi": [{ "x": 96, "y": 236, "w": 1728, "h": 720 }],
+    "kpi-graphique": [
+      { "x": 96, "y": 236, "w": 480, "h": 720 },
+      { "x": 624, "y": 236, "w": 1200, "h": 720 }
+    ],
+    "tableau": [{ "x": 96, "y": 236, "w": 1728, "h": 720 }]
+  }
+}

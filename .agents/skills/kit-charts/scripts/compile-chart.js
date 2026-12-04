@@ -72,6 +72,69 @@ const DEAD_ANIMATION_USAGE_RE = new RegExp(`\\b(?:${DEAD_ANIMATION_SYMBOLS.join(
 // Source unique des URL épinglées : vendor-pins.js (alignée sur les previews).
 const { CHART_PLUGINS, VENDOR, parsePinnedUrl, readVendor } = require('./vendor-pins.js');
 
+// Liste ordonnée et dédoublonnée de tous les plugins Chart.js requis par les 73 templates
+// (utilisée par les diaporamas autonomes pour autoriser tout changement de template en direct).
+const ALL_DECK_PLUGIN_URLS = [];
+Object.values(CHART_PLUGINS).forEach(urls => {
+  urls.forEach(u => {
+    if (!ALL_DECK_PLUGIN_URLS.includes(u)) ALL_DECK_PLUGIN_URLS.push(u);
+  });
+});
+
+let allTemplatesBundleCache = null;
+
+/**
+ * Construit et met en cache en mémoire le bundle autonome des 73 templates officiels
+ * (window.KitCharts[id]), sur le modèle de build-bundle.js, de façon 100 % déterministe.
+ * @returns {string}
+ */
+function buildAllTemplatesBundle() {
+  if (allTemplatesBundleCache !== null) return allTemplatesBundleCache;
+  const registry = loadRegistry();
+  const templates = registry.templates || [];
+  const parts = [
+    '(function(global) {',
+    '  "use strict";',
+    '  global.KitCharts = global.KitCharts || {};',
+    '  var ThemeModule = global.KitChartsTheme || (global.KitCharts && global.KitCharts.Theme) || (typeof window !== "undefined" && (window.KitChartsTheme || window.KitChartsTokens)) || {};',
+    '  var WorldAtlasModule = global.KitChartsWorldAtlas || (typeof window !== "undefined" && window.KitChartsWorldAtlas) || null;'
+  ];
+  for (const t of templates) {
+    const fileContent = readFileSafe(t.paths.js);
+    const factoryMatch = fileContent.match(
+      /function\s*\(\s*KitChartsTheme[\s\w,]*\)\s*\{([\s\S]*)\}\s*\)\s*;\s*$/
+    );
+    if (factoryMatch && factoryMatch[1]) {
+      parts.push(
+        `  global.KitCharts[${JSON.stringify(t.id)}] = (function() {\n` +
+          `    var KitChartsTheme = ThemeModule;\n` +
+          `    var KitChartsWorldAtlas = WorldAtlasModule;\n` +
+          `    var factory = function(KitChartsTheme, KitChartsWorldAtlas) {\n` +
+          factoryMatch[1] +
+          `\n    };\n` +
+          `    return factory(KitChartsTheme, KitChartsWorldAtlas);\n` +
+          `  })();`
+      );
+    } else {
+      parts.push(
+        `  (function() {\n` +
+          `    var module = { exports: {} };\n` +
+          `    var exports = module.exports;\n` +
+          `    ${fileContent}\n` +
+          `    if (module.exports && (module.exports.createChart || module.exports.renderCard || typeof module.exports === 'function')) {\n` +
+          `      global.KitCharts[${JSON.stringify(t.id)}] = module.exports;\n` +
+          `    }\n` +
+          `  })();`
+      );
+    }
+  }
+  parts.push(
+    '})(typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof self !== "undefined" ? self : this);'
+  );
+  allTemplatesBundleCache = parts.join('\n').replace(/<\/script/gi, '<\\/script');
+  return allTemplatesBundleCache;
+}
+
 /**
  * Charge le module de thèmes
  */
@@ -631,12 +694,12 @@ const slimThemeCache = new Map();
 
 /**
  * Allège `themes/theme-tokens.js` pour l'inlining dans une page HTML autonome :
- * - ne conserve que le thème actif dans `THEMES` (et `DEFAULT_THEME`)
+ * - ne conserve que le thème actif dans `THEMES` (sauf `allThemes: true` pour les diaporamas)
  * - élague les 22 fonctions d'animation mortes si aucun graphique de la page ne les référence
  * - supprime le bloc `module.exports` (inutile dans le navigateur) ainsi que commentaires et blancs.
- * Validé par `new Function(...)` et mis en cache par `(thème, gardeAnimations)`.
+ * Validé par `new Function(...)` et mis en cache par `(thème, gardeAnimations, allThemes)`.
  */
-function slimThemeTokensForPage(activeThemeName, keepAnimations = false) {
+function slimThemeTokensForPage(activeThemeName, keepAnimations = false, allThemes = false) {
   const themeModule = loadThemeModule();
   const resolved = themeModule.getThemeTokens ? themeModule.getThemeTokens(activeThemeName) : null;
   const canonicalTheme =
@@ -644,14 +707,14 @@ function slimThemeTokensForPage(activeThemeName, keepAnimations = false) {
     (themeModule.THEMES && themeModule.THEMES[activeThemeName] && activeThemeName) ||
     themeModule.DEFAULT_THEME ||
     'colorbrewer-accessible';
-  const cacheKey = `${canonicalTheme}|${keepAnimations ? '1' : '0'}`;
+  const cacheKey = `${allThemes ? 'ALL' : canonicalTheme}|${keepAnimations ? '1' : '0'}|${allThemes ? canonicalTheme : ''}`;
   const cached = slimThemeCache.get(cacheKey);
   if (cached !== undefined) return cached;
 
   const rawSource = readFileSafe('themes/theme-tokens.js');
   // Cache disque : l'élagage coûte ~20 ms à froid à chaque processus ; la clé couvre le contenu exact
   // de theme-tokens.js ET le code des fonctions d'élagage, donc aucun état périmé possible.
-  const diskFile = slimDiskCachePath(rawSource, canonicalTheme, keepAnimations);
+  const diskFile = slimDiskCachePath(rawSource, canonicalTheme, keepAnimations, allThemes);
   const fromDisk = diskFile ? readSlimDiskCache(diskFile) : null;
   if (fromDisk !== null) {
     slimThemeCache.set(cacheKey, fromDisk);
@@ -661,9 +724,9 @@ function slimThemeTokensForPage(activeThemeName, keepAnimations = false) {
   let code = rawSource;
   let slimmed = false;
   try {
-    // 1. Filtrer THEMES au seul thème actif (conserve window.KitChartsTheme.THEMES[canonicalTheme])
+    // 1. Filtrer THEMES au seul thème actif (sauf allThemes: true, qui conserve les 10 thèmes)
     const activeThemeObj = themeModule.THEMES && themeModule.THEMES[canonicalTheme];
-    if (activeThemeObj) {
+    if (!allThemes && activeThemeObj) {
       const themesMatch = /const\s+THEMES\s*=\s*\{/.exec(code);
       if (themesMatch) {
         const openIdx = code.indexOf('{', themesMatch.index);
@@ -679,6 +742,11 @@ function slimThemeTokensForPage(activeThemeName, keepAnimations = false) {
           );
         }
       }
+    } else if (allThemes && activeThemeObj) {
+      code = code.replace(
+        /const\s+DEFAULT_THEME\s*=\s*['"][^'"]+['"]\s*;/,
+        `const DEFAULT_THEME = ${JSON.stringify(canonicalTheme)};`
+      );
     }
 
     // 2. Supprimer le bloc CommonJS `if (typeof module !== 'undefined' && module.exports) { ... }`
@@ -742,7 +810,7 @@ function slimCacheDir() {
  * le dossier privé n'est pas sûr. Clé = sha256(source brute + code des fonctions d'élagage +
  * symboles) : toute modification de theme-tokens.js ou de l'élagage change le nom du fichier.
  */
-function slimDiskCachePath(rawSource, theme, keepAnimations) {
+function slimDiskCachePath(rawSource, theme, keepAnimations, allThemes = false) {
   if (process.env.KC_NO_THEME_CACHE === '1') return null;
   try {
     const dir = slimCacheDir();
@@ -754,7 +822,7 @@ function slimDiskCachePath(rawSource, theme, keepAnimations) {
     h.update(DEAD_ANIMATION_SYMBOLS.join(','));
     const key = h.digest('hex').slice(0, 24);
     const safeTheme = String(theme).replace(/[^A-Za-z0-9-]/g, '_');
-    return path.join(dir, `v1-${key}-${safeTheme}-${keepAnimations ? 'a' : 'n'}.js`);
+    return path.join(dir, `v1-${key}-${safeTheme}-${keepAnimations ? 'a' : 'n'}${allThemes ? '-all' : ''}.js`);
   } catch (e) {
     return null;
   }
@@ -799,16 +867,37 @@ function writeSlimDiskCache(file, body) {
  * d'une promesse) retarde l'initialisation des graphiques jusqu'à sa résolution, par exemple le
  * temps que les polices intégrées soient prêtes ; sans lui, la page est inchangée.
  * @param {{title: string, tokens: Object, charts: Object[], bodyHtml: string, offline?: boolean, maxWidth?: number,
- *   extraCss?: string, shell?: string, extraScripts?: string[], afterInit?: string, ready?: string}} page
+ *   extraCss?: string, activeStyleCss?: string, shell?: string, extraScripts?: string[], headTags?: string[],
+ *   afterInit?: string, ready?: string, allThemes?: boolean, includeAllTemplates?: boolean, htmlAttrs?: string}} page
  */
-function assemblePage({ title, tokens, charts, bodyHtml, offline, maxWidth, extraCss, shell, extraScripts, afterInit, ready }) {
+function assemblePage({
+  title,
+  tokens,
+  charts,
+  bodyHtml,
+  offline,
+  maxWidth,
+  extraCss,
+  activeStyleCss,
+  shell,
+  extraScripts,
+  headTags,
+  afterInit,
+  ready,
+  allThemes,
+  includeAllTemplates,
+  htmlAttrs
+}) {
   const deckShell = shell === 'diaporama';
+  const keepAllThemes = allThemes !== undefined ? Boolean(allThemes) : deckShell;
+  const embedAllTemplates = includeAllTemplates !== undefined ? Boolean(includeAllTemplates) : deckShell;
+  const htmlAttrStr = htmlAttrs !== undefined ? (htmlAttrs ? ` ${htmlAttrs}` : '') : (deckShell ? ' data-kc-standalone="true"' : '');
   const activeThemeName = (tokens && tokens.name) || (charts[0] && charts[0].themeName) || 'colorbrewer-accessible';
   const keepAnimations =
     charts.some(c => DEAD_ANIMATION_USAGE_RE.test(c.jsTemplateContent || '')) ||
     (extraScripts || []).some(s => DEAD_ANIMATION_USAGE_RE.test(String(s || '')));
-  const themeTokensContent = slimThemeTokensForPage(activeThemeName, keepAnimations);
-  const needsStatHelpers = charts.some(c => c.needsStatHelpers);
+  const themeTokensContent = slimThemeTokensForPage(activeThemeName, keepAnimations, keepAllThemes);
+  const needsStatHelpers = embedAllTemplates || charts.some(c => c.needsStatHelpers);
   const statHelpersContent = needsStatHelpers && fs.existsSync(STATS_PATH) ? readFileSafe('themes/stat-helpers.js') : '';
 
   // Hors ligne : pas de Google Fonts, la pile de polices du thème se replie sur les polices système.
@@ -817,22 +906,29 @@ function assemblePage({ title, tokens, charts, bodyHtml, offline, maxWidth, extr
     : '';
 
   // Plugins Chart.js non-core requis (ex : treemap, sankey, candlestick), dédoublonnés dans l'ordre.
-  const pluginUrls = [];
+  const pluginUrls = embedAllTemplates ? ALL_DECK_PLUGIN_URLS.slice() : [];
   charts.forEach(c => c.plugins.forEach(u => { if (!pluginUrls.includes(u)) pluginUrls.push(u); }));
   const chartPluginTags = pluginUrls.map(u => vendorScriptTag(u, offline)).join('\n');
 
   const templateScripts = [];
-  const seen = new Set();
-  charts.forEach(c => {
-    if (seen.has(c.templateId)) return;
-    seen.add(c.templateId);
-    templateScripts.push(`  <!-- Logique Spécifique du Template : ${c.templateId} -->\n  <script>\n${c.jsTemplateContent}\n  </script>`);
-  });
-  const worldAtlasCode = charts.some(c => c.needsAtlas) ? getWorldAtlasCode() : '';
+  if (embedAllTemplates) {
+    templateScripts.push(`  <!-- Bundle Complet des 73 Templates kit-charts -->\n  <script>\n${buildAllTemplatesBundle()}\n  </script>`);
+  } else {
+    const seen = new Set();
+    charts.forEach(c => {
+      if (seen.has(c.templateId)) return;
+      seen.add(c.templateId);
+      templateScripts.push(`  <!-- Logique Spécifique du Template : ${c.templateId} -->\n  <script>\n${c.jsTemplateContent}\n  </script>`);
+    });
+  }
+  const worldAtlasCode = (embedAllTemplates || charts.some(c => c.needsAtlas)) ? getWorldAtlasCode() : '';
   const initScripts = charts.map(c => c.initScriptContent).join('\n');
   const initBody = `${initScripts}${afterInit ? `\n      ${afterInit}` : ''}`;
   const inlineScript = code => `  <script>\n${String(code).replace(/<\/script/gi, '<\\/script')}\n  </script>`;
   const extraScriptTags = (extraScripts || []).map(inlineScript).join('\n');
+  const headTagBlock = headTags && headTags.length ? `\n${headTags.join('\n')}` : '';
+  const activeStyleBlock = activeStyleCss ? `\n  <style id="kc-active-style">\n${activeStyleCss}\n  </style>` : '';
+  const rootColorScheme = deckShell ? `\n    color-scheme: ${tokens.isDark ? 'dark' : 'light'};` : '';
   const shellCss = deckShell
     ? `
     body {
@@ -870,7 +966,7 @@ function assemblePage({ title, tokens, charts, bodyHtml, offline, maxWidth, extr
   const body = deckShell ? bodyHtml : `<div class="kit-charts-standalone-container">\n    ${bodyHtml}\n  </div>`;
 
   return `<!DOCTYPE html>
-<html lang="fr">
+<html lang="fr"${htmlAttrStr}>
 <head>
   <meta charset="UTF-8">
   <script>
@@ -885,7 +981,7 @@ function assemblePage({ title, tokens, charts, bodyHtml, offline, maxWidth, extr
   ${googleFontsLink}
   <style>
     :root {
-      ${themeCssVars(tokens)}
+      ${themeCssVars(tokens)}${rootColorScheme}
     }
     *, *::before, *::after {
       box-sizing: border-box;
@@ -899,7 +995,7 @@ function assemblePage({ title, tokens, charts, bodyHtml, offline, maxWidth, extr
         transition-duration: 0.01ms !important;
       }
     }
-  </style>
+  </style>${activeStyleBlock}${headTagBlock}
 
   <!-- Dépendances Chart.js UMD Officielles -->
 ${vendorScriptTag(VENDOR['chart.js'], offline)}
@@ -1031,10 +1127,49 @@ ${part.initScriptContent}
 // Au-delà, le lecteur ne retient plus l'ensemble : mieux vaut deux pages.
 const MAX_CHARTS_PER_PAGE = 6;
 const MAX_PAGE_COLUMNS = 3;
+const PAGE_PRESETS = ['uniform', 'kpi-band', 'hero-detail', 'focus-aside'];
+
+/** Indique si une spec appartient à la famille des cartes KPI (`00-kpi-card`). */
+function isKpiCardSpec(spec) {
+  if (!spec || typeof spec !== 'object') return false;
+  const templateId = spec.targetTemplateId || spec.templateId || spec.template;
+  const entry = templateId ? getTemplateEntry(templateId) : null;
+  return Boolean(entry && entry.family === '00-kpi-card');
+}
+
+/** Compte les cartes KPI consécutives en tête d'une page multi-graphiques. */
+function countLeadingKpis(charts) {
+  let n = 0;
+  while (n < charts.length && isKpiCardSpec(charts[n])) n++;
+  return n;
+}
+
+/**
+ * Largeur par défaut d'une cellule (en colonnes sur une grille de 12) pour les presets sémantiques :
+ * - kpi-band (Shneiderman Overview-first) : 2-4 KPI égaux en tête (6/4/3), suite en 12 ou 6
+ * - hero-detail (Pyramide de Minto) : graphique 0 en 12, suivants en 6
+ * - focus-aside (proportionnalité signal/contexte) : graphique 0 en 8, graphique 1 en 4, suite en 6
+ */
+function presetCellSpan(preset, index, total, leadingKpis) {
+  if (preset === 'kpi-band') {
+    if (index < leadingKpis) return 12 / Math.min(leadingKpis, 4);
+    const rest = total - leadingKpis;
+    return rest === 1 ? 12 : 6;
+  }
+  if (preset === 'hero-detail') {
+    return index === 0 ? 12 : 6;
+  }
+  if (preset === 'focus-aside') {
+    if (index === 0) return 8;
+    if (index === 1) return 4;
+    return 6;
+  }
+  return 1;
+}
 
 /**
  * Valide une page à plusieurs graphiques : chaque graphique avec validateChartSpec (erreurs
- * préfixées par charts[i]), plus les règles de page (nombre de graphiques, colonnes). Le thème
+ * préfixées par charts[i]), plus les règles de page (nombre de graphiques, colonnes, preset). Le thème
  * de la page s'impose à tous les graphiques : un seul thème par page.
  * @param {Object} pageSpec - { layout, colorStrategy: { themeName }, charts: [spec, ...] }
  * @returns {Object} rapport { valid, errors, warnings, summary, charts: [rapport par graphique] }
@@ -1053,6 +1188,38 @@ function validatePageSpec(pageSpec) {
   const columns = layout.columns === undefined ? null : layout.columns;
   if (columns !== null && (!Number.isInteger(columns) || columns < 1 || columns > MAX_PAGE_COLUMNS)) {
     errors.push({ ruleId: 'PAGE_COLUMNS', message: `layout.columns = ${JSON.stringify(columns)} : entier de 1 à ${MAX_PAGE_COLUMNS} attendu.`, suggestion: '2 colonnes pour 2 à 4 graphiques, 3 pour une rangée de cartes KPI.' });
+  }
+  const hasPreset = layout.preset !== undefined && layout.preset !== null;
+  const preset = hasPreset ? layout.preset : 'uniform';
+  if (hasPreset && (typeof preset !== 'string' || !PAGE_PRESETS.includes(preset))) {
+    errors.push({
+      ruleId: 'PAGE_PRESET_UNKNOWN',
+      message: `layout.preset = ${JSON.stringify(layout.preset)} inconnu. Presets valides : ${PAGE_PRESETS.join(', ')}.`,
+      suggestion: `Utiliser un preset valide (${PAGE_PRESETS.join(', ')}) ou omettre layout.preset.`
+    });
+  } else if (charts.length > 0) {
+    if (preset === 'kpi-band') {
+      const leadingKpis = countLeadingKpis(charts);
+      if (leadingKpis === 0) {
+        warnings.push({
+          ruleId: 'PAGE_PRESET_MISMATCH',
+          message: 'Preset "kpi-band" sans carte KPI (00-kpi-card) en tête de page.',
+          suggestion: 'Placer 2 à 4 cartes KPI en tête de charts, ou utiliser "hero-detail" / "uniform".'
+        });
+      } else if (leadingKpis > 4) {
+        warnings.push({
+          ruleId: 'PAGE_PRESET_MISMATCH',
+          message: `Preset "kpi-band" avec ${leadingKpis} cartes KPI en tête (maximum recommandé : 4, mémoire de travail Cowan).`,
+          suggestion: 'Limiter le bandeau supérieur à 2–4 cartes KPI clés.'
+        });
+      }
+    } else if ((preset === 'hero-detail' || preset === 'focus-aside') && charts.length < 2) {
+      warnings.push({
+        ruleId: 'PAGE_PRESET_MISMATCH',
+        message: `Preset "${preset}" utilisé avec ${charts.length} graphique (au moins 2 attendus pour établir une hiérarchie visuelle).`,
+        suggestion: 'Ajouter un graphique complémentaire ou utiliser le preset "uniform".'
+      });
+    }
   }
   if (!layout.title || !String(layout.title).trim()) {
     warnings.push({ ruleId: 'PAGE_MISSING_TITLE', message: 'La page n\'a pas de titre (layout.title).', suggestion: 'Un titre de page qui énonce le message d\'ensemble.' });
@@ -1081,9 +1248,9 @@ function validatePageSpec(pageSpec) {
  * un thème, une grille, et le code partagé chargé une seule fois.
  *
  * pageSpec = {
- *   layout: { title, subtitle, footnote, columns: 1..3 },
+ *   layout: { title, subtitle, footnote, columns: 1..3, preset: 'uniform'|'kpi-band'|'hero-detail'|'focus-aside' },
  *   colorStrategy: { themeName },
- *   charts: [ spec, ... ]   // specs habituelles ; layout.span (1..columns) élargit une cellule
+ *   charts: [ spec, ... ]   // specs habituelles ; layout.span élargit une cellule et prime sur le preset
  * }
  */
 function compilePage(pageSpec, options = {}) {
@@ -1103,7 +1270,8 @@ function compilePage(pageSpec, options = {}) {
   }
 
   const layout = pageSpec.layout || {};
-  const charts = (Array.isArray(pageSpec.charts) ? pageSpec.charts : []).map((spec, i) =>
+  const rawCharts = Array.isArray(pageSpec.charts) ? pageSpec.charts : [];
+  const charts = rawCharts.map((spec, i) =>
     prepareChart(spec, {
       strict: false,
       theme: themeName,
@@ -1113,9 +1281,16 @@ function compilePage(pageSpec, options = {}) {
       validationReport: validationReport.charts[i]
     })
   );
+  const preset = typeof layout.preset === 'string' && PAGE_PRESETS.includes(layout.preset) ? layout.preset : 'uniform';
+  const isSemanticPreset = preset !== 'uniform';
   const columns = Math.min(Math.max(parseInt(layout.columns, 10) || (charts.length >= 2 ? 2 : 1), 1), MAX_PAGE_COLUMNS);
+  const gridCols = isSemanticPreset ? 12 : columns;
+  const leadingKpis = preset === 'kpi-band' ? countLeadingKpis(rawCharts) : 0;
   const cells = charts.map((c, i) => {
-    const span = Math.min(Math.max(parseInt(pageSpec.charts[i].layout?.span, 10) || 1, 1), columns);
+    const rawSpan = rawCharts[i]?.layout?.span;
+    const explicitSpan = rawSpan !== undefined && rawSpan !== null ? parseInt(rawSpan, 10) : NaN;
+    const defaultSpan = isSemanticPreset ? presetCellSpan(preset, i, charts.length, leadingKpis) : 1;
+    const span = Number.isInteger(explicitSpan) && explicitSpan >= 1 ? Math.min(explicitSpan, gridCols) : defaultSpan;
     return `<div class="kc-page-cell"${span > 1 ? ` style="grid-column: span ${span}"` : ''}>\n      ${c.domFragment}\n    </div>`;
   });
   const title = layout.title || 'kit-charts';
@@ -1124,9 +1299,9 @@ function compilePage(pageSpec, options = {}) {
       ${layout.subtitle ? `<p class="kc-page-subtitle">${escapeHtml(layout.subtitle)}</p>` : ''}
     </header>`;
   const footer = layout.footnote ? `<p class="kc-page-footnote">${escapeHtml(layout.footnote)}</p>` : '';
-  const bodyHtml = `<div class="kc-page" data-kc-page="${charts.length}">
+  const bodyHtml = `<div class="kc-page" data-kc-page="${charts.length}" data-kc-preset="${preset}">
     ${header}
-    <div class="kc-page-grid" style="--kc-cols: ${columns}">
+    <div class="kc-page-grid" style="--kc-cols: ${gridCols}">
     ${cells.join('\n    ')}
     </div>
     ${footer}
@@ -1138,10 +1313,13 @@ function compilePage(pageSpec, options = {}) {
     .kc-page-footnote { font-size: 0.8rem; color: var(--kc-text-muted); }
     .kc-page-grid { display: grid; grid-template-columns: repeat(var(--kc-cols), minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
     .kc-page-cell { min-width: 0; }
-    @media (max-width: 760px) {
+    @media (max-width: 768px) {
       .kc-page-grid { grid-template-columns: minmax(0, 1fr); }
       .kc-page-cell { grid-column: auto !important; }
     }`;
+  const pageMaxWidth = isSemanticPreset
+    ? (preset === 'kpi-band' && leadingKpis >= 3 ? 1440 : 1240)
+    : (columns === 1 ? 900 : columns === 2 ? 1240 : 1440);
 
   const fullHtml = assemblePage({
     title,
@@ -1149,7 +1327,7 @@ function compilePage(pageSpec, options = {}) {
     charts,
     bodyHtml,
     offline: options.offline,
-    maxWidth: columns === 1 ? 900 : columns === 2 ? 1240 : 1440,
+    maxWidth: pageMaxWidth,
     extraCss
   });
 
@@ -1355,8 +1533,12 @@ module.exports = {
   compileChart,
   compilePage,
   validatePageSpec,
+  PAGE_PRESETS,
   prepareChart,
   assemblePage,
+  buildAllTemplatesBundle,
+  ALL_DECK_PLUGIN_URLS,
+  scriptJson,
   slimThemeTokensForPage,
   SAFE_DOM_ID_RE,
   themeCssVars,

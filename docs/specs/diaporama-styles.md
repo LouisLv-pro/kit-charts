@@ -21,13 +21,16 @@ vérifiées des graphiques) ni avec la `marque` (couleurs, polices et logo de l'
 
 ### 1. Catalogue
 
-Trois styles dans `gabarits/_styles/<id>/` : `style.json`, `style.css`, `polices/*.woff2`.
+Six styles dans `gabarits/_styles/<id>/` : `style.json`, `style.css`, `polices/*.woff2`.
 
-| id               | Mode   | Idée                                                                             | Polices par défaut                             |
-| ---------------- | ------ | -------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `editorial`      | clair  | le titre-constat se lit comme un titre de presse, graphique pleine largeur       | Newsreader (titres), IBM Plex Sans (texte)     |
-| `institutionnel` | clair  | colonne de lecture teintée à gauche (constat, unité, commentaire), preuve à côté | Hanken Grotesk                                 |
-| `projection`     | sombre | fond sombre, très grands titres condensés, intercalaire en aplat                 | Barlow Semi Condensed (titres), Barlow (texte) |
+| id               | Mode   | Idée                                                                                                  | Polices par défaut                              |
+| ---------------- | ------ | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `editorial`      | clair  | le titre-constat se lit comme un titre de presse, graphique pleine largeur                            | Newsreader (titres), IBM Plex Sans (texte)      |
+| `institutionnel` | clair  | colonne de lecture teintée à gauche (constat, unité, commentaire), preuve à côté                      | Hanken Grotesk                                  |
+| `suisse`         | clair  | grille suisse moderniste 12 col., en-tête 2 colonnes, filets fins, Data-Ink maximal (PDF/impression)  | Instrument Sans (titres), IBM Plex Sans (texte) |
+| `lisible`        | clair  | accessibilité universelle WCAG AAA (`minContrast: 7`, `minFontPx: 28`, `hyphens: none`, basse vision) | Atkinson Hyperlegible Next                      |
+| `projection`     | sombre | fond sombre, très grands titres condensés, intercalaire en aplat                                      | Barlow Semi Condensed (titres), Barlow (texte)  |
+| `observatoire`   | sombre | sombre technique calme pour lecture écran (surface `--ds-panel`, filet d'accent, sans aplat plein)    | Space Grotesk (titres), Inter (texte)           |
 
 `style.json` :
 
@@ -56,6 +59,7 @@ Trois styles dans `gabarits/_styles/<id>/` : `style.json`, `style.css`, `polices
 ```
 
 - `mode` : `clair` ou `sombre`. Un style ne vit que dans son mode.
+- `minContrast` (facultatif) : plancher de contraste WCAG appliqué par `palette()` (défaut `4.5` AA ; `7` AAA sur `lisible`).
 - `solid` : couleur des aplats sans marque (`#RRGGBB`), `"accent"`, ou absent (aucun aplat).
 - `zones` : place et taille de chaque graphique, par gabarit de preuve. Source unique : le
   compilateur en tire la hauteur du graphique et les règles CSS de position. Elles remplacent
@@ -76,7 +80,7 @@ Trois styles dans `gabarits/_styles/<id>/` : `style.json`, `style.css`, `polices
   `deck-resolu.json` (`style`), dans `--json` (`style`) et sur la première ligne de la sortie :
   `diaporama : output/bilan/index.html (11 diapositives, 6 graphiques, style editorial)`.
 - `describe-deck` cite les styles sur une ligne :
-  `Styles : editorial, institutionnel (clairs) ; projection (sombre)`. `--json` : `styles`.
+  `Styles : editorial, institutionnel, suisse, lisible (clairs) ; projection, observatoire (sombres)`. `--json` : `styles`.
 
 | ruleId                      | Gravité | Règle                                                                                                               |
 | --------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -152,11 +156,11 @@ leurs snapshots ne changent pas.
 
 ### 6. Gabarits dans chaque style
 
-- Les neuf gabarits existent dans les trois styles, annexe et logo compris.
+- Les douze gabarits existent dans les six styles, annexe et logo compris.
 - Invariants de la spec diaporama § 4 maintenus dans chaque style : rôles, tailles minimales,
   titre, logo, numéro et pied au même endroit sur toutes les preuves, aucune animation, contraste
-  d'au moins 4,5:1 de chaque texte contre le fond réellement peint derrière lui (colonne teintée
-  et aplats compris).
+  d'au moins `minContrast` (4,5:1 AA par défaut, 7:1 AAA en `lisible`) de chaque texte contre le
+  fond réellement peint derrière lui (colonne teintée et aplats compris).
 - Un texte long ne déborde jamais : la compilation classe chaque diapositive en trois densités
   selon la longueur de ses textes (`data-kc-density="1|2|3"`) et le style réduit le corps par
   paliers, sans passer sous les minima.
@@ -193,8 +197,8 @@ Telles que codées (`deck-style.js`) :
 
 ## Hors périmètre
 
-- Variante sombre d'`editorial` et d'`institutionnel`, variante claire de `projection`.
-- Style écrit par l'utilisateur, ou plus de trois styles.
+- Variante sombre des styles clairs, variante claire des styles sombres.
+- Style écrit par l'utilisateur.
 - Aperçu des styles pour choisir (`brand preview`, spec `diaporama-marque-skill.md`).
 - Export PowerPoint des styles (spec `diaporama-pptx.md`).
 

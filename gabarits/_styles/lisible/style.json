@@ -1,0 +1,41 @@
+{
+  "id": "lisible",
+  "name": "Lisible",
+  "usage": "Accessibilité universelle (WCAG AAA 7:1, basse vision, dyslexie) et salles très lumineuses : Atkinson Hyperlegible Next, sans césure",
+  "mode": "clair",
+  "minContrast": 7,
+  "fonts": {
+    "heading": {
+      "family": "Atkinson Hyperlegible Next",
+      "fallback": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    },
+    "body": {
+      "family": "Atkinson Hyperlegible Next",
+      "fallback": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    },
+    "files": [
+      {
+        "family": "Atkinson Hyperlegible Next",
+        "file": "polices/atkinson-hyperlegible-next-latin-wght-normal.woff2",
+        "weight": "200 800"
+      }
+    ]
+  },
+  "commentBand": 132,
+  "chart": { "minFontPx": 28 },
+  "zones": {
+    "graphique": [{ "x": 112, "y": 272, "w": 1696, "h": 672 }],
+    "graphique-commentaire": [{ "x": 112, "y": 272, "w": 1140, "h": 672 }],
+    "comparaison": [
+      { "x": 112, "y": 396, "w": 816, "h": 548 },
+      { "x": 992, "y": 396, "w": 816, "h": 548 }
+    ],
+    "chiffre-cle": [{ "x": 112, "y": 290, "w": 1140, "h": 540 }],
+    "rangee-kpi": [{ "x": 112, "y": 272, "w": 1696, "h": 672 }],
+    "kpi-graphique": [
+      { "x": 112, "y": 272, "w": 496, "h": 672 },
+      { "x": 664, "y": 272, "w": 1144, "h": 672 }
+    ],
+    "tableau": [{ "x": 112, "y": 272, "w": 1696, "h": 672 }]
+  }
+}

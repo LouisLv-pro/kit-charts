@@ -43,6 +43,7 @@ const RULES = [
   { ruleId: 'DECK_SECTION_EMPTY', severity: 'WARNING' },
   { ruleId: 'DECK_SECTION_TOO_LONG', severity: 'WARNING' },
   { ruleId: 'DECK_DENSE_STREAK', severity: 'WARNING' },
+  { ruleId: 'DECK_TEMPLATE_MONOTONY', severity: 'WARNING' },
   { ruleId: 'DECK_SAME_MEASURE_SEQUENCE', severity: 'WARNING' },
   { ruleId: 'DECK_MEASURE_INCONSISTENT', severity: 'WARNING' },
   { ruleId: 'BRAND_SCHEMA', severity: 'ERROR' },
@@ -78,7 +79,7 @@ const SECTION_FIELDS = [field('title', true, 'titre de la section'), field('slid
 
 const SLIDE_FIELDS = [
   field('analysis', true, 'id d\'une analyse (ou analyses)'),
-  field('analyses', true, 'deux ids distincts : comparaison (ou analysis)'),
+  field('analyses', true, '2 à 4 ids distincts : comparaison, KPI+graphique ou rangée KPI (ou analysis)'),
   field('title', true, 'titre-constat'),
   field('subtitle', false, 'unité, périmètre, période'),
   field('polarity', true, 'une des 4 polarités'),
@@ -107,6 +108,8 @@ const COMMENT_ERROR = 60;
 const ACTION_WORDS = 15;
 const KEY_LIMIT = 3;
 const SECTION_LIMIT = 5;
+const TEMPLATE_STREAK_LIMIT = 2;
+const TEMPLATE_DOMINANCE_MIN = 4;
 const CONCLUSION_LIMIT = 3;
 
 // --- Petits utilitaires -----------------------------------------------------------------------
@@ -285,17 +288,19 @@ function validateSlideShape(p, sp, bad, unknownFields, requireText, optionalType
   const hasOne = p.analysis !== undefined;
   const hasMany = p.analyses !== undefined;
   const compare = hasMany && !hasOne;
-  const polarities = compare && Array.isArray(p.polarity) && p.polarity.length === 2 ? p.polarity : [p.polarity];
+  const n = Array.isArray(p.analyses) ? p.analyses.length : 0;
+  const polarities = compare && Array.isArray(p.polarity) && n >= 2 && p.polarity.length === n ? p.polarity : [p.polarity];
   if (p.polarity === undefined || p.polarity === null) bad(`${sp}.polarity`, 'champ obligatoire absent', `ajouter « polarity » parmi ${POLARITIES.join(', ')}`);
   else if (!polarities.every(x => POLARITIES.includes(x))) bad(`${sp}.polarity`, `polarité inconnue « ${p.polarity} »`, `choisir parmi ${POLARITIES.join(', ')}`);
 
   if (hasOne && hasMany) bad(sp, '« analysis » et « analyses » ensemble', 'garder l\'un des deux');
-  else if (!hasOne && !hasMany) bad(sp, 'ni « analysis » ni « analyses »', 'ajouter l\'id de l\'analyse (« analysis ») ou deux ids (« analyses »)');
+  else if (!hasOne && !hasMany) bad(sp, 'ni « analysis » ni « analyses »', 'ajouter l\'id de l\'analyse (« analysis ») ou 2 à 4 ids (« analyses »)');
   else if (hasOne && !isText(p.analysis)) bad(`${sp}.analysis`, 'doit être l\'id d\'une analyse (texte)', 'écrire un id');
   else if (hasMany) {
     const a = p.analyses;
     if (!Array.isArray(a) || a.some(x => !isText(x))) bad(`${sp}.analyses`, 'doit être une liste d\'ids (texte)', 'écrire ["id-1", "id-2"]');
-    else if (a.length < 3 && (a.length !== 2 || a[0].trim() === a[1].trim())) bad(`${sp}.analyses`, 'doit contenir 2 ids distincts', 'écrire deux ids différents, ou « analysis » pour un seul graphique');
+    else if (a.length < 2) bad(`${sp}.analyses`, 'doit contenir 2 à 4 ids distincts', 'écrire 2 à 4 ids différents, ou « analysis » pour un seul graphique');
+    else if (a.length <= 4 && new Set(a.map(x => x.trim())).size !== a.length) bad(`${sp}.analyses`, 'doit contenir des ids distincts', 'écrire des ids différents');
   }
 
   ['subtitle', 'measure', 'comment', 'notes', 'gabarit', 'footnote'].forEach(k => optionalType(p, k, `${sp}.${k}`, 'string'));
@@ -304,12 +309,12 @@ function validateSlideShape(p, sp, bad, unknownFields, requireText, optionalType
   ['intent', 'template', 'focus'].forEach(k => {
     const v = p[k];
     if (v === undefined) return;
-    const ok = typeof v === 'string' || (compare && Array.isArray(v) && v.length === 2 && v.every(x => typeof x === 'string'));
-    if (!ok) bad(`${sp}.${k}`, compare ? 'doit être un texte ou une liste de 2 textes' : 'doit être un texte', 'corriger la valeur');
+    const ok = typeof v === 'string' || (compare && Array.isArray(v) && n >= 2 && v.length === n && v.every(x => typeof x === 'string'));
+    if (!ok) bad(`${sp}.${k}`, compare ? `doit être un texte ou une liste de ${n >= 2 ? n : 2} textes` : 'doit être un texte', 'corriger la valeur');
   });
   if (p.columns !== undefined) {
-    const ok = isObject(p.columns) || (compare && Array.isArray(p.columns) && p.columns.length === 2 && p.columns.every(isObject));
-    if (!ok) bad(`${sp}.columns`, compare ? 'doit être un objet ou une liste de 2 objets' : 'doit être un objet { label, value, series, x, y, r }', 'corriger la valeur');
+    const ok = isObject(p.columns) || (compare && Array.isArray(p.columns) && n >= 2 && p.columns.length === n && p.columns.every(isObject));
+    if (!ok) bad(`${sp}.columns`, compare ? `doit être un objet ou une liste de ${n >= 2 ? n : 2} objets` : 'doit être un objet { label, value, series, x, y, r }', 'corriger la valeur');
   }
   return true;
 }
@@ -373,16 +378,19 @@ function familiesOf(s, registry) {
 }
 
 /**
- * Diapositive lourde : comparaison, plus de 7 catégories ou 3 séries, familles 06 à 09.
+ * Diapositive lourde : comparaison, tableau, plus de 7 catégories ou 3 séries, familles 06 à 09.
+ * `rangee-kpi` n'est pas lourde (<= 4 chunks) ; `kpi-graphique` ne l'est que si son graphique l'est.
  * @param {any} s diapositive du plan
  * @param {{templates?: any[]}} [registry]
  */
 function isHeavy(s, registry) {
   if (!s || s.structure) return false;
-  if (s.gabarit === 'comparaison') return true;
+  if (s.gabarit === 'comparaison' || s.gabarit === 'tableau') return true;
+  if (s.gabarit === 'rangee-kpi') return false;
   const families = familiesOf(s, registry);
   if (families.some(f => /^0[6-9]-/.test(f))) return true;
-  return (s.specs || []).some(sp => {
+  return (s.specs || []).some((sp, idx) => {
+    if (families[idx] === '00-kpi-card') return false;
     const fd = sp && sp.formattedData;
     return Boolean(fd) && ((Array.isArray(fd.labels) && fd.labels.length > DENSE_LIMITS.categories) || (Array.isArray(fd.datasets) && fd.datasets.length > DENSE_LIMITS.series));
   });
@@ -411,7 +419,16 @@ function validatePlan(plan, opts = {}) {
 
   // Graphiques par diapositive, titres et commentaires.
   proofs.forEach(s => {
-    if ((s.analyses || []).length > 2) add('DECK_MAX_CHARTS', 'ERROR', s, `${s.analyses.length} analyses sur une diapositive, le maximum est 2`, 'garder 1 ou 2 analyses, et mettre les autres sur une autre diapositive');
+    const count = (s.analyses || []).length;
+    const fams = familiesOf(s, registry);
+    const allKpi = fams.length === count && fams.every(f => f === '00-kpi-card');
+    if (count > 4 || (count > 2 && !allKpi && s.gabarit !== 'rangee-kpi')) {
+      const msg =
+        count > 4
+          ? `${count} analyses sur une diapositive, le maximum est 4 cartes KPI (ou 2 graphiques)`
+          : `${count} analyses sur une diapositive, le maximum est 2 graphiques (3 ou 4 uniquement pour des cartes KPI)`;
+      add('DECK_MAX_CHARTS', 'ERROR', s, msg, 'garder 1 ou 2 graphiques (ou 2 à 4 cartes KPI), et mettre les autres sur une autre diapositive');
+    }
     const len = String(s.title || '').length;
     if (len > TITLE_ERROR) add('DECK_TITLE_TOO_LONG', 'ERROR', s, `Titre de ${len} caractères, au-delà de ${TITLE_ERROR}`, 'raccourcir le titre-constat à 90 caractères au plus');
     else if (len > TITLE_WARN) add('DECK_TITLE_TOO_LONG', 'WARNING', s, `Titre de ${len} caractères, au-delà de ${TITLE_WARN}`, 'raccourcir le titre-constat à 90 caractères au plus');
@@ -483,6 +500,63 @@ function validatePlan(plan, opts = {}) {
   };
   plan.forEach(s => (isHeavy(s, registry) ? run.push(s) : flush()));
   flush();
+
+  // Monotonie de template : >2 preuves voisines identiques (hors même measure), ou >=4 preuves et >=50 % du corps.
+  const monotonyFix = 'préciser intent (composition, distribution, correlation, flow, table...) ou choisir une alternative cognitive adaptée (lollipop-chart, dumbbell-chart, bullet-chart, doughnut-chart...) ; conserver si cet encodage reste le plus fidèle';
+  /** @param {any} s */
+  const uniformTpl = s => (!s.structure && !s.appendix && Array.isArray(s.templates) && s.templates.length > 0 && s.templates.every((/** @type {string} */ t) => t === s.templates[0]) ? s.templates[0] : null);
+  /** @type {Set<string>} */
+  const flaggedMonotony = new Set();
+  /** @type {any[]} */
+  let tplRun = [];
+  let tplRunId = null;
+  const flushTpl = () => {
+    if (tplRunId && tplRun.length > TEMPLATE_STREAK_LIMIT) {
+      const m0 = normalizeMeasure(tplRun[0].measure);
+      const sameMeasure = Boolean(m0) && tplRun.every(s => normalizeMeasure(s.measure) === m0);
+      if (!sameMeasure) {
+        const [first, last] = [tplRun[0], tplRun[tplRun.length - 1]];
+        flaggedMonotony.add(tplRunId);
+        add('DECK_TEMPLATE_MONOTONY', 'WARNING', first, `${tplRun.length} diapositives voisines utilisent « ${tplRunId} » (diapositives ${first.n} à ${last.n})`, monotonyFix);
+      }
+    }
+    tplRun = [];
+    tplRunId = null;
+  };
+  plan.forEach(s => {
+    const t = uniformTpl(s);
+    if (!t) return flushTpl();
+    if (t === tplRunId) tplRun.push(s);
+    else {
+      flushTpl();
+      tplRunId = t;
+      tplRun = [s];
+    }
+  });
+  flushTpl();
+
+  if (body.length >= TEMPLATE_DOMINANCE_MIN) {
+    /** @type {Map<string, {count: number, measures: Set<string>, unmeasured: number}>} */
+    const counts = new Map();
+    body.forEach(s => {
+      const t = uniformTpl(s);
+      if (!t) return;
+      const e = counts.get(t) || { count: 0, measures: new Set(), unmeasured: 0 };
+      e.count++;
+      const m = normalizeMeasure(s.measure);
+      if (m) e.measures.add(m);
+      else e.unmeasured++;
+      counts.set(t, e);
+    });
+    counts.forEach((e, t) => {
+      if (flaggedMonotony.has(t)) return;
+      const distinctGroups = e.unmeasured + e.measures.size;
+      if (distinctGroups >= TEMPLATE_DOMINANCE_MIN && e.count * 2 >= body.length) {
+        const pct = Math.round((e.count / body.length) * 100);
+        addField('DECK_TEMPLATE_MONOTONY', 'sections', `Le template « ${t} » porte ${e.count} diapositives sur ${body.length} (${pct} %) dans le corps du diaporama`, monotonyFix);
+      }
+    });
+  }
 
   // Mesures.
   for (let i = 1; i < plan.length; i++) {

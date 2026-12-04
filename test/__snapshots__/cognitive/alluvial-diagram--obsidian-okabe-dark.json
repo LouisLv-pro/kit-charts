@@ -1,0 +1,382 @@
+{
+  "_meta": {
+    "family": "06-flux-processus",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "alluvial-diagram",
+    "themeName": "obsidian-okabe-dark"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": "#56B4E9",
+            "borderWidth": 0,
+            "color": "#F0F4F8",
+            "colorFrom": "[Function:colorFrom]",
+            "colorMode": "from",
+            "colorTo": "[Function:colorTo]",
+            "column": {
+              "Désabonné@T2 2025": 1,
+              "Désabonné@T3 2025": 2,
+              "Entreprise@T1 2025": 0,
+              "Entreprise@T2 2025": 1,
+              "Entreprise@T3 2025": 2,
+              "Gratuit@T1 2025": 0,
+              "Gratuit@T2 2025": 1,
+              "Gratuit@T3 2025": 2,
+              "Pro@T1 2025": 0,
+              "Pro@T2 2025": 1,
+              "Pro@T3 2025": 2
+            },
+            "data": [
+              {
+                "flow": 650,
+                "from": "Gratuit@T1 2025",
+                "fromName": "Gratuit",
+                "fromStage": "T1 2025",
+                "to": "Gratuit@T2 2025",
+                "toName": "Gratuit",
+                "toStage": "T2 2025"
+              },
+              {
+                "flow": 200,
+                "from": "Gratuit@T1 2025",
+                "fromName": "Gratuit",
+                "fromStage": "T1 2025",
+                "to": "Pro@T2 2025",
+                "toName": "Pro",
+                "toStage": "T2 2025"
+              },
+              {
+                "flow": 150,
+                "from": "Gratuit@T1 2025",
+                "fromName": "Gratuit",
+                "fromStage": "T1 2025",
+                "to": "Désabonné@T2 2025",
+                "toName": "Désabonné",
+                "toStage": "T2 2025",
+                "valence": "negative"
+              },
+              {
+                "flow": 330,
+                "from": "Pro@T1 2025",
+                "fromName": "Pro",
+                "fromStage": "T1 2025",
+                "to": "Pro@T2 2025",
+                "toName": "Pro",
+                "toStage": "T2 2025"
+              },
+              {
+                "flow": 40,
+                "from": "Pro@T1 2025",
+                "fromName": "Pro",
+                "fromStage": "T1 2025",
+                "to": "Entreprise@T2 2025",
+                "toName": "Entreprise",
+                "toStage": "T2 2025"
+              },
+              {
+                "flow": 30,
+                "from": "Pro@T1 2025",
+                "fromName": "Pro",
+                "fromStage": "T1 2025",
+                "to": "Désabonné@T2 2025",
+                "toName": "Désabonné",
+                "toStage": "T2 2025",
+                "valence": "negative"
+              },
+              {
+                "flow": 95,
+                "from": "Entreprise@T1 2025",
+                "fromName": "Entreprise",
+                "fromStage": "T1 2025",
+                "to": "Entreprise@T2 2025",
+                "toName": "Entreprise",
+                "toStage": "T2 2025"
+              },
+              {
+                "flow": 5,
+                "from": "Entreprise@T1 2025",
+                "fromName": "Entreprise",
+                "fromStage": "T1 2025",
+                "to": "Désabonné@T2 2025",
+                "toName": "Désabonné",
+                "toStage": "T2 2025",
+                "valence": "negative"
+              },
+              {
+                "flow": 480,
+                "from": "Gratuit@T2 2025",
+                "fromName": "Gratuit",
+                "fromStage": "T2 2025",
+                "to": "Gratuit@T3 2025",
+                "toName": "Gratuit",
+                "toStage": "T3 2025"
+              },
+              {
+                "flow": 120,
+                "from": "Gratuit@T2 2025",
+                "fromName": "Gratuit",
+                "fromStage": "T2 2025",
+                "to": "Pro@T3 2025",
+                "toName": "Pro",
+                "toStage": "T3 2025"
+              },
+              {
+                "flow": 50,
+                "from": "Gratuit@T2 2025",
+                "fromName": "Gratuit",
+                "fromStage": "T2 2025",
+                "to": "Désabonné@T3 2025",
+                "toName": "Désabonné",
+                "toStage": "T3 2025",
+                "valence": "negative"
+              },
+              {
+                "flow": 440,
+                "from": "Pro@T2 2025",
+                "fromName": "Pro",
+                "fromStage": "T2 2025",
+                "to": "Pro@T3 2025",
+                "toName": "Pro",
+                "toStage": "T3 2025"
+              },
+              {
+                "flow": 50,
+                "from": "Pro@T2 2025",
+                "fromName": "Pro",
+                "fromStage": "T2 2025",
+                "to": "Entreprise@T3 2025",
+                "toName": "Entreprise",
+                "toStage": "T3 2025"
+              },
+              {
+                "flow": 40,
+                "from": "Pro@T2 2025",
+                "fromName": "Pro",
+                "fromStage": "T2 2025",
+                "to": "Désabonné@T3 2025",
+                "toName": "Désabonné",
+                "toStage": "T3 2025",
+                "valence": "negative"
+              },
+              {
+                "flow": 128,
+                "from": "Entreprise@T2 2025",
+                "fromName": "Entreprise",
+                "fromStage": "T2 2025",
+                "to": "Entreprise@T3 2025",
+                "toName": "Entreprise",
+                "toStage": "T3 2025"
+              },
+              {
+                "flow": 7,
+                "from": "Entreprise@T2 2025",
+                "fromName": "Entreprise",
+                "fromStage": "T2 2025",
+                "to": "Désabonné@T3 2025",
+                "toName": "Désabonné",
+                "toStage": "T3 2025",
+                "valence": "negative"
+              },
+              {
+                "flow": 185,
+                "from": "Désabonné@T2 2025",
+                "fromName": "Désabonné",
+                "fromStage": "T2 2025",
+                "to": "Désabonné@T3 2025",
+                "toName": "Désabonné",
+                "toStage": "T3 2025",
+                "valence": "negative"
+              }
+            ],
+            "font": {
+              "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            },
+            "kcLabels": {
+              "Désabonné@T2 2025": "Désabonné · 185",
+              "Désabonné@T3 2025": "Désabonné · 282",
+              "Entreprise@T1 2025": "Entreprise · 100",
+              "Entreprise@T2 2025": "Entreprise · 135",
+              "Entreprise@T3 2025": "Entreprise · 178",
+              "Gratuit@T1 2025": "Gratuit · 1 000",
+              "Gratuit@T2 2025": "Gratuit · 650",
+              "Gratuit@T3 2025": "Gratuit · 480",
+              "Pro@T1 2025": "Pro · 400",
+              "Pro@T2 2025": "Pro · 530",
+              "Pro@T3 2025": "Pro · 560"
+            },
+            "kcShort": {
+              "Désabonné@T2 2025": "Désabonné",
+              "Désabonné@T3 2025": "Désabonné",
+              "Entreprise@T1 2025": "Entreprise",
+              "Entreprise@T2 2025": "Entreprise",
+              "Entreprise@T3 2025": "Entreprise",
+              "Gratuit@T1 2025": "Gratuit",
+              "Gratuit@T2 2025": "Gratuit",
+              "Gratuit@T3 2025": "Gratuit",
+              "Pro@T1 2025": "Pro",
+              "Pro@T2 2025": "Pro",
+              "Pro@T3 2025": "Pro"
+            },
+            "label": "Migration de la cohorte (utilisateurs)",
+            "labels": {
+              "Désabonné@T2 2025": " ",
+              "Désabonné@T3 2025": " ",
+              "Entreprise@T1 2025": " ",
+              "Entreprise@T2 2025": " ",
+              "Entreprise@T3 2025": " ",
+              "Gratuit@T1 2025": " ",
+              "Gratuit@T2 2025": " ",
+              "Gratuit@T3 2025": " ",
+              "Pro@T1 2025": " ",
+              "Pro@T2 2025": " ",
+              "Pro@T3 2025": " "
+            },
+            "nodePadding": 18,
+            "nodeWidth": 16,
+            "priority": {
+              "Désabonné@T2 2025": 3,
+              "Désabonné@T3 2025": 3,
+              "Entreprise@T1 2025": 2,
+              "Entreprise@T2 2025": 2,
+              "Entreprise@T3 2025": 2,
+              "Gratuit@T1 2025": 0,
+              "Gratuit@T2 2025": 0,
+              "Gratuit@T3 2025": 0,
+              "Pro@T1 2025": 1,
+              "Pro@T2 2025": 1,
+              "Pro@T3 2025": 1
+            }
+          }
+        ]
+      },
+      "options": {
+        "animation": false,
+        "barPercentage": 0.9,
+        "categoryPercentage": 0.8,
+        "elements": {
+          "bar": {
+            "borderRadius": 4
+          },
+          "line": {
+            "borderWidth": 2,
+            "tension": 0
+          },
+          "point": {
+            "hitRadius": 10,
+            "hoverRadius": 6,
+            "radius": 4
+          }
+        },
+        "hover": {
+          "animationDuration": 0,
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "interaction": {
+          "intersect": true,
+          "mode": "nearest"
+        },
+        "layout": {
+          "padding": {
+            "bottom": 16,
+            "left": 16,
+            "right": 16,
+            "top": 34
+          }
+        },
+        "maintainAspectRatio": false,
+        "plugins": {
+          "legend": {
+            "display": false
+          },
+          "tooltip": {
+            "backgroundColor": "#26303D",
+            "bodyColor": "#F0F4F8",
+            "bodyFont": {
+              "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+              "size": 12,
+              "weight": "400"
+            },
+            "borderColor": "#475569",
+            "borderWidth": 1,
+            "boxPadding": 6,
+            "callbacks": {
+              "label": "[Function:label]"
+            },
+            "cornerRadius": 6,
+            "padding": {
+              "bottom": 10,
+              "left": 14,
+              "right": 14,
+              "top": 10
+            },
+            "titleColor": "#F0F4F8",
+            "titleFont": {
+              "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            }
+          }
+        },
+        "responsive": true,
+        "scales": {
+          "x": {
+            "border": {
+              "color": "#94A3B8",
+              "width": 1
+            },
+            "grid": {
+              "display": false,
+              "drawBorder": false
+            },
+            "ticks": {
+              "color": "#CBD5E1",
+              "font": {
+                "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "padding": 6
+            }
+          },
+          "y": {
+            "beginAtZero": true,
+            "border": {
+              "display": false
+            },
+            "grid": {
+              "color": "rgba(240, 244, 248, 0.08)",
+              "display": true,
+              "drawBorder": false
+            },
+            "ticks": {
+              "color": "#CBD5E1",
+              "font": {
+                "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+                "size": 11
+              },
+              "padding": 8
+            }
+          }
+        },
+        "themeName": "obsidian-okabe-dark"
+      },
+      "plugins": [
+        {
+          "afterDatasetsDraw": "[Function:afterDatasetsDraw]",
+          "id": "kitChartsAlluvialStages"
+        },
+        {
+          "afterDatasetsDraw": "[Function:afterDatasetsDraw]",
+          "id": "kitChartsSankeyNodeLabels"
+        }
+      ],
+      "type": "sankey"
+    },
+    "kind": "chart-config"
+  }
+}

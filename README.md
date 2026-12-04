@@ -71,10 +71,12 @@ npm i -g github:LouisLv-pro/kit-charts
 Puis, dans le projet où vous voulez des graphiques, donnez le kit à votre assistant IA :
 
 ```bash
-kit-charts install-skill
+kit-charts install-skill                   # Claude Code (.claude/)
+kit-charts install-skill --target agents   # Antigravity / multi-agents (.agents/)
+kit-charts install-skill --target all      # Les deux (.agents/ et .claude/)
 ```
 
-Les graphiques et diaporamas sont créés dans le dossier `output/` de ce projet.
+Le skill [`kit-charts-setup`](.agents/skills/kit-charts-setup/SKILL.md) guide aussi un assistant IA pas à pas pour installer le CLI, configurer le skill dans un projet et définir en option votre marque d'entreprise (`marque.json`, logo, polices, style). Les graphiques et diaporamas sont créés dans le dossier `output/` de ce projet.
 
 ---
 

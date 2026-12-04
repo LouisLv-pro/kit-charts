@@ -38,12 +38,12 @@ const { launchChrome, connect } = require(path.join(SCRIPTS, 'export-chart.js'))
 const { findChrome } = require(path.join(SCRIPTS, 'render-check.js'));
 const { compileChart } = require(path.join(SCRIPTS, 'compile-chart.js'));
 
-const STYLE_IDS = ['editorial', 'institutionnel', 'projection'];
+const STYLE_IDS = ['editorial', 'institutionnel', 'lisible', 'observatoire', 'projection', 'suisse'];
 const FIXTURES = ['complet', 'long'];
 /** Gabarits de preuve : diapositives qui dessinent un ou deux graphiques en canvas. */
 const PROOF_GABARITS = ['graphique', 'graphique-commentaire', 'comparaison'];
 /** Planchers de la spec (§ Comportement attendu) : style.json doit porter au moins ces valeurs. */
-const SPEC_FLOOR_PX = { editorial: 24, institutionnel: 24, projection: 28 };
+const SPEC_FLOOR_PX = { editorial: 24, institutionnel: 24, lisible: 28, observatoire: 24, projection: 28, suisse: 24 };
 /** Champ de style.json qui porte le plancher (« le plancher est une valeur du style »). */
 const FLOOR_FIELD = 'chart.minFontPx';
 /** Zoom des zones graphiques (gabarits/_commun/diaporama.css, .kc-chart-zoom : scale(2)). La spec l'interdit de changer. */
@@ -257,7 +257,8 @@ async function main() {
     const compileStyled = (src, style, label) => {
       const d = readJson(src);
       d.data = path.resolve(path.dirname(src), d.data);
-      if (d.brand) d.brand = style === 'projection' ? path.join(DECK_FIXTURES, 'marques/sombre/marque.json') : path.resolve(path.dirname(src), d.brand);
+      const isDark = readJson(path.join(STYLES_DIR, style, 'style.json')).mode === 'sombre';
+      if (d.brand) d.brand = isDark ? path.join(DECK_FIXTURES, 'marques/sombre/marque.json') : path.resolve(path.dirname(src), d.brand);
       delete d.theme;
       d.style = style;
       const dir = path.join(tmp, `src-${label}`);

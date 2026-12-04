@@ -1396,6 +1396,105 @@ const recParsed = JSON.parse(capturedRecommend);
 assert(recCode === 0 && recParsed.recommended && recParsed.recommended.id === 'bar-chart-horizontal', `recommend.runCli in-process retourne 0 et recommande bar-chart-horizontal (code=${recCode})`);
 
 // ----------------------------------------------------------------------------
+// BLOC 18 : Presets sémantiques de mise en page multi-graphiques (layout.preset)
+// ----------------------------------------------------------------------------
+console.log('\n🔹 Bloc 18 : Presets sémantiques de mise en page multi-graphiques (layout.preset)');
+{
+  const { compilePage, PAGE_PRESETS } = compileExports;
+  const kpiSpecP = (label, value) => ({
+    targetTemplateId: 'kpi-standard',
+    layout: { title: label, subtitle: 'En k€' },
+    colorStrategy: { metricPolarity: 'HIGHER_IS_BETTER' },
+    formattedData: { title: label, value, unit: 'k€', delta: 8 }
+  });
+  const barSpecP = (title, span) => ({
+    targetTemplateId: 'bar-chart-vertical',
+    layout: Object.assign({ title, subtitle: 'CA 2026, en k€' }, span !== undefined ? { span } : {}),
+    colorStrategy: { metricPolarity: 'HIGHER_IS_BETTER' },
+    formattedData: { labels: ['Lille', 'Lyon', 'Nice'], datasets: [{ label: 'CA', data: [90, 60, 40] }] }
+  });
+  const lineSpecP = (title, span) => ({
+    targetTemplateId: 'line-chart',
+    layout: Object.assign({ title, subtitle: 'Par mois, en k€' }, span !== undefined ? { span } : {}),
+    colorStrategy: { metricPolarity: 'HIGHER_IS_BETTER' },
+    formattedData: { labels: ['Jan', 'Fév', 'Mar', 'Avr'], datasets: [{ label: 'CA', data: [30, 35, 42, 48] }] }
+  });
+  const extractSpans = html =>
+    [...html.matchAll(/<div class="kc-page-cell"(?: style="grid-column: span (\d+)")?>/g)].map(m => (m[1] ? Number(m[1]) : 1));
+  const extractCols = html => Number((html.match(/--kc-cols:\s*(\d+)/) || [])[1] || 0);
+
+  // 18.1 Presets exposés et erreur bloquante PAGE_PRESET_UNKNOWN
+  assert(
+    Array.isArray(PAGE_PRESETS) && ['uniform', 'kpi-band', 'hero-detail', 'focus-aside'].every(p => PAGE_PRESETS.includes(p)),
+    `PAGE_PRESETS expose les 4 presets attendus (${(PAGE_PRESETS || []).join(', ')})`
+  );
+  const badPresetReport = validatePageSpec({
+    layout: { title: 'Tableau de bord', preset: 'bento' },
+    charts: [kpiSpecP('CA', 120), barSpecP('Lille mène le CA')]
+  });
+  const badPresetErr = badPresetReport.errors.find(e => e.ruleId === 'PAGE_PRESET_UNKNOWN');
+  let badPresetThrew = '';
+  try {
+    compilePage({ layout: { title: 'Tableau de bord', preset: 'bento' }, charts: [kpiSpecP('CA', 120), barSpecP('Lille mène le CA')] }, { strict: true });
+  } catch (e) {
+    badPresetThrew = e.message;
+  }
+  assert(
+    !badPresetReport.valid && Boolean(badPresetErr) && PAGE_PRESETS.every(p => badPresetErr.message.includes(p)) && badPresetThrew.includes('PAGE_PRESET_UNKNOWN'),
+    `Preset inconnu bloqué (PAGE_PRESET_UNKNOWN) et presets valides listés${badPresetErr ? '' : ' | erreur absente'}`
+  );
+
+  // 18.2 Avertissements cognitifs PAGE_PRESET_MISMATCH (cas fautifs et sains)
+  const mismatchCases = [
+    ['kpi-band sans KPI en tête', { layout: { title: 'T', preset: 'kpi-band' }, charts: [barSpecP('A mène'), lineSpecP('B monte')] }, true],
+    ['kpi-band avec KPI après un bar chart', { layout: { title: 'T', preset: 'kpi-band' }, charts: [barSpecP('A mène'), kpiSpecP('CA', 100)] }, true],
+    ['kpi-band avec 5 KPI (>4)', { layout: { title: 'T', preset: 'kpi-band' }, charts: [1, 2, 3, 4, 5].map(i => kpiSpecP(`KPI ${i}`, i * 10)) }, true],
+    ['kpi-band avec 3 KPI + 1 graphique', { layout: { title: 'T', preset: 'kpi-band' }, charts: [kpiSpecP('K1', 10), kpiSpecP('K2', 20), kpiSpecP('K3', 30), barSpecP('A mène')] }, false],
+    ['hero-detail avec 1 graphique', { layout: { title: 'T', preset: 'hero-detail' }, charts: [barSpecP('A mène')] }, true],
+    ['hero-detail avec 2 graphiques', { layout: { title: 'T', preset: 'hero-detail' }, charts: [barSpecP('A mène'), lineSpecP('B monte')] }, false],
+    ['focus-aside avec 1 graphique', { layout: { title: 'T', preset: 'focus-aside' }, charts: [barSpecP('A mène')] }, true],
+    ['focus-aside avec 2 graphiques', { layout: { title: 'T', preset: 'focus-aside' }, charts: [barSpecP('A mène'), kpiSpecP('CA', 100)] }, false]
+  ];
+  const mismatchWrong = mismatchCases
+    .filter(([, spec, expected]) => {
+      const rep = validatePageSpec(spec);
+      const hit = rep.warnings.some(w => w.ruleId === 'PAGE_PRESET_MISMATCH');
+      return !rep.valid || hit !== expected;
+    })
+    .map(([label, , expected]) => `${label} (${expected ? 'avertissement attendu' : 'avertissement à tort'})`);
+  assert(
+    mismatchWrong.length === 0,
+    `PAGE_PRESET_MISMATCH au bon verdict sur ${mismatchCases.length} cas${mismatchWrong.length ? ' | ' + mismatchWrong.join(' | ') : ''}`
+  );
+
+  // 18.3 Spans CSS Grid 12 colonnes, priorité de layout.span et repli responsive ≤ 768px
+  const uniformOmitted = compilePage({ layout: { title: 'Uniforme', columns: 2 }, charts: [barSpecP('A mène'), lineSpecP('B monte')] }, { strict: true }).html;
+  const uniformExplicit = compilePage({ layout: { title: 'Uniforme', columns: 2, preset: 'uniform' }, charts: [barSpecP('A mène'), lineSpecP('B monte')] }, { strict: true }).html;
+  const spanCases = [
+    ['uniform (2 col.)', uniformExplicit, 2, [1, 1]],
+    ['kpi-band 2 KPI + 1 chart', compilePage({ layout: { title: 'KB2', preset: 'kpi-band' }, charts: [kpiSpecP('K1', 10), kpiSpecP('K2', 20), barSpecP('A mène')] }, { strict: true }).html, 12, [6, 6, 12]],
+    ['kpi-band 3 KPI + 2 charts', compilePage({ layout: { title: 'KB3', preset: 'kpi-band' }, charts: [kpiSpecP('K1', 10), kpiSpecP('K2', 20), kpiSpecP('K3', 30), barSpecP('A mène'), lineSpecP('B monte')] }, { strict: true }).html, 12, [4, 4, 4, 6, 6]],
+    ['kpi-band 4 KPI + 2 charts', compilePage({ layout: { title: 'KB4', preset: 'kpi-band' }, charts: [kpiSpecP('K1', 10), kpiSpecP('K2', 20), kpiSpecP('K3', 30), kpiSpecP('K4', 40), barSpecP('A mène'), lineSpecP('B monte')] }, { strict: true }).html, 12, [3, 3, 3, 3, 6, 6]],
+    ['hero-detail 3 charts', compilePage({ layout: { title: 'HD', preset: 'hero-detail' }, charts: [lineSpecP('A monte'), barSpecP('B mène'), barSpecP('C mène')] }, { strict: true }).html, 12, [12, 6, 6]],
+    ['focus-aside 2 charts', compilePage({ layout: { title: 'FA2', preset: 'focus-aside' }, charts: [lineSpecP('A monte'), kpiSpecP('CA', 100)] }, { strict: true }).html, 12, [8, 4]],
+    ['focus-aside 4 charts', compilePage({ layout: { title: 'FA4', preset: 'focus-aside' }, charts: [lineSpecP('A monte'), kpiSpecP('CA', 100), barSpecP('B mène'), barSpecP('C mène')] }, { strict: true }).html, 12, [8, 4, 6, 6]],
+    ['layout.span explicite prioritaire sur focus-aside', compilePage({ layout: { title: 'Override', preset: 'focus-aside' }, charts: [lineSpecP('A monte', 6), barSpecP('B mène', 6)] }, { strict: true }).html, 12, [6, 6]]
+  ];
+  const spanFaults = spanCases
+    .filter(([, html, cols, spans]) => extractCols(html) !== cols || extractSpans(html).join(',') !== spans.join(','))
+    .map(([label, html, cols, spans]) => `${label} (attendu ${cols}:[${spans}], reçu ${extractCols(html)}:[${extractSpans(html)}])`);
+  assert(
+    uniformOmitted === uniformExplicit && spanFaults.length === 0,
+    `Presets multi-graphiques (grille 12 col., spans et priorité layout.span) exacts sur ${spanCases.length} cas${uniformOmitted !== uniformExplicit ? ' | uniform omis ≠ explicite' : ''}${spanFaults.length ? ' | ' + spanFaults.join(' | ') : ''}`
+  );
+  const sampleHtml = spanCases[1][1];
+  assert(
+    sampleHtml.includes('@media (max-width: 768px)') && sampleHtml.includes('grid-column: auto !important'),
+    'Repli responsive ≤ 768px en 1 colonne (grid-column: auto !important) présent dans le CSS de page'
+  );
+}
+
+// ----------------------------------------------------------------------------
 // BLOC 8 : Nettoyage Déterministe des Artefacts de Test
 // ----------------------------------------------------------------------------
 try {

@@ -9,8 +9,8 @@ et indiquer si une hausse est bonne ou mauvaise, sans que la couleur induise le 
 
 ## Comportement attendu
 
-- 8 thèmes, définis dans `themes/theme-tokens.js` (liste `THEME_NAMES`) : `colorbrewer-accessible` (défaut), `viridis-perceptual`, `paul-tol-scientific`, `tableau-stone-categorical`, `okabe-ito-cud`, `tufte-minimalist-executive`, `nord-cognitive-dark`, `atkinson-hyperlegible`. Un dossier `themes/0N-<nom>/` existe pour chacun.
-- Un thème fournit des tokens : fond (`bg`), texte (`textPrimary`, `textSecondary`, `textMuted`), polices, grille, `palette` (8 couleurs), `sequential`, `status`, `semantic` (`positive`, `negative`, `warning`, `info`, `neutral`), couleurs d'infobulle. Seul `nord-cognitive-dark` est sombre (`isDark`).
+- 10 thèmes, définis dans `themes/theme-tokens.js` (liste `THEME_NAMES`) : `colorbrewer-accessible` (défaut), `viridis-perceptual`, `paul-tol-scientific`, `tableau-stone-categorical`, `okabe-ito-cud`, `tufte-minimalist-executive`, `nord-cognitive-dark`, `atkinson-hyperlegible`, `obsidian-okabe-dark` (sombre ardoise neutre adapté Okabe-Ito CUD), `editorial-warm-paper` (papier chaud `#FAF7F2` anti-éblouissement). Un dossier `themes/0N-<nom>/` (ou `10-editorial-warm-paper/`) existe pour chacun.
+- Un thème fournit des tokens : fond (`bg`), texte (`textPrimary`, `textSecondary`, `textMuted`), polices, grille, `palette` (8 couleurs), `sequential`, `status`, `semantic` (`positive`, `negative`, `warning`, `info`, `neutral`), couleurs d'infobulle. Deux thèmes sont sombres (`isDark`) : `nord-cognitive-dark` et `obsidian-okabe-dark`.
 - Le thème se donne dans la spec (`colorStrategy.themeName`). Une valeur inconnue ne produit ni erreur ni avertissement : le thème par défaut est utilisé.
 - Dans une page, le thème peut venir de l'URL (`?theme=`), puis de `localStorage` (`kitcharts_theme`), puis du défaut.
 - Rendu instantané : animations, survol et infobulles sans animation (0 ms) par défaut.
@@ -37,7 +37,7 @@ et indiquer si une hausse est bonne ou mauvaise, sans que la couleur induise le 
 - [x] Test : le contraste est calculé exactement (noir sur blanc ≈ 21:1, identique 1:1, vert `#2E7D32` ≥ 4.5:1) → `test/run-integration-tests.js`, Bloc 5
 - [x] Test : une hausse en rouge sous `HIGHER_IS_BETTER` est refusée (`VALENCE_POLARITY_MISMATCH`) → Bloc 4.4
 - [x] Test : animations, survol et infobulles à 0 ms par défaut → Bloc 6 (`getChartDefaultOptions`, `getAnimationDuration`)
-- [x] Test : un template émet une config pour chacun des 8 thèmes, sans exception, et elle ne change pas → `node test/snapshot-configs.js --check` (584 configs)
+- [x] Test : un template émet une config pour chacun des 10 thèmes, sans exception, et elle ne change pas → `node test/snapshot-configs.js --check` (730 configs)
 - [x] Test : 6 des 8 thèmes compilent et passent le linter, donc `WCAG_CONTRAST_PRIMARY` : `nord-cognitive-dark` (Bloc 2), `paul-tol-scientific` (Bloc 3), `tufte-minimalist-executive` (Bloc 7.1), `okabe-ito-cud` (Bloc 7.2), `tableau-stone-categorical` (Bloc 7.3), `colorbrewer-accessible` (Bloc 1)
 - [ ] `viridis-perceptual` et `atkinson-hyperlegible` passent `WCAG_CONTRAST_PRIMARY` (pas de test aujourd'hui)
 - [x] Test : `applyMetricPolarity` complète la racine et les séries à valence, ne touche ni une valeur écrite, ni une série sans valence, ni `TARGET_BASED`, et ne modifie pas son entrée → Bloc 15
@@ -50,5 +50,5 @@ et indiquer si une hausse est bonne ou mauvaise, sans que la couleur induise le 
 - [ ] Une valeur de `metricPolarity` inconnue donne `INVALID_METRIC_POLARITY` (pas de test aujourd'hui)
 - [ ] Un `themeName` inconnu est signalé (pas de test aujourd'hui, et il ne l'est pas)
 - [ ] Les couleurs `semantic` ont un contraste graphique d'au moins 3:1 sur le fond (pas de test aujourd'hui : mesuré, `viridis-perceptual` positif 3.0, `paul-tol-scientific` négatif 3.1, `nord-cognitive-dark` négatif 3.1)
-- [ ] Les palettes sont distinguables sous simulation de daltonisme et uniformes en CIEDE2000 (pas de test aujourd'hui : `themes/README.md` cite `test/verify-palette-uniformity.mjs`, absent du dépôt)
+- [x] Test : contrastes WCAG 2.2, monotonie CIE L* des rampes séquentielles, distances CIEDE2000 et simulation daltonisme (Machado 2009) vérifiés → `node test/verify-palette-uniformity.js` (dans `npm test`)
 - [x] `npm test` passe

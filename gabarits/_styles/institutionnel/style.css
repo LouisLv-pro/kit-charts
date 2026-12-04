@@ -180,8 +180,22 @@
 .kc-slide.kc-slide--graphique .kc-footer,
 .kc-slide.kc-slide--graphique-commentaire .kc-footer,
 .kc-slide.kc-slide--comparaison .kc-footer,
-.kc-slide.kc-slide--chiffre-cle .kc-footer {
+.kc-slide.kc-slide--chiffre-cle .kc-footer,
+.kc-slide.kc-slide--rangee-kpi .kc-footer,
+.kc-slide.kc-slide--kpi-graphique .kc-footer,
+.kc-slide.kc-slide--tableau .kc-footer {
   color: var(--ds-panel-muted);
+}
+
+/* KPI + graphique : filet horizontal entre le bandeau KPI et le graphique */
+.kc-slide.kc-slide--kpi-graphique::before {
+  content: '';
+  position: absolute;
+  left: 760px;
+  top: 338px;
+  width: 1120px;
+  height: 1px;
+  background-color: var(--kc-border);
 }
 
 /* Couverture et intercalaire : aplat de couleur, tout le texte dans la couleur lisible dessus */

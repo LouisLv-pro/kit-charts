@@ -22,6 +22,8 @@ const STYLES_DIR = path.resolve(__dirname, '../../../../gabarits/_styles');
 const DEFAULT_LIGHT = 'editorial';
 const DEFAULT_DARK = 'projection';
 const MIN_CONTRAST = 4.5;
+/** Gabarits de preuve qui cèdent une bande inférieure au commentaire quand le style définit commentBand. */
+const COMMENT_BAND_GABARITS = new Set(['comparaison', 'rangee-kpi', 'tableau']);
 /** Part de l'encre du thème dans la colonne teintée. */
 const PANEL_TINT = 0.06;
 const FOOTNOTE_PX = 32;
@@ -84,8 +86,31 @@ function mix(a, b, t) {
   );
 }
 
-/** La couleur si elle se lit sur ce fond (4,5:1), sinon sa variante la plus proche qui se lit. */
-const readable = (/** @type {string} */ color, /** @type {string} */ bg) => (getContrastRatio(color, bg) >= MIN_CONTRAST ? color : suggestContrastVariant(color, bg));
+/** Plus proche variante de fg (même teinte, plus claire ou plus sombre) atteignant minContrast sur bg. */
+function contrastVariant(fg, bg, minContrast) {
+  if (minContrast <= MIN_CONTRAST) return suggestContrastVariant(fg, bg);
+  const target = getContrastRatio('#FFFFFF', bg) >= getContrastRatio('#000000', bg) ? 255 : 0;
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(fg.slice(i, i + 2), 16));
+  const hex = (/** @type {number} */ t) =>
+    '#' +
+    [r, g, b]
+      .map(c =>
+        Math.round(c + (target - c) * t)
+          .toString(16)
+          .padStart(2, '0')
+      )
+      .join('')
+      .toUpperCase();
+  for (let step = 0; step <= 100; step++) {
+    const candidate = hex(step / 100);
+    if (getContrastRatio(candidate, bg) >= minContrast) return candidate;
+  }
+  return hex(1);
+}
+
+/** La couleur si elle se lit sur ce fond (minContrast), sinon sa variante la plus proche qui se lit. */
+const readable = (/** @type {string} */ color, /** @type {string} */ bg, /** @type {number} */ minContrast = MIN_CONTRAST) =>
+  getContrastRatio(color, bg) >= minContrast ? color : contrastVariant(color, bg, minContrast);
 
 /**
  * Variables --ds-* d'un diaporama (spec § 3). Les preuves restent sur le fond du thème : la marque
@@ -94,30 +119,37 @@ const readable = (/** @type {string} */ color, /** @type {string} */ bg) => (get
  * @returns {Record<string, string>}
  */
 function palette(style, tokens, brand) {
+  const minContrast = typeof style.minContrast === 'number' && Number.isFinite(style.minContrast) && style.minContrast > 0 ? style.minContrast : MIN_CONTRAST;
   const C = brand ? brand.colors : null;
   const paper = C ? C.background : tokens.bg;
-  const ink = C ? C.text : tokens.textPrimary;
+  const ink = readable(C ? C.text : tokens.textPrimary, paper, minContrast);
   const accent = C ? C.accent || C.primary : tokens.emphasis.focal;
-  const title = C ? (getContrastRatio(C.primary, tokens.bg) >= MIN_CONTRAST ? C.primary : C.text) : tokens.textPrimary;
+  const title = C
+    ? getContrastRatio(C.primary, tokens.bg) >= minContrast
+      ? C.primary
+      : readable(C.text, tokens.bg, minContrast)
+    : readable(tokens.textPrimary, tokens.bg, minContrast);
   const solid = C ? C.primary : style.solid === 'accent' ? accent : style.solid || null;
   const panel = mix(tokens.bg, tokens.textPrimary, PANEL_TINT);
   /** @type {Record<string, string>} */
   const vars = {
     paper,
     ink,
-    'ink-soft': readable(mix(ink, paper, 0.38), paper),
+    'ink-soft': readable(mix(ink, paper, 0.38), paper, minContrast),
     title,
     accent,
-    'accent-text': readable(C ? C.primary : accent, paper),
+    'accent-text': readable(C ? C.primary : accent, paper, minContrast),
     panel,
-    'panel-ink': readable(tokens.textPrimary, panel),
-    'panel-muted': readable(tokens.textMuted, panel),
-    'panel-title': readable(title, panel),
-    'proof-muted': readable(tokens.textMuted, tokens.bg)
+    'panel-ink': readable(tokens.textPrimary, panel, minContrast),
+    'panel-muted': readable(tokens.textMuted, panel, minContrast),
+    'panel-title': readable(title, panel, minContrast),
+    'proof-muted': readable(tokens.textMuted, tokens.bg, minContrast)
   };
   if (solid) {
     vars.solid = solid;
-    vars['on-solid'] = getContrastRatio('#FFFFFF', solid) >= MIN_CONTRAST ? '#FFFFFF' : '#000000';
+    const white = getContrastRatio('#FFFFFF', solid);
+    const black = getContrastRatio('#000000', solid);
+    vars['on-solid'] = white >= minContrast ? '#FFFFFF' : black >= minContrast ? '#000000' : white >= black ? '#FFFFFF' : '#000000';
   }
   return vars;
 }
@@ -150,8 +182,66 @@ function fontFace(family, bytes, format, weight) {
 
 /** @type {Map<string, string[]>} */
 const styleFontFacesCache = new Map();
+/** @type {Map<string, Array<{family: string, weight: string|number, dataUri: string}>>} */
+const styleFontDataCache = new Map();
 /** @type {Map<string, string>} */
 const styleCssCache = new Map();
+
+/** @param {any} style */
+function styleRawCss(style) {
+  const key = `${style.id}|${style.dir}`;
+  let css = styleCssCache.get(key);
+  if (css === undefined) {
+    css = fs.readFileSync(path.join(style.dir, 'style.css'), 'utf8');
+    styleCssCache.set(key, css);
+  }
+  return css;
+}
+
+/** @param {any} style */
+function styleFontData(style) {
+  const key = `${style.id}|${style.dir}`;
+  let list = styleFontDataCache.get(key);
+  if (!list) {
+    list = style.fonts.files.map((/** @type {any} */ f) => ({
+      family: f.family,
+      weight: f.weight,
+      dataUri: `data:font/woff2;base64,${fs.readFileSync(path.join(style.dir, f.file)).toString('base64')}`
+    }));
+    styleFontDataCache.set(key, list);
+  }
+  return list;
+}
+
+/**
+ * Catalogue complet des 6 styles (métadonnées, CSS brut, polices WOFF2 en data URI) embarqué dans
+ * `#kc-styles-catalog` pour permettre le changement de style hors ligne dans le navigateur.
+ * @param {string} activeStyleId
+ */
+function stylesCatalogPayload(activeStyleId) {
+  /** @type {Record<string, any>} */
+  const styles = {};
+  loadStyles().forEach((s, id) => {
+    styles[id] = {
+      id: s.id,
+      name: s.name,
+      usage: s.usage,
+      mode: s.mode,
+      solid: s.solid !== undefined ? s.solid : null,
+      minContrast: typeof s.minContrast === 'number' && Number.isFinite(s.minContrast) && s.minContrast > 0 ? s.minContrast : MIN_CONTRAST,
+      commentBand: s.commentBand || 0,
+      chart: s.chart,
+      fonts: {
+        heading: s.fonts.heading,
+        body: s.fonts.body
+      },
+      zones: s.zones,
+      css: styleRawCss(s),
+      fontFaces: styleFontData(s)
+    };
+  });
+  return { activeStyleId, styles };
+}
 
 /** @font-face du style (fichiers du dépôt, mis en cache) puis de la marque (fonts.files), en base64. */
 function fontFaces(style, brand) {
@@ -168,15 +258,15 @@ function fontFaces(style, brand) {
 // --- Zones des graphiques ----------------------------------------------------------------------
 
 /**
- * Zone du graphique i d'un gabarit de preuve, en pixels de la diapositive 1920x1080. Une
- * comparaison avec commentaire cède une bande au commentaire quand le style en prévoit une.
+ * Zone du graphique i d'un gabarit de preuve, en pixels de la diapositive 1920x1080. Les gabarits
+ * listés dans COMMENT_BAND_GABARITS cèdent une bande au commentaire quand le style en prévoit une.
  * @param {any} style @param {string} gabarit @param {number} i @param {boolean} hasComment
  * @returns {{x: number, y: number, w: number, h: number}}
  */
 function zoneFor(style, gabarit, i, hasComment) {
   const zones = (style.zones || {})[gabarit] || [];
   const z = zones[i] || zones[0] || { x: 120, y: 270, w: 1680, h: 680 };
-  const band = gabarit === 'comparaison' && hasComment ? style.commentBand || 0 : 0;
+  const band = COMMENT_BAND_GABARITS.has(gabarit) && hasComment ? style.commentBand || 0 : 0;
   return { x: z.x, y: z.y, w: z.w, h: z.h - band };
 }
 
@@ -192,9 +282,9 @@ function zonesCss(style) {
       const target = zones.length > 1 ? `.kc-slide-chart--${i + 1}` : '.kc-slide-chart';
       rules.push(`.kc-slide--${gabarit} ${target} { left: ${z.x}px; top: ${z.y}px; --zw: ${z.w}px; --zh: ${z.h}px; }`);
     });
-    if (gabarit === 'comparaison' && style.commentBand) {
+    if (COMMENT_BAND_GABARITS.has(gabarit) && style.commentBand) {
       const h = Math.min(...zones.map((/** @type {any} */ z) => z.h)) - style.commentBand;
-      rules.push(`.kc-slide--comparaison:has(.kc-comment) .kc-slide-chart { --zh: ${h}px; }`);
+      rules.push(`.kc-slide--${gabarit}:has(.kc-comment) .kc-slide-chart { --zh: ${h}px; }`);
     }
   });
   return rules.join('\n');
@@ -210,13 +300,8 @@ function styleCss(style, tokens, brand) {
   const fonts = fontStacks(style, brand);
   const vars = Object.entries(palette(style, tokens, brand)).map(([k, v]) => `  --ds-${k}: ${v};`);
   vars.push(`  --ds-font-heading: ${fonts.heading};`, `  --ds-font-body: ${fonts.body};`);
-  const key = `${style.id}|${style.dir}`;
-  let css = styleCssCache.get(key);
-  if (css === undefined) {
-    css = fs.readFileSync(path.join(style.dir, 'style.css'), 'utf8');
-    styleCssCache.set(key, css);
-  }
-  return [...fontFaces(style, brand), `.kc-deck[data-kc-style] {\n${vars.join('\n')}\n}`, zonesCss(style), css].join('\n');
+  const css = styleRawCss(style);
+  return [...fontFaces(style, brand), `body,\n.kc-deck[data-kc-style] {\n${vars.join('\n')}\n}`, zonesCss(style), css].join('\n');
 }
 
 /**
@@ -258,8 +343,39 @@ function browserScript(style, themeName) {
   return `(function () {
     var FONT = ${font};
     var MIN = ${chartMinFontPx(style) / CHART_ZOOM};
-    var T = window.KitChartsTheme && window.KitChartsTheme.THEMES && window.KitChartsTheme.THEMES[${JSON.stringify(themeName)}];
-    if (T) { T.fontFamily = FONT; T.fontMono = FONT; T.googleFontsUrl = ''; }
+    function applyThemeFont(name) {
+      var themes = window.KitChartsTheme && window.KitChartsTheme.THEMES;
+      if (!themes) return;
+      if (name && themes[name]) {
+        themes[name].fontFamily = FONT;
+        themes[name].fontMono = FONT;
+        themes[name].googleFontsUrl = '';
+      }
+    }
+    applyThemeFont(${JSON.stringify(themeName)});
+    window.KitChartsDeckStyle = {
+      setActiveStyle: function (styleMeta, nextThemeName) {
+        if (styleMeta && styleMeta.fonts && styleMeta.fonts.body) {
+          var fam = String(styleMeta.fonts.body.family || '').replace(/'/g, '');
+          FONT = "'" + fam + "', " + (styleMeta.fonts.body.fallback || 'sans-serif');
+        }
+        if (styleMeta && styleMeta.chart && typeof styleMeta.chart.minFontPx === 'number' && styleMeta.chart.minFontPx > 0) {
+          MIN = styleMeta.chart.minFontPx / ${CHART_ZOOM};
+        }
+        var themes = window.KitChartsTheme && window.KitChartsTheme.THEMES;
+        if (themes) {
+          Object.keys(themes).forEach(function (k) {
+            themes[k].fontFamily = FONT;
+            themes[k].fontMono = FONT;
+            themes[k].googleFontsUrl = '';
+          });
+        }
+        if (nextThemeName) applyThemeFont(nextThemeName);
+      },
+      getActiveStyle: function () {
+        return { font: FONT, minFontPx: MIN * ${CHART_ZOOM} };
+      }
+    };
     if (!window.Chart || !Chart.register) return;
     var fr = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 6 });
     var PLAIN = /^-?[\\d,]*\\.?\\d+$/;
@@ -359,4 +475,4 @@ function densityOf(e, subtitle) {
   return level(longest, 50, 90);
 }
 
-module.exports = { loadStyles, styleIds, idsOfMode, isDarkStyle, defaultStyleId, stylesLine, palette, fontStacks, styleCss, tokensFor, browserScript, zoneFor, chartHeight, densityOf, FONTS_READY };
+module.exports = { loadStyles, styleIds, idsOfMode, isDarkStyle, defaultStyleId, stylesLine, palette, fontStacks, styleCss, stylesCatalogPayload, tokensFor, browserScript, zoneFor, chartHeight, densityOf, FONTS_READY, FONT_MIME };

@@ -1,0 +1,452 @@
+{
+  "_meta": {
+    "family": "07-hierarchie-reseau",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "node-link-network",
+    "themeName": "obsidian-okabe-dark"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": [
+              "#56B4E9",
+              "#F59E0B",
+              "#F59E0B",
+              "#34D399",
+              "#34D399",
+              "#EE6B4D",
+              "#EE6B4D",
+              "#F87171",
+              "#F5E663"
+            ],
+            "borderColor": [
+              "#F0F4F8",
+              "#1F2630",
+              "#1F2630",
+              "#F0F4F8",
+              "#1F2630",
+              "#1F2630",
+              "#F0F4F8",
+              "#1F2630",
+              "#1F2630"
+            ],
+            "borderWidth": [
+              3,
+              2,
+              2,
+              3,
+              2,
+              2,
+              3,
+              2,
+              2
+            ],
+            "data": [
+              {
+                "borderColor": "#F0F4F8",
+                "borderWidth": 3,
+                "cluster": 0,
+                "color": "#56B4E9",
+                "connections": 4,
+                "id": "api-gw",
+                "label": "API Gateway",
+                "r": 16,
+                "role": "focal",
+                "x": 50,
+                "y": 85
+              },
+              {
+                "borderColor": "#1F2630",
+                "borderWidth": 2,
+                "cluster": 1,
+                "color": "#F59E0B",
+                "connections": 2,
+                "id": "auth-svc",
+                "label": "Auth Service",
+                "r": 12,
+                "role": "context",
+                "x": 25,
+                "y": 65
+              },
+              {
+                "borderColor": "#1F2630",
+                "borderWidth": 2,
+                "cluster": 1,
+                "color": "#F59E0B",
+                "connections": 3,
+                "id": "user-svc",
+                "label": "User Service",
+                "r": 13,
+                "role": "context",
+                "x": 75,
+                "y": 65
+              },
+              {
+                "borderColor": "#F0F4F8",
+                "borderWidth": 3,
+                "cluster": 2,
+                "color": "#34D399",
+                "connections": 4,
+                "id": "order-engine",
+                "label": "Order Engine",
+                "r": 14,
+                "role": "focal",
+                "x": 40,
+                "y": 45
+              },
+              {
+                "borderColor": "#1F2630",
+                "borderWidth": 2,
+                "cluster": 2,
+                "color": "#34D399",
+                "connections": 2,
+                "id": "pay-gw",
+                "label": "Payment Gateway",
+                "r": 11,
+                "role": "context",
+                "x": 15,
+                "y": 35
+              },
+              {
+                "borderColor": "#1F2630",
+                "borderWidth": 2,
+                "cluster": 3,
+                "color": "#EE6B4D",
+                "connections": 3,
+                "id": "inventory-svc",
+                "label": "Inventory Service",
+                "r": 13,
+                "role": "context",
+                "x": 65,
+                "y": 45
+              },
+              {
+                "borderColor": "#F0F4F8",
+                "borderWidth": 3,
+                "cluster": 3,
+                "color": "#EE6B4D",
+                "connections": 3,
+                "id": "primary-db",
+                "label": "Primary PostgreSQL",
+                "r": 15,
+                "role": "focal",
+                "x": 85,
+                "y": 25
+              },
+              {
+                "borderColor": "#1F2630",
+                "borderWidth": 2,
+                "cluster": 3,
+                "color": "#F87171",
+                "connections": 3,
+                "id": "cache-redis",
+                "label": "Redis Cache Cluster",
+                "r": 12,
+                "role": "anomaly",
+                "x": 50,
+                "y": 20
+              },
+              {
+                "borderColor": "#1F2630",
+                "borderWidth": 2,
+                "cluster": 4,
+                "color": "#F5E663",
+                "connections": 2,
+                "id": "analytics-bus",
+                "label": "Kafka Event Bus",
+                "r": 10,
+                "role": "context",
+                "x": 30,
+                "y": 15
+              }
+            ],
+            "label": "Services & Modules",
+            "pointHitRadius": 14,
+            "pointHoverRadius": "[Function:pointHoverRadius]",
+            "pointRadius": "[Function:pointRadius]"
+          }
+        ],
+        "links": [
+          {
+            "role": "context",
+            "source": 0,
+            "target": 1,
+            "weight": 3
+          },
+          {
+            "role": "context",
+            "source": 0,
+            "target": 2,
+            "weight": 3
+          },
+          {
+            "role": "focal",
+            "source": 0,
+            "target": 3,
+            "weight": 4
+          },
+          {
+            "role": "context",
+            "source": 1,
+            "target": 2,
+            "weight": 2
+          },
+          {
+            "role": "context",
+            "source": 3,
+            "target": 4,
+            "weight": 3
+          },
+          {
+            "role": "context",
+            "source": 3,
+            "target": 5,
+            "weight": 3
+          },
+          {
+            "role": "context",
+            "source": 2,
+            "target": 6,
+            "weight": 2
+          },
+          {
+            "role": "focal",
+            "source": 5,
+            "target": 6,
+            "weight": 3
+          },
+          {
+            "label": "Latence Critique",
+            "role": "anomaly",
+            "source": 3,
+            "target": 7,
+            "weight": 2
+          },
+          {
+            "label": "Timeout Détecté",
+            "role": "anomaly",
+            "source": 5,
+            "target": 7,
+            "weight": 2
+          },
+          {
+            "role": "context",
+            "source": 4,
+            "target": 8,
+            "weight": 2
+          },
+          {
+            "role": "context",
+            "source": 3,
+            "target": 8,
+            "weight": 2
+          }
+        ]
+      },
+      "options": {
+        "animation": false,
+        "barPercentage": 0.9,
+        "categoryPercentage": 0.8,
+        "elements": {
+          "bar": {
+            "borderRadius": 4
+          },
+          "line": {
+            "borderWidth": 2,
+            "tension": 0
+          },
+          "point": {
+            "hitRadius": 10,
+            "hoverRadius": 6,
+            "radius": 4
+          }
+        },
+        "hover": {
+          "animationDuration": 100,
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "interaction": {
+          "axis": "xy",
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "layout": {
+          "padding": {
+            "bottom": 22,
+            "left": 6,
+            "right": 6,
+            "top": 8
+          }
+        },
+        "maintainAspectRatio": false,
+        "plugins": {
+          "legend": {
+            "display": false
+          },
+          "networkMeta": {
+            "isDark": true,
+            "tokens": {
+              "axisColor": "#475569",
+              "bg": "#161B22",
+              "border": "#303B4A",
+              "borderStrong": "#475569",
+              "divergent": {
+                "mid": "#303B4A",
+                "neg": "#F87171",
+                "pos": "#56B4E9"
+              },
+              "emphasis": {
+                "anomaly": "#F87171",
+                "benchmark": "#F0F4F8",
+                "context": "#64748B",
+                "focal": "#56B4E9",
+                "forecastAlpha": 0.5
+              },
+              "fontFamily": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "fontMono": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+              "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap",
+              "gridColor": "rgba(240, 244, 248, 0.08)",
+              "id": "09-obsidian-okabe-dark",
+              "isDark": true,
+              "label": "Obsidian Okabe Dark",
+              "name": "obsidian-okabe-dark",
+              "palette": [
+                "#56B4E9",
+                "#F59E0B",
+                "#34D399",
+                "#EE6B4D",
+                "#F5E663",
+                "#DF7EB8",
+                "#638BF5",
+                "#BCC8D6"
+              ],
+              "semantic": {
+                "info": "#60A5FA",
+                "negative": "#F87171",
+                "neutral": "#94A3B8",
+                "positive": "#34D399",
+                "warning": "#FBBF24"
+              },
+              "sequential": [
+                "#1E3A5F",
+                "#2A5783",
+                "#3B77A8",
+                "#569BCA",
+                "#8AC4E6",
+                "#D4ECFB"
+              ],
+              "status": {
+                "danger": "#F87171",
+                "info": "#60A5FA",
+                "neutral": "#94A3B8",
+                "success": "#34D399",
+                "warning": "#FBBF24"
+              },
+              "surface": "#1F2630",
+              "surfaceRaised": "#26303D",
+              "textMuted": "#8B98A9",
+              "textPrimary": "#F0F4F8",
+              "textSecondary": "#CBD5E1",
+              "tooltipBg": "#26303D",
+              "tooltipText": "#F0F4F8",
+              "zeroLine": "#94A3B8"
+            }
+          },
+          "tooltip": {
+            "animation": false,
+            "backgroundColor": "#26303D",
+            "bodyColor": "#F0F4F8",
+            "bodyFont": {
+              "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+              "size": 12,
+              "weight": "400"
+            },
+            "borderColor": "#475569",
+            "borderWidth": 1,
+            "boxPadding": 6,
+            "callbacks": {
+              "label": "[Function:label]",
+              "title": "[Function:title]"
+            },
+            "cornerRadius": 6,
+            "enabled": true,
+            "padding": {
+              "bottom": 10,
+              "left": 14,
+              "right": 14,
+              "top": 10
+            },
+            "titleColor": "#F0F4F8",
+            "titleFont": {
+              "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            },
+            "usePointStyle": true
+          }
+        },
+        "responsive": true,
+        "scales": {
+          "x": {
+            "border": {
+              "display": false
+            },
+            "display": false,
+            "grid": {
+              "color": "rgba(240, 244, 248, 0.08)",
+              "drawBorder": false,
+              "lineWidth": 1
+            },
+            "max": 100,
+            "min": 0,
+            "ticks": {
+              "color": "#CBD5E1",
+              "font": {
+                "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "padding": 6
+            }
+          },
+          "y": {
+            "border": {
+              "display": false
+            },
+            "display": false,
+            "grid": {
+              "color": "rgba(240, 244, 248, 0.08)",
+              "drawBorder": false,
+              "lineWidth": 1
+            },
+            "max": 100,
+            "min": 0,
+            "ticks": {
+              "color": "#CBD5E1",
+              "font": {
+                "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "padding": 8
+            }
+          }
+        },
+        "themeName": "obsidian-okabe-dark"
+      },
+      "plugins": [
+        {
+          "beforeDatasetsDraw": "[Function:beforeDatasetsDraw]",
+          "id": "networkLinksPlugin"
+        },
+        {
+          "afterDatasetsDraw": "[Function:afterDatasetsDraw]",
+          "id": "networkLabelsPlugin"
+        }
+      ],
+      "type": "scatter"
+    },
+    "kind": "chart-config"
+  }
+}

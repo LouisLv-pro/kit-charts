@@ -1,0 +1,270 @@
+{
+  "_meta": {
+    "family": "04-correlation-relation",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "bubble-chart",
+    "themeName": "editorial-warm-paper"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": "rgba(15, 84, 153, 0.6)",
+            "borderColor": "#0F5499",
+            "borderWidth": 1.5,
+            "data": [
+              {
+                "label": "Inde",
+                "r": 28,
+                "x": 12.5,
+                "y": 72.1,
+                "z": 1420
+              },
+              {
+                "label": "Chine",
+                "r": 27.9,
+                "x": 21.4,
+                "y": 77.4,
+                "z": 1410
+              },
+              {
+                "label": "États-Unis",
+                "r": 13.6,
+                "x": 76.3,
+                "y": 79.2,
+                "z": 335
+              },
+              {
+                "label": "Brésil",
+                "r": 10.9,
+                "x": 17.8,
+                "y": 75.8,
+                "z": 215
+              },
+              {
+                "label": "Japon",
+                "r": 8.3,
+                "x": 44.2,
+                "y": 82.5,
+                "z": 125
+              },
+              {
+                "label": "Allemagne",
+                "r": 6.8,
+                "x": 54.1,
+                "y": 81.3,
+                "z": 84
+              },
+              {
+                "label": "France",
+                "r": 6.1,
+                "x": 48.6,
+                "y": 83,
+                "z": 68
+              },
+              {
+                "label": "Royaume-Uni",
+                "r": 6.1,
+                "x": 51.2,
+                "y": 81.8,
+                "z": 67
+              },
+              {
+                "label": "Italie",
+                "r": 5.7,
+                "x": 38.9,
+                "y": 83.2,
+                "z": 59
+              },
+              {
+                "label": "Espagne",
+                "r": 5.1,
+                "x": 34.5,
+                "y": 83.6,
+                "z": 48
+              },
+              {
+                "label": "Canada",
+                "r": 4.6,
+                "x": 62.4,
+                "y": 82.1,
+                "z": 38
+              },
+              {
+                "label": "Australie",
+                "r": 4,
+                "x": 65.8,
+                "y": 83.3,
+                "z": 26
+              }
+            ],
+            "hoverBorderWidth": 2.5,
+            "label": "Marchés Mondiaux (N=12)",
+            "type": "bubble"
+          }
+        ]
+      },
+      "options": {
+        "animation": false,
+        "axis": "xy",
+        "barPercentage": 0.9,
+        "categoryPercentage": 0.8,
+        "elements": {
+          "point": {
+            "hitRadius": 14,
+            "hoverBorderWidth": 2,
+            "hoverRadius": 7,
+            "radius": 4
+          }
+        },
+        "hitRadius": 14,
+        "hover": {
+          "animationDuration": 100,
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "hoverRadius": 7,
+        "interaction": {
+          "axis": "xy",
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "layout": {
+          "padding": {
+            "bottom": 4,
+            "left": 4,
+            "right": 12,
+            "top": 12
+          }
+        },
+        "maintainAspectRatio": false,
+        "mode": "nearest",
+        "plugins": {
+          "legend": {
+            "align": "start",
+            "display": false,
+            "labels": {
+              "boxHeight": 12,
+              "boxWidth": 12,
+              "color": "#1C1917",
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 12,
+                "weight": "500"
+              },
+              "padding": 16,
+              "usePointStyle": true
+            },
+            "position": "top"
+          },
+          "tooltip": {
+            "animation": false,
+            "backgroundColor": "rgba(28, 25, 23, 0.94)",
+            "bodyColor": "#FAF7F2",
+            "bodyFont": {
+              "family": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+              "size": 12,
+              "weight": "400"
+            },
+            "borderColor": "#CFC4B4",
+            "borderWidth": 0,
+            "boxPadding": 6,
+            "callbacks": {
+              "label": "[Function:label]",
+              "title": "[Function:title]"
+            },
+            "cornerRadius": 6,
+            "enabled": true,
+            "padding": {
+              "bottom": 10,
+              "left": 14,
+              "right": 14,
+              "top": 10
+            },
+            "titleColor": "#FAF7F2",
+            "titleFont": {
+              "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            },
+            "usePointStyle": true
+          }
+        },
+        "responsive": true,
+        "scales": {
+          "x": {
+            "border": {
+              "display": false
+            },
+            "grace": "8%",
+            "grid": {
+              "color": "rgba(28, 25, 23, 0.07)",
+              "drawBorder": false,
+              "lineWidth": 1
+            },
+            "ticks": {
+              "color": "#44403C",
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "padding": 6
+            },
+            "title": {
+              "color": "#44403C",
+              "display": true,
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 12,
+                "weight": "600"
+              },
+              "text": "PIB par habitant (k$)"
+            },
+            "type": "linear"
+          },
+          "y": {
+            "border": {
+              "display": false
+            },
+            "grace": "12%",
+            "grid": {
+              "color": "rgba(28, 25, 23, 0.07)",
+              "drawBorder": false,
+              "lineWidth": 1
+            },
+            "ticks": {
+              "color": "#44403C",
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "padding": 8
+            },
+            "title": {
+              "color": "#44403C",
+              "display": true,
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 12,
+                "weight": "600"
+              },
+              "text": "Espérance de vie (ans)"
+            },
+            "type": "linear"
+          }
+        },
+        "themeName": "editorial-warm-paper"
+      },
+      "plugins": [
+        {
+          "afterDatasetsDraw": "[Function:afterDatasetsDraw]",
+          "beforeUpdate": "[Function:beforeUpdate]",
+          "id": "kitChartsBubbleAnnotations"
+        }
+      ],
+      "type": "bubble"
+    },
+    "kind": "chart-config"
+  }
+}

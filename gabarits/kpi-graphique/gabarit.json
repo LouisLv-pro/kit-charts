@@ -1,0 +1,18 @@
+{
+  "id": "kpi-graphique",
+  "name": "Chiffre clé et graphique",
+  "charts": 2,
+  "comment": "permis",
+  "families": [
+    "00-kpi-card",
+    "01-comparaison",
+    "02-composition-part-to-whole",
+    "03-distribution",
+    "04-correlation-relation",
+    "05-evolution-temporelle",
+    "06-flux-processus"
+  ],
+  "usage": "Un chiffre clé héros associé à son graphique explicatif sur la même diapositive",
+  "sources": ["double codage (Paivio)", "contiguïté spatiale (Mayer)", "saillance (Kosslyn)"],
+  "fondement": "fort"
+}

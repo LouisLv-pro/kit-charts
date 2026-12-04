@@ -1,0 +1,14 @@
+{
+  "id": "rangee-kpi",
+  "name": "Rangée de chiffres clés",
+  "charts": [2, 4],
+  "comment": "permis",
+  "families": ["00-kpi-card"],
+  "usage": "Deux à quatre chiffres clés alignés en rangée équilibrée, avec commentaire optionnel dessous",
+  "sources": [
+    "mémoire de travail 4±1 (Cowan)",
+    "proximité (Gestalt)",
+    "attention divisée (Sweller)"
+  ],
+  "fondement": "fort"
+}

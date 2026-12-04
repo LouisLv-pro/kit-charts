@@ -1,0 +1,210 @@
+{
+  "_meta": {
+    "family": "01-comparaison",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "polar-area-chart",
+    "themeName": "obsidian-okabe-dark"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": [
+              "#56B4E9",
+              "#56B4E9",
+              "#56B4E9",
+              "#56B4E9",
+              "#56B4E9",
+              "#56B4E9",
+              "#56B4E9",
+              "#56B4E9"
+            ],
+            "borderColor": "#161B22",
+            "borderWidth": 2,
+            "data": [
+              6.48074069840786,
+              5.291502622129181,
+              5.916079783099616,
+              4.242640687119285,
+              7.0710678118654755,
+              5.656854249492381,
+              6.708203932499369,
+              4.69041575982343
+            ],
+            "label": "Valeur",
+            "rawValues": [
+              42,
+              28,
+              35,
+              18,
+              50,
+              32,
+              45,
+              22
+            ]
+          }
+        ],
+        "labels": [
+          "Nord",
+          "Nord-Est",
+          "Est",
+          "Sud-Est",
+          "Sud",
+          "Sud-Ouest",
+          "Ouest",
+          "Nord-Ouest"
+        ]
+      },
+      "options": {
+        "animation": false,
+        "barPercentage": 0.9,
+        "categoryPercentage": 0.8,
+        "elements": {
+          "bar": {
+            "borderRadius": 4
+          },
+          "line": {
+            "borderWidth": 2,
+            "tension": 0
+          },
+          "point": {
+            "hitRadius": 10,
+            "hoverRadius": 6,
+            "radius": 4
+          }
+        },
+        "hover": {
+          "animationDuration": 120,
+          "intersect": true,
+          "mode": "nearest"
+        },
+        "interaction": {
+          "axis": "xy",
+          "intersect": true,
+          "mode": "nearest"
+        },
+        "layout": {
+          "padding": {
+            "bottom": 16,
+            "left": 16,
+            "right": 20,
+            "top": 20
+          }
+        },
+        "maintainAspectRatio": false,
+        "plugins": {
+          "datalabels": {
+            "color": "#F0F4F8",
+            "display": false,
+            "font": {
+              "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+              "size": 10,
+              "weight": "600"
+            },
+            "formatter": "[Function:anonymous]",
+            "padding": 4,
+            "thresholdRatio": 0.05
+          },
+          "legend": {
+            "align": "center",
+            "display": false,
+            "labels": {
+              "boxHeight": 12,
+              "boxWidth": 12,
+              "color": "#F0F4F8",
+              "font": {
+                "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 12,
+                "weight": "500"
+              },
+              "padding": 16,
+              "usePointStyle": true
+            },
+            "position": "right"
+          },
+          "tooltip": {
+            "animation": {
+              "duration": 150,
+              "easing": "easeOutQuad"
+            },
+            "backgroundColor": "#26303D",
+            "bodyColor": "#F0F4F8",
+            "bodyFont": {
+              "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+              "size": 12,
+              "weight": "400"
+            },
+            "borderColor": "#475569",
+            "borderWidth": 1,
+            "boxPadding": 6,
+            "callbacks": {
+              "label": "[Function:label]"
+            },
+            "cornerRadius": 6,
+            "enabled": true,
+            "padding": {
+              "bottom": 10,
+              "left": 14,
+              "right": 14,
+              "top": 10
+            },
+            "titleColor": "#F0F4F8",
+            "titleFont": {
+              "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            },
+            "usePointStyle": true
+          }
+        },
+        "responsive": true,
+        "scales": {
+          "r": {
+            "afterBuildTicks": "[Function:afterBuildTicks]",
+            "angleLines": {
+              "color": "rgba(240, 244, 248, 0.08)",
+              "lineWidth": 1
+            },
+            "grid": {
+              "color": "#303B4A",
+              "lineWidth": 1
+            },
+            "min": 0,
+            "pointLabels": {
+              "centerPointLabels": true,
+              "color": "#F0F4F8",
+              "display": true,
+              "font": {
+                "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11,
+                "weight": "500"
+              },
+              "padding": 6
+            },
+            "startAngle": -22.5,
+            "suggestedMin": 0,
+            "ticks": {
+              "display": false
+            }
+          },
+          "x": {
+            "display": false
+          },
+          "y": {
+            "display": false
+          }
+        },
+        "themeName": "obsidian-okabe-dark"
+      },
+      "plugins": [
+        {
+          "afterDatasetsDraw": "[Function:afterDatasetsDraw]",
+          "id": "kcPolarValueLabels"
+        }
+      ],
+      "type": "polarArea"
+    },
+    "kind": "chart-config"
+  }
+}

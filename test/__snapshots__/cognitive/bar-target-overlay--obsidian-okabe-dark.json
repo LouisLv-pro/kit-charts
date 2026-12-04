@@ -1,0 +1,285 @@
+{
+  "_meta": {
+    "family": "01-comparaison",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "bar-target-overlay",
+    "themeName": "obsidian-okabe-dark"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": [
+              "rgba(52, 211, 153, 0.85)",
+              "rgba(251, 191, 36, 0.85)",
+              "rgba(52, 211, 153, 0.85)",
+              "rgba(251, 191, 36, 0.85)",
+              "rgba(52, 211, 153, 0.85)",
+              "rgba(52, 211, 153, 0.85)"
+            ],
+            "borderColor": [
+              "#34D399",
+              "#FBBF24",
+              "#34D399",
+              "#FBBF24",
+              "#34D399",
+              "#34D399"
+            ],
+            "borderRadius": 4,
+            "borderWidth": 1.5,
+            "data": [
+              540,
+              620,
+              480,
+              390,
+              410,
+              320
+            ],
+            "datalabels": false,
+            "displayDataLabels": false,
+            "label": "Réalisé"
+          }
+        ],
+        "labels": [
+          "France",
+          "Allemagne",
+          "Royaume-Uni",
+          "Espagne",
+          "Italie",
+          "Benelux"
+        ]
+      },
+      "options": {
+        "_kitChartsTokens": {
+          "axisColor": "#475569",
+          "bg": "#161B22",
+          "border": "#303B4A",
+          "borderStrong": "#475569",
+          "divergent": {
+            "mid": "#303B4A",
+            "neg": "#F87171",
+            "pos": "#56B4E9"
+          },
+          "emphasis": {
+            "anomaly": "#F87171",
+            "benchmark": "#F0F4F8",
+            "context": "#64748B",
+            "focal": "#56B4E9",
+            "forecastAlpha": 0.5
+          },
+          "fontFamily": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          "fontMono": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap",
+          "gridColor": "rgba(240, 244, 248, 0.08)",
+          "id": "09-obsidian-okabe-dark",
+          "isDark": true,
+          "label": "Obsidian Okabe Dark",
+          "name": "obsidian-okabe-dark",
+          "palette": [
+            "#56B4E9",
+            "#F59E0B",
+            "#34D399",
+            "#EE6B4D",
+            "#F5E663",
+            "#DF7EB8",
+            "#638BF5",
+            "#BCC8D6"
+          ],
+          "semantic": {
+            "info": "#60A5FA",
+            "negative": "#F87171",
+            "neutral": "#94A3B8",
+            "positive": "#34D399",
+            "warning": "#FBBF24"
+          },
+          "sequential": [
+            "#1E3A5F",
+            "#2A5783",
+            "#3B77A8",
+            "#569BCA",
+            "#8AC4E6",
+            "#D4ECFB"
+          ],
+          "status": {
+            "danger": "#F87171",
+            "info": "#60A5FA",
+            "neutral": "#94A3B8",
+            "success": "#34D399",
+            "warning": "#FBBF24"
+          },
+          "surface": "#1F2630",
+          "surfaceRaised": "#26303D",
+          "textMuted": "#8B98A9",
+          "textPrimary": "#F0F4F8",
+          "textSecondary": "#CBD5E1",
+          "tooltipBg": "#26303D",
+          "tooltipText": "#F0F4F8",
+          "zeroLine": "#94A3B8"
+        },
+        "animation": false,
+        "barPercentage": 0.9,
+        "categoryPercentage": 0.8,
+        "elements": {
+          "bar": {
+            "borderRadius": 4
+          },
+          "line": {
+            "borderWidth": 2,
+            "tension": 0
+          },
+          "point": {
+            "hitRadius": 10,
+            "hoverRadius": 6,
+            "radius": 4
+          }
+        },
+        "hover": {
+          "animationDuration": 0,
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "indexAxis": "y",
+        "interaction": {
+          "intersect": false,
+          "mode": "index"
+        },
+        "layout": {
+          "padding": {
+            "right": 120
+          }
+        },
+        "maintainAspectRatio": false,
+        "plugins": {
+          "datalabels": {
+            "color": "#F0F4F8",
+            "display": true,
+            "font": {
+              "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+              "size": 10,
+              "weight": "600"
+            },
+            "formatter": "[Function:anonymous]",
+            "padding": 4,
+            "thresholdRatio": 0.05
+          },
+          "legend": {
+            "align": "end",
+            "display": true,
+            "labels": {
+              "boxHeight": 12,
+              "boxWidth": 12,
+              "color": "#F0F4F8",
+              "font": {
+                "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11,
+                "weight": "500"
+              },
+              "generateLabels": "[Function:generateLabels]",
+              "padding": 10,
+              "usePointStyle": true
+            },
+            "onClick": null,
+            "position": "top"
+          },
+          "tooltip": {
+            "animation": false,
+            "backgroundColor": "#26303D",
+            "bodyColor": "#F0F4F8",
+            "bodyFont": {
+              "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+              "size": 12,
+              "weight": "400"
+            },
+            "borderColor": "#475569",
+            "borderWidth": 1,
+            "boxPadding": 6,
+            "callbacks": {
+              "label": "[Function:label]",
+              "title": "[Function:title]"
+            },
+            "cornerRadius": 6,
+            "enabled": true,
+            "padding": {
+              "bottom": 10,
+              "left": 14,
+              "right": 14,
+              "top": 10
+            },
+            "titleColor": "#F0F4F8",
+            "titleFont": {
+              "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            },
+            "usePointStyle": true
+          }
+        },
+        "responsive": true,
+        "scales": {
+          "x": {
+            "beginAtZero": true,
+            "border": {
+              "color": "#94A3B8",
+              "width": 1
+            },
+            "grace": "25%",
+            "grid": {
+              "color": "rgba(240, 244, 248, 0.08)"
+            },
+            "ticks": {
+              "color": "#CBD5E1",
+              "font": {
+                "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+                "size": 12
+              },
+              "maxTicksLimit": 8,
+              "padding": 6
+            },
+            "title": {
+              "color": "#CBD5E1",
+              "display": true,
+              "font": {
+                "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 12,
+                "weight": "500"
+              },
+              "text": "Montant (k€)"
+            }
+          },
+          "y": {
+            "beginAtZero": true,
+            "border": {
+              "display": false
+            },
+            "grid": {
+              "display": false
+            },
+            "ticks": {
+              "color": "#CBD5E1",
+              "font": {
+                "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+                "size": 12
+              },
+              "padding": 8
+            }
+          }
+        },
+        "showDataLabels": true,
+        "themeName": "obsidian-okabe-dark"
+      },
+      "plugins": [
+        {
+          "id": "kcCompactResize",
+          "resize": "[Function:resize]"
+        },
+        {
+          "afterDatasetsDraw": "[Function:afterDatasetsDraw]",
+          "id": "kitChartsTargetOverlayPainter"
+        }
+      ],
+      "type": "bar"
+    },
+    "kind": "chart-config"
+  }
+}

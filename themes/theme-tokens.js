@@ -499,6 +499,128 @@ const THEMES = {
     tooltipBg: 'rgba(0, 0, 0, 0.95)',
     tooltipText: '#FFFFFF',
     googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Fira+Code:wght@400;600&display=swap'
+  },
+  'obsidian-okabe-dark': {
+    name: 'obsidian-okabe-dark',
+    id: '09-obsidian-okabe-dark',
+    label: 'Obsidian Okabe Dark',
+    isDark: true,
+    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    fontMono: "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+    bg: '#161B22',
+    surface: '#1F2630',
+    surfaceRaised: '#26303D',
+    border: '#303B4A',
+    borderStrong: '#475569',
+    textPrimary: '#F0F4F8',
+    textSecondary: '#CBD5E1',
+    textMuted: '#8B98A9',
+    gridColor: 'rgba(240, 244, 248, 0.08)',
+    axisColor: '#475569',
+    zeroLine: '#94A3B8',
+    // Palette Okabe-Ito CUD calibrée sur ardoise neutre (#161B22) :
+    // contraste >= 5.39:1 pour les 8 couleurs, séparation CIEDE2000 et CVD vérifiée.
+    palette: [
+      '#56B4E9',
+      '#F59E0B',
+      '#34D399',
+      '#EE6B4D',
+      '#F5E663',
+      '#DF7EB8',
+      '#638BF5',
+      '#BCC8D6'
+    ],
+    sequential: ['#1E3A5F', '#2A5783', '#3B77A8', '#569BCA', '#8AC4E6', '#D4ECFB'],
+    divergent: {
+      neg: '#F87171',
+      mid: '#303B4A',
+      pos: '#56B4E9'
+    },
+    emphasis: {
+      focal: '#56B4E9',
+      benchmark: '#F0F4F8',
+      context: '#64748B',
+      anomaly: '#F87171',
+      forecastAlpha: 0.50
+    },
+    status: {
+      success: '#34D399',
+      warning: '#FBBF24',
+      danger: '#F87171',
+      info: '#60A5FA',
+      neutral: '#94A3B8'
+    },
+    semantic: {
+      positive: '#34D399',
+      negative: '#F87171',
+      warning: '#FBBF24',
+      info: '#60A5FA',
+      neutral: '#94A3B8'
+    },
+    tooltipBg: '#26303D',
+    tooltipText: '#F0F4F8',
+    googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap'
+  },
+  'editorial-warm-paper': {
+    name: 'editorial-warm-paper',
+    id: '10-editorial-warm-paper',
+    label: 'Editorial Warm Paper',
+    isDark: false,
+    fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    fontMono: "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+    bg: '#FAF7F2',
+    surface: '#F3EEE6',
+    surfaceRaised: '#FFFFFF',
+    border: '#E5DDD2',
+    borderStrong: '#CFC4B4',
+    textPrimary: '#1C1917',
+    textSecondary: '#44403C',
+    textMuted: '#6B6560',
+    gridColor: 'rgba(28, 25, 23, 0.07)',
+    axisColor: '#BFB5A6',
+    zeroLine: '#44403C',
+    // Palette éditoriale sur papier chaud (#FAF7F2) : pétrole, vermillon, sarcelle,
+    // ocre, prune, ardoise ciel, terre de Sienne, gris chaud — contraste >= 3.74:1 et CVD-safe.
+    palette: [
+      '#0F5499',
+      '#B52B22',
+      '#16806B',
+      '#A67700',
+      '#632258',
+      '#4182B0',
+      '#6E4020',
+      '#736C65'
+    ],
+    sequential: ['#F2EBE1', '#DDD0BE', '#BBA68D', '#927A62', '#624C3C', '#33241D'],
+    divergent: {
+      neg: '#B83227',
+      mid: '#FAF7F2',
+      pos: '#0F5499'
+    },
+    emphasis: {
+      focal: '#0F5499',
+      benchmark: '#1C1917',
+      context: '#9C948A',
+      anomaly: '#B83227',
+      forecastAlpha: 0.50
+    },
+    status: {
+      success: '#1B6E4B',
+      warning: '#A15C07',
+      danger: '#B83227',
+      info: '#0F5499',
+      neutral: '#6B6560'
+    },
+    semantic: {
+      positive: '#1B6E4B',
+      negative: '#B83227',
+      warning: '#A15C07',
+      info: '#0F5499',
+      neutral: '#6B6560'
+    },
+    tooltipBg: 'rgba(28, 25, 23, 0.94)',
+    tooltipText: '#FAF7F2',
+    googleFontsUrl: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap'
   }
 };
 
@@ -556,7 +678,20 @@ const THEME_ALIASES = {
   'atkinson': 'atkinson-hyperlegible',
   'hyperlegible': 'atkinson-hyperlegible',
   'braille': 'atkinson-hyperlegible',
-  'low-vision': 'atkinson-hyperlegible'
+  'low-vision': 'atkinson-hyperlegible',
+  '9': 'obsidian-okabe-dark',
+  '09': 'obsidian-okabe-dark',
+  '09-obsidian-okabe-dark': 'obsidian-okabe-dark',
+  'obsidian': 'obsidian-okabe-dark',
+  'obsidian-dark': 'obsidian-okabe-dark',
+  'obsidian-okabe': 'obsidian-okabe-dark',
+  'okabe-dark': 'obsidian-okabe-dark',
+  '10': 'editorial-warm-paper',
+  '10-editorial-warm-paper': 'editorial-warm-paper',
+  'editorial': 'editorial-warm-paper',
+  'warm-paper': 'editorial-warm-paper',
+  'editorial-paper': 'editorial-warm-paper',
+  'paper': 'editorial-warm-paper'
 };
 
 function normalizeThemeSlug(inputTheme) {
@@ -778,6 +913,41 @@ function getThemeTokens(themeName = DEFAULT_THEME, container = null) {
     }
   }
 
+  return tokens;
+}
+
+/**
+ * Met à jour les variables CSS --kc-* sur :root (document.documentElement) et colorScheme
+ * lors d'un changement de thème en direct dans un diaporama autonome.
+ * @param {string} [themeName=DEFAULT_THEME]
+ * @param {string|null} [fontOverride=null]
+ * @returns {Object} jetons du thème appliqué
+ */
+function applyRootThemeVars(themeName = DEFAULT_THEME, fontOverride = null) {
+  const normalized = normalizeThemeSlug(themeName);
+  const baseTheme = THEMES[normalized] || THEMES[DEFAULT_THEME];
+  const tokens = JSON.parse(JSON.stringify(baseTheme));
+  if (fontOverride && typeof fontOverride === 'string') {
+    tokens.fontFamily = fontOverride;
+    tokens.fontMono = fontOverride;
+  }
+  if (typeof document !== 'undefined' && document.documentElement && document.documentElement.style) {
+    const style = document.documentElement.style;
+    style.setProperty('--kc-bg', tokens.bg || '#FFFFFF');
+    style.setProperty('--kc-bg-card', tokens.surface || tokens.surfaceRaised || '#FFFFFF');
+    style.setProperty('--kc-border', tokens.border || '#E2E8F0');
+    style.setProperty('--kc-border-strong', tokens.borderStrong || '#CBD5E1');
+    style.setProperty('--kc-text-primary', tokens.textPrimary || '#0F172A');
+    style.setProperty('--kc-text-secondary', tokens.textSecondary || '#334155');
+    style.setProperty('--kc-text-muted', tokens.textMuted || '#64748B');
+    style.setProperty('--kc-font-family', tokens.fontFamily || 'Inter, sans-serif');
+    style.setProperty('--kc-font-mono', tokens.fontMono || 'monospace');
+    style.setProperty('--kc-focal', (tokens.emphasis && tokens.emphasis.focal) || (tokens.palette && tokens.palette[0]) || '#2B8CBE');
+    style.setProperty('--kc-positive', (tokens.semantic && tokens.semantic.positive) || '#2E7D32');
+    style.setProperty('--kc-negative', (tokens.semantic && tokens.semantic.negative) || '#C62828');
+    style.setProperty('--kc-warning', (tokens.semantic && tokens.semantic.warning) || '#EF6C00');
+    style.colorScheme = tokens.isDark ? 'dark' : 'light';
+  }
   return tokens;
 }
 
@@ -2908,6 +3078,7 @@ const KitChartsTheme = {
   getThemeTokens,
   getTheme: getThemeTokens,
   applyThemeToContainer,
+  applyRootThemeVars,
   loadGoogleFonts,
   getChartDefaultOptions,
   getColor,
@@ -2975,6 +3146,7 @@ if (typeof window !== 'undefined') {
   window.renderInvalidData = renderInvalidData;
   window.escapeHtml = escapeHtml;
   window.applyThemeToContainer = applyThemeToContainer;
+  window.applyRootThemeVars = applyRootThemeVars;
   window.loadGoogleFonts = loadGoogleFonts;
   window.getChartDefaultOptions = getChartDefaultOptions;
   window.getColor = getColor;
@@ -3046,6 +3218,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports.getThemeTokens = getThemeTokens;
   module.exports.getTheme = getThemeTokens;
   module.exports.applyThemeToContainer = applyThemeToContainer;
+  module.exports.applyRootThemeVars = applyRootThemeVars;
   module.exports.loadGoogleFonts = loadGoogleFonts;
   module.exports.getChartDefaultOptions = getChartDefaultOptions;
   module.exports.getColor = getColor;

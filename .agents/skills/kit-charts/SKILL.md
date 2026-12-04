@@ -5,7 +5,7 @@ description: Produit, corrige ou audite un graphique, une carte KPI, un tableau 
 
 # kit-charts
 
-Ne code aucun graphique ni slide HTML : le CLI choisit le template, convertit les données, compile, audite et vérifie le rendu. Ton rôle : titre-constat, polarité, encodage.
+Ne code aucun graphique ni slide HTML : le CLI choisit le template, convertit les données, compile, audite et vérifie le rendu. Ton rôle : titre-constat, polarité, **intention** (évite les formes génériques).
 Commande : `kit-charts` (installé) ou `node bin/kit-charts.js` (dépôt).
 
 ## Workflow
@@ -15,7 +15,7 @@ Commande : `kit-charts` (installé) ou `node bin/kit-charts.js` (dépôt).
 3. **Produire** :
 ```bash
 kit-charts make donnees.csv --title "Le constat en une phrase" --subtitle "Unité, périmètre, période" \
-  --footnote "Source : ..." --polarity HIGHER_IS_BETTER [--intent comparison] [--export png]
+  --footnote "Source : ..." --polarity HIGHER_IS_BETTER --intent comparison [--export png]
 ```
 4. **Lire la sortie** (template, écartés, erreurs/avertissements + correctif, rendu, exports). Exit 0 = livrable.
 5. **Corriger** : `kit-charts update output/<slug> [--title --data --template --polarity --export]` (sans `--data`, relit la source). Après 3 échecs sur une même règle, change d'intention ou de template.
@@ -35,7 +35,7 @@ Auto dans `make` : planning, pont (avec baisse), quartiles `box-plot` ou `violin
 
 ## Choix du template
 
-`make` recommande et écarte les violations (ne les reprends pas). `--intent` : `kpi`, `comparison`, `composition`, `distribution`, `correlation`, `evolution`, `flow`, `hierarchy`, `geo`, `table`. `--template` si la question tranche (2 années × 7 agences : `dumbbell-chart` pour l'écart, `slope-chart` pour le rang). Arbre : [decision-matrix.md](references/decision-matrix.md).
+**Précise toujours `--intent`** (`kpi`, `comparison`, `composition`, `distribution`, `correlation`, `evolution`, `flow`, `hierarchy`, `geo`, `table`) pour éviter les barres génériques ; `make` recommande et écarte les violations. Ajoute `--template` quand la question tranche (écart 2 dates : `dumbbell-chart` plutôt que 2 barres ; rang : `slope-chart` ; cible : `bullet-chart` ; 80/20 : `pareto-chart`). Arbre : [decision-matrix.md](references/decision-matrix.md).
 
 ## Polarité métier
 
@@ -55,10 +55,10 @@ Plusieurs constats : `kit-charts deck deck.json` (jamais de HTML à la main).
 ```json
 { "title": "Bilan 2026", "data": "analyses", "conclusion": ["Ouvrir une agence à Rennes"],
   "sections": [{ "title": "Ventes", "slides": [{ "analysis": "ventes-ville", "key": true,
-    "title": "Lille mène les ventes", "subtitle": "En k€", "polarity": "HIGHER_IS_BETTER" }] }] }
+    "title": "Lille mène les ventes", "subtitle": "En k€", "intent": "comparison", "polarity": "HIGHER_IS_BETTER" }] }] }
 ```
-- `data` : dossier (1 fichier = 1 id) ou CSV à colonne `analysis`. Structure auto (couverture, résumé `key`, sommaire ≥3, intercalaires ≥2, conclusion) ; `style` sur demande seule. Preuve : `analysis`|`analyses`, `title`, `subtitle`, `polarity`, `measure`, `comment`, `notes`, `key`, `appendix`, `captions`, `intent`, `template`, `focus`, `columns`, `labels`, `footnote`.
-- Seuils `DECK_*` : titre ≤90 car, `comment` ≤30 mots, action ≤15 mots (max 3), `key` ≤3, ≤5 preuves/section, ≤2 lourdes de suite (>7 cat., >3 séries, comparaison, fam. 06-09), même `measure` consécutive -> `analyses: [id1, id2]`. Marque/styles : `kit-charts describe-deck`.
+- `data` : dossier (1 fichier = 1 id) ou CSV à colonne `analysis`. Structure auto (couverture, résumé `key`, sommaire ≥3, intercalaires ≥2, conclusion), `tableau` auto ; `style` sur demande. **Renseigne toujours `intent` sur chaque preuve** (pour éviter les graphiques génériques ; 2 dates sur mêmes entités → 1 `dumbbell-chart`/`slope-chart` plutôt que 2 barres en `comparaison`). Champs : `analysis`|`analyses` (2 ids comparaison ou KPI+graphique, 3-4 KPI `rangee-kpi`), `title`, `subtitle`, `intent`, `polarity`, `measure`, `comment`, `notes`, `key`, `appendix`, `captions`, `template`, `focus`, `columns`, `labels`, `footnote`.
+- Seuils `DECK_*` : titre ≤90 car, `comment` ≤30 mots, action ≤15 mots (max 3), `key` ≤3, ≤5 preuves/section, ≤2 lourdes de suite (>7 cat., >3 séries, comparaison, fam. 06-09), ≤2 même template de suite (<50 % du corps : précise `intent` sur parts, corrélations, objectifs, distributions), même `measure` consécutive -> `analyses: [id1, id2]`. Marque, 6 styles, 12 gabarits : `kit-charts describe-deck`.
 
 ## Erreurs et interdits
 

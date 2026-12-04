@@ -52,10 +52,10 @@ const toHex = rgb => '#' + rgb.map(x => Math.round(x).toString(16).padStart(2, '
 
 // Rôles marqués dans les gabarits et leur taille minimale à 1920×1080 (décision 0004).
 const ROLE_MIN_PX = { title: 44, text: 24, note: 18, number: 18, footer: 18 };
-const PROOF_GABARITS = ['graphique', 'graphique-commentaire', 'comparaison', 'chiffre-cle'];
+const PROOF_GABARITS = ['graphique', 'graphique-commentaire', 'comparaison', 'chiffre-cle', 'rangee-kpi', 'kpi-graphique', 'tableau'];
 const FONT_FLOOR_PX = 18;
 const STYLES_DIR = path.join(ROOT, 'gabarits/_styles');
-const STYLE_IDS = ['editorial', 'institutionnel', 'projection'];
+const STYLE_IDS = ['editorial', 'institutionnel', 'lisible', 'observatoire', 'projection', 'suisse'];
 /** @param {string} id style.json d'un style, ou null s'il est absent ou illisible. */
 const readStyle = id => {
   try {
@@ -463,6 +463,11 @@ async function main() {
     const STYLE_VARIANTS = [
       { key: 'editorial avec marque claire', style: 'editorial', brand: 'claire' },
       { key: 'institutionnel avec marque claire', style: 'institutionnel', brand: 'claire' },
+      { key: 'suisse avec marque claire', style: 'suisse', brand: 'claire' },
+      { key: 'lisible avec marque claire', style: 'lisible', brand: 'claire' },
+      { key: 'lisible sans marque', style: 'lisible', brand: null },
+      { key: 'observatoire avec marque sombre', style: 'observatoire', brand: 'sombre' },
+      { key: 'observatoire sans marque', style: 'observatoire', brand: null },
       { key: 'projection avec marque sombre', style: 'projection', brand: 'sombre' },
       { key: 'projection sans marque', style: 'projection', brand: null },
       { key: 'editorial sans marque', style: 'editorial', brand: null }
@@ -938,9 +943,9 @@ async function main() {
     // numéro faux ou présent sur la couverture, image autre que le logo.
     /**
      * Invariants des gabarits (spec diaporama § 4, rejoués dans chaque style : diaporama-styles § 6).
-     * @param {string} file @param {any} resolved deck-resolu.json de la page @param {string} tag préfixe des libellés @param {boolean} sameZoom @param {boolean} [withLogo] faux sans marque : pas de logo à ancrer
+     * @param {string} file @param {any} resolved deck-resolu.json de la page @param {string} tag préfixe des libellés @param {boolean} sameZoom @param {boolean} [withLogo] faux sans marque : pas de logo à ancrer @param {number} [minContrast] seuil WCAG (4,5 par défaut, 7 pour lisible)
      */
-    const invariants = async (file, resolved, tag, sameZoom, withLogo = true) => {
+    const invariants = async (file, resolved, tag, sameZoom, withLogo = true, minContrast = 4.5) => {
       /** @param {boolean} cond @param {string} label @param {string} [detail] */
       const check = (cond, label, detail) => checkRoot(cond, `${tag}${label}`, detail);
       const slideCount = resolved.slides.length;
@@ -980,8 +985,8 @@ async function main() {
       const unknown = slides.flatMap(s => s.roles.filter((/** @type {any} */ r) => !(r.role in ROLE_MIN_PX)).map((/** @type {any} */ r) => `${s.n} : ${r.role}`));
       check(unknown.length === 0, 'tous les rôles marqués sont connus (title, text, note, number, footer)', unknown.join(' ; '));
 
-      const lowContrast = slides.flatMap(s => s.roles.filter((/** @type {any} */ r) => r.text).map((/** @type {any} */ r) => ({ n: s.n, role: r.role, ratio: getContrastRatio(toHex(r.color), toHex(r.bg)) }))).filter(r => !(r.ratio >= 4.5));
-      check(lowContrast.length === 0, 'contraste d’au moins 4,5:1 pour chaque texte marqué, contre le fond de sa diapositive', lowContrast.slice(0, 3).map(r => `diapositive ${r.n} ${r.role} : ${r.ratio}`).join(' ; '));
+      const lowContrast = slides.flatMap(s => s.roles.filter((/** @type {any} */ r) => r.text).map((/** @type {any} */ r) => ({ n: s.n, role: r.role, ratio: getContrastRatio(toHex(r.color), toHex(r.bg)) }))).filter(r => !(r.ratio >= minContrast));
+      check(lowContrast.length === 0, `contraste d’au moins ${minContrast}:1 pour chaque texte marqué, contre le fond de sa diapositive`, lowContrast.slice(0, 3).map(r => `diapositive ${r.n} ${r.role} : ${r.ratio}`).join(' ; '));
 
       const moving = slides.flatMap(s => s.moving.map((/** @type {string} */ m) => `${s.n} ${m}`));
       check(moving.length === 0, 'aucun élément avec animation ni transition (animation-name none, transition-duration 0s)', moving.slice(0, 4).join(' ; '));
@@ -1187,7 +1192,8 @@ async function main() {
       const tag = `[${v.key}] `;
       await scenario(`Style ${v.key} : invariants des gabarits`, async () => {
         if (c.code !== 0) return check(false, `${tag}page compilée`, c.msg);
-        await invariants(c.html, c.resolved, tag, false, !!v.brand);
+        const minC = sj && typeof sj.minContrast === 'number' ? sj.minContrast : 4.5;
+        await invariants(c.html, c.resolved, tag, false, !!v.brand, minC);
         const root = await ev(`document.querySelector('[data-kc-deck]').getAttribute('data-kc-style')`);
         check(root === v.style && c.resolved.style === v.style, `${tag}la page porte le style ${v.style} (data-kc-style et deck-resolu.json)`, `data-kc-style ${root}, deck-resolu ${c.resolved.style}`);
       });
@@ -1268,24 +1274,47 @@ async function main() {
         const slides = await ev(MEASURE_SLIDES);
         const offTheme = zones.filter(z => PROOF_GABARITS.includes(z.gabarit) && toHex(z.paint).toUpperCase() !== hexUp(theme.bg)).map(z => `${z.n} : ${toHex(z.paint)}`);
         check(zones.some(z => PROOF_GABARITS.includes(z.gabarit)) && offTheme.length === 0, `${tag}les preuves restent sur le fond du thème (${theme.bg}), avec ou sans marque`, offTheme.join(' ; '));
-        // Texte courant, pied et numéro des preuves : couleur du thème, ou variante à 4,5:1 sur le fond réel.
-        const wrongText = slides.filter(s => PROOF_GABARITS.includes(s.gabarit)).flatMap(s => s.roles.filter((/** @type {any} */ r) => ['text', 'footer', 'number'].includes(r.role)).map((/** @type {any} */ r) => ({ n: s.n, role: r.role, got: toHex(r.color).toLowerCase(), want: expectedText(r.role === 'text' ? theme.textPrimary : theme.textMuted, toHex(r.bg)).toLowerCase() }))).filter(r => r.got !== r.want);
-        check(wrongText.length === 0, `${tag}texte courant en textPrimary, pied et numéro en textMuted du thème (ou leur variante à 4,5:1 sur le fond réel)`, wrongText.slice(0, 3).map(r => `${r.n} ${r.role} ${r.got} au lieu de ${r.want}`).join(' ; '));
+        // Texte courant, pied et numéro des preuves : couleur du thème, ou variante au seuil minContrast sur le fond réel.
+        const minC = sj && typeof sj.minContrast === 'number' ? sj.minContrast : 4.5;
+        const wrongText = slides
+          .filter(s => PROOF_GABARITS.includes(s.gabarit))
+          .flatMap(s =>
+            s.roles
+              .filter((/** @type {any} */ r) => ['text', 'footer', 'number'].includes(r.role))
+              .map((/** @type {any} */ r) => {
+                const got = toHex(r.color).toLowerCase();
+                const bg = toHex(r.bg);
+                const ratio = getContrastRatio(got, bg);
+                const want = minC > 4.5 ? `≥ ${minC}:1` : expectedText(r.role === 'text' ? theme.textPrimary : theme.textMuted, bg).toLowerCase();
+                const ok = minC > 4.5 ? ratio >= minC : got === want;
+                return { n: s.n, role: r.role, got, want, ok };
+              })
+          )
+          .filter(r => !r.ok);
+        check(wrongText.length === 0, `${tag}texte courant en textPrimary, pied et numéro en textMuted du thème (ou leur variante à ${minC}:1 sur le fond réel)`, wrongText.slice(0, 3).map(r => `${r.n} ${r.role} ${r.got} au lieu de ${r.want}`).join(' ; '));
         const accent = await ev(`getComputedStyle(document.querySelector('[data-kc-deck]')).getPropertyValue('--ds-accent')`);
         const wantAccent = brand ? brand.colors.accent || brand.colors.primary : theme.emphasis.focal;
         check(hexUp(accent) === hexUp(wantAccent), `${tag}--ds-accent = ${brand ? 'colors.accent de la marque' : 'emphasis.focal du thème'} (${wantAccent})`, hexUp(accent) || 'variable absente');
-        // Aplat des intercalaires : primary de la marque (institutionnel et projection) ou solid du style.
+        // Aplat des intercalaires : uniquement sur les styles qui déclarent solid (institutionnel, projection).
+        // Sur suisse, lisible et observatoire, aucun aplat vif plein écran (paper ou panel calme).
         const inter = slides.find(s => s.gabarit === 'intercalaire');
         const titleRole = inter && inter.roles.find((/** @type {any} */ r) => r.role === 'title');
         /** @type {string | null} */
         let solid = null;
-        if (brand) solid = v.style === 'editorial' ? null : brand.colors.primary;
-        else if (sj && sj.solid !== undefined) solid = sj.solid === 'accent' ? theme.emphasis.focal : sj.solid;
+        if (sj && sj.solid !== undefined) {
+          solid = brand ? brand.colors.primary : sj.solid === 'accent' ? theme.emphasis.focal : sj.solid;
+        }
         if (solid) {
           check(!!titleRole && toHex(titleRole.bg).toUpperCase() === hexUp(solid), `${tag}fond des intercalaires = ${brand ? 'colors.primary' : 'solid du style'} (${solid})`, titleRole ? toHex(titleRole.bg) : 'intercalaire absente');
-          const onSolid = getContrastRatio('#FFFFFF', solid) >= 4.5 ? '#FFFFFF' : '#000000';
-          const bad = (inter ? inter.roles : []).filter((/** @type {any} */ r) => r.text && (toHex(r.color).toUpperCase() !== onSolid || getContrastRatio(toHex(r.color), toHex(r.bg)) < 4.5)).map((/** @type {any} */ r) => `${r.role} ${toHex(r.color)}`);
-          check(!!inter && bad.length === 0, `${tag}tout texte d'intercalaire en ${onSolid} (4,5:1 sur l'aplat)`, bad.join(' ; '));
+          const onSolid = getContrastRatio('#FFFFFF', solid) >= minC ? '#FFFFFF' : '#000000';
+          const bad = (inter ? inter.roles : []).filter((/** @type {any} */ r) => r.text && (toHex(r.color).toUpperCase() !== onSolid || getContrastRatio(toHex(r.color), toHex(r.bg)) < minC)).map((/** @type {any} */ r) => `${r.role} ${toHex(r.color)}`);
+          check(!!inter && bad.length === 0, `${tag}tout texte d'intercalaire en ${onSolid} (${minC}:1 sur l'aplat)`, bad.join(' ; '));
+        } else if (v.style === 'observatoire' || v.style === 'suisse' || v.style === 'lisible') {
+          const wantVar = v.style === 'observatoire' ? '--ds-panel' : '--ds-paper';
+          const wantBg = await ev(`getComputedStyle(document.querySelector('[data-kc-deck]')).getPropertyValue('${wantVar}')`);
+          const vivid = brand ? hexUp(brand.colors.primary) : hexUp(theme.emphasis.focal);
+          const gotBg = titleRole ? toHex(titleRole.bg).toUpperCase() : '';
+          check(!!titleRole && gotBg === hexUp(wantBg) && gotBg !== vivid, `${tag}intercalaire sans aplat vif plein écran (fond ${wantVar} = ${hexUp(wantBg)}, ≠ ${vivid})`, `fond mesuré ${gotBg || 'absent'}`);
         }
       });
 
@@ -1390,6 +1419,199 @@ async function main() {
         const noBorder = (/** @type {string} */ b) => /^0(px)? /.test(b) || /none$/.test(b);
         const boxed = cards.filter(k => !(k.borders.every(noBorder) && /^(rgba\(0, 0, 0, 0\)|transparent)$/.test(k.bg)));
         check(cards.length === 5 && boxed.length === 0, `${stag}carte du graphique sans bordure ni fond`, boxed.slice(0, 2).map(k => `diapositive ${k.n} : ${k.borders[0]}, fond ${k.bg}`).join(' ; ') || `${cards.length} carte(s) trouvée(s)`);
+      });
+    }
+
+    // 11. Nouveaux gabarits (rangee-kpi, kpi-graphique, tableau) dans Chrome ------------------------
+    // Mutations attrapées : tableau zoomé (scale 2) ou illisible (< 24 px) ou en carte bordée,
+    // cartes KPI bordées ou qui se chevauchent dans rangee-kpi / kpi-graphique, commentaire qui
+    // recouvre un graphique ou sort de la diapositive, contraste AAA non tenu sur lisible.
+    const newGabData = path.join(tmp, 'donnees-nouveaux-gabarits');
+    fs.mkdirSync(newGabData, { recursive: true });
+    fs.writeFileSync(path.join(newGabData, 'kpi-ca.json'), JSON.stringify({ title: 'CA annuel', value: 4820, unit: 'k€', delta: 14.2, deltaUnit: '%', deltaLabel: 'vs 2025', metricType: 'gain' }));
+    fs.writeFileSync(path.join(newGabData, 'kpi-marge.json'), JSON.stringify({ title: 'Marge nette', value: 22.4, unit: '%', delta: 1.8, deltaUnit: 'pts', deltaLabel: 'vs 2025', metricType: 'gain' }));
+    fs.writeFileSync(path.join(newGabData, 'kpi-churn.json'), JSON.stringify({ title: 'Attrition', value: 2.1, unit: '%', delta: -0.6, deltaUnit: 'pts', deltaLabel: 'vs 2025', metricType: 'cost' }));
+    fs.writeFileSync(path.join(newGabData, 'ca-trim.csv'), 'trimestre,ca\nT1,980\nT2,1150\nT3,1240\nT4,1450\n');
+    fs.writeFileSync(
+      path.join(newGabData, 'classement.json'),
+      JSON.stringify({
+        title: 'Classement des agences',
+        columns: [
+          { key: 'rank', label: 'Rang', align: 'center', sortable: true },
+          { key: 'trendRank', label: 'Évol.', align: 'center', sortable: true },
+          { key: 'team', label: 'Agence', align: 'left', sortable: true },
+          { key: 'region', label: 'Région', align: 'center', sortable: true },
+          { key: 'score', label: 'Score', align: 'right', sortable: true, format: 'score_bar' },
+          { key: 'deals', label: 'Contrats', align: 'right', sortable: true, format: 'number' },
+          { key: 'conversion', label: 'Conv.', align: 'right', sortable: true, format: 'percent' }
+        ],
+        rows: [
+          { rank: 1, prevRank: 2, team: 'Lille Nord', leader: 'S. Martin', region: 'Nord', score: 96.4, deals: 42, conversion: 34.2, activity: [18, 22, 25, 28, 35, 42] },
+          { rank: 2, prevRank: 1, team: 'Lyon Sud', leader: 'M. Dupont', region: 'Sud-Est', score: 92.1, deals: 38, conversion: 31.8, activity: [24, 28, 32, 36, 38, 39] },
+          { rank: 3, prevRank: 4, team: 'Nantes Ouest', leader: 'C. Leroy', region: 'Ouest', score: 88.7, deals: 33, conversion: 29.5, activity: [15, 19, 24, 28, 30, 36] },
+          { rank: 4, prevRank: 3, team: 'Bordeaux', leader: 'A. Roux', region: 'Sud-Ouest', score: 84.5, deals: 29, conversion: 27.0, activity: [22, 25, 27, 28, 29, 29] },
+          { rank: 5, prevRank: 5, team: 'Toulouse', leader: 'E. Rossi', region: 'Sud', score: 81.2, deals: 25, conversion: 25.4, activity: [12, 16, 20, 24, 28, 31] }
+        ]
+      })
+    );
+    const NEW_GAB_CASES = [
+      { style: 'suisse', theme: 'editorial-warm-paper', minC: 4.5 },
+      { style: 'lisible', theme: 'atkinson-hyperlegible', minC: 7 },
+      { style: 'observatoire', theme: 'obsidian-okabe-dark', minC: 4.5 },
+      { style: 'institutionnel', theme: 'colorbrewer-accessible', minC: 4.5 }
+    ];
+    const MEASURE_NEW_GABS = `(function () {
+      function overlaps(a, b) { return Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1; }
+      function boxOf(el, base, s) { var q = el.getBoundingClientRect(); return { l: (q.left - base.left) / s, t: (q.top - base.top) / s, r: (q.right - base.left) / s, b: (q.bottom - base.top) / s, w: q.width / s, h: q.height / s }; }
+      function unboxed(el) {
+        var cs = getComputedStyle(el);
+        var noB = ['Top', 'Right', 'Bottom', 'Left'].every(function (side) { return /^0(px)? /.test(cs['border' + side + 'Width'] + ' ' + cs['border' + side + 'Style']) || /none$/.test(cs['border' + side + 'Style']); });
+        return noB && /^(rgba\\(0, 0, 0, 0\\)|transparent)$/.test(cs.backgroundColor) && cs.boxShadow === 'none';
+      }
+      var out = {};
+      ['rangee-kpi', 'kpi-graphique', 'tableau'].forEach(function (g) {
+        var sec = document.querySelector('section[data-kc-gabarit="' + g + '"]');
+        if (!sec) return;
+        var base = sec.getBoundingClientRect();
+        var s = base.width / 1920;
+        var comment = sec.querySelector('.kc-comment');
+        var commentBox = comment ? boxOf(comment, base, s) : null;
+        if (g === 'rangee-kpi') {
+          var zone = sec.querySelector('.kc-slide-chart--kpi-row');
+          var zBox = zone ? boxOf(zone, base, s) : null;
+          var slots = Array.prototype.map.call(sec.querySelectorAll('.kc-kpi-slot'), function (sl) { return boxOf(sl, base, s); });
+          var cards = Array.prototype.slice.call(sec.querySelectorAll('.kpi-card'));
+          var slotHits = [];
+          for (var i = 0; i < slots.length; i++) for (var j = i + 1; j < slots.length; j++) if (overlaps(slots[i], slots[j])) slotHits.push(i + '-' + j);
+          out[g] = {
+            n: Number(sec.getAttribute('data-kc-slide')),
+            zone: zBox,
+            comment: commentBox,
+            commentHit: !!(zBox && commentBox && overlaps(zBox, commentBox)),
+            cards: cards.length,
+            boxedCards: cards.filter(function (c) { return !unboxed(c); }).length,
+            slotHits: slotHits
+          };
+        } else if (g === 'kpi-graphique') {
+          var z1 = sec.querySelector('.kc-slide-chart--1');
+          var z2 = sec.querySelector('.kc-slide-chart--2');
+          var b1 = z1 ? boxOf(z1, base, s) : null;
+          var b2 = z2 ? boxOf(z2, base, s) : null;
+          var kpi = sec.querySelector('.kc-slide-chart--1 .kpi-card');
+          var canvas = sec.querySelector('.kc-slide-chart--2 canvas');
+          out[g] = {
+            n: Number(sec.getAttribute('data-kc-slide')),
+            z1: b1,
+            z2: b2,
+            comment: commentBox,
+            hasKpi: !!kpi,
+            kpiUnboxed: kpi ? unboxed(kpi) : false,
+            hasCanvas: !!canvas && canvas.width > 0 && canvas.height > 0,
+            canvasInZone: !!(canvas && b2 && (function () { var c = boxOf(canvas, base, s); return c.l >= b2.l - 2 && c.t >= b2.t - 2 && c.r <= b2.r + 2 && c.b <= b2.b + 2; })()),
+            zoneOverlap: !!(b1 && b2 && overlaps(b1, b2)),
+            commentOverlap: !!(commentBox && ((b1 && overlaps(b1, commentBox)) || (b2 && overlaps(b2, commentBox))))
+          };
+        } else if (g === 'tableau') {
+          var tz = sec.querySelector('.kc-slide-chart--native');
+          var tb = tz ? boxOf(tz, base, s) : null;
+          var card = sec.querySelector('.kit-charts-card');
+          var zoomEl = sec.querySelector('.kc-chart-zoom');
+          var cells = Array.prototype.slice.call(sec.querySelectorAll('table th, table td')).filter(function (c) { return c.textContent.trim(); });
+          var minCellPx = cells.length ? Math.min.apply(null, cells.map(function (c) { return parseFloat(getComputedStyle(c).fontSize); })) : 0;
+          out[g] = {
+            n: Number(sec.getAttribute('data-kc-slide')),
+            zone: tb,
+            comment: commentBox,
+            commentHit: !!(tb && commentBox && overlaps(tb, commentBox)),
+            hasZoom: !!zoomEl,
+            cardUnboxed: card ? unboxed(card) : true,
+            cells: cells.length,
+            minCellPx: minCellPx
+          };
+        }
+      });
+      return out;
+    })()`;
+    for (const tc of NEW_GAB_CASES) {
+      const gtag = `[nouveaux gabarits, ${tc.style} + ${tc.theme}] `;
+      const dir = path.join(tmp, `newgab-${tc.style}`);
+      fs.mkdirSync(dir, { recursive: true });
+      const deckSpec = {
+        title: 'Synthèse des nouveaux gabarits',
+        data: newGabData,
+        style: tc.style,
+        theme: tc.theme,
+        sections: [
+          {
+            title: 'Indicateurs et classement',
+            slides: [
+              {
+                analyses: ['kpi-ca', 'kpi-marge', 'kpi-churn'],
+                title: 'Les trois indicateurs clés progressent sur un an',
+                subtitle: 'Bilan consolidé 2026',
+                polarity: ['HIGHER_IS_BETTER', 'HIGHER_IS_BETTER', 'LOWER_IS_BETTER'],
+                comment: 'La croissance du chiffre d’affaires s’accompagne d’une baisse continue de l’attrition.',
+                key: true
+              },
+              {
+                analyses: ['ca-trim', 'kpi-ca'],
+                title: 'Le quatrième trimestre porte la hausse annuelle',
+                subtitle: 'Chiffre d’affaires trimestriel, en k€',
+                polarity: ['HIGHER_IS_BETTER', 'HIGHER_IS_BETTER'],
+                template: ['bar-chart-vertical', 'kpi-standard'],
+                comment: 'Le pic du T4 représente près d’un tiers du revenu annuel.'
+              },
+              {
+                analysis: 'classement',
+                title: 'Lille et Lyon dominent le classement des agences',
+                subtitle: 'Scores et contrats signés en 2026',
+                polarity: 'HIGHER_IS_BETTER',
+                template: 'table-ranking-leaderboard',
+                comment: 'Les deux premières agences dépassent 90 points sur l’exercice.'
+              }
+            ]
+          }
+        ],
+        conclusion: ['Généraliser les bonnes pratiques de Lille']
+      };
+      fs.writeFileSync(path.join(dir, 'deck.json'), JSON.stringify(deckSpec, null, 2));
+      const outDir = path.join(tmp, `newgab-${tc.style}-out`);
+      const built = compileDeck(path.join(dir, 'deck.json'), outDir);
+      await scenario(`Nouveaux gabarits (rangee-kpi, kpi-graphique, tableau) : ${tc.style} + ${tc.theme}`, async () => {
+        check(built.code === 0, `${gtag}diaporama compilé (exit 0)`, built.out.split('\n').slice(0, 4).join(' | '));
+        if (built.code !== 0) return;
+        const res = readJson(path.join(outDir, 'deck-resolu.json'));
+        const sj = readStyle(tc.style);
+        const gabs = res.slides.map((/** @type {any} */ s) => s.gabarit);
+        check(['rangee-kpi', 'kpi-graphique', 'tableau'].every(g => gabs.includes(g)), `${gtag}auto-sélection des 3 gabarits (rangee-kpi, kpi-graphique, tableau)`, gabs.join(', '));
+        await setViewport(1920, 1080);
+        await open(path.join(outDir, 'index.html'));
+        const badOverflow = await ev(MEASURE_OVERFLOW);
+        check(Array.isArray(badOverflow) && badOverflow.length === 0, `${gtag}aucun texte ne déborde de son cadre`, (badOverflow || []).slice(0, 4).join(' ; '));
+        /** @type {any[]} */
+        const slides = await ev(MEASURE_SLIDES);
+        const lowC = slides
+          .flatMap(s => s.roles.filter((/** @type {any} */ r) => r.text).map((/** @type {any} */ r) => ({ n: s.n, role: r.role, ratio: getContrastRatio(toHex(r.color), toHex(r.bg)) })))
+          .filter(r => !(r.ratio >= tc.minC));
+        check(lowC.length === 0, `${gtag}contraste ≥ ${tc.minC}:1 sur tous les rôles`, lowC.slice(0, 3).map(r => `diapo ${r.n} ${r.role} : ${r.ratio}`).join(' ; '));
+
+        /** @type {any} */
+        const m = await ev(MEASURE_NEW_GABS);
+        const rk = m['rangee-kpi'];
+        const wantRk = sj.zones['rangee-kpi'][0];
+        const rkH = wantRk.h - (sj.commentBand || 0);
+        check(!!rk && rk.cards === 3 && rk.boxedCards === 0 && rk.slotHits.length === 0 && !rk.commentHit, `${gtag}rangee-kpi : 3 cartes KPI sans bordure, aucun chevauchement ni collision commentaire`, JSON.stringify(rk));
+        check(!!rk && !!rk.zone && Math.abs(rk.zone.l - wantRk.x) <= 2 && Math.abs(rk.zone.t - wantRk.y) <= 2 && Math.abs(rk.zone.w - wantRk.w) <= 2 && Math.abs(rk.zone.h - rkH) <= 2, `${gtag}rangee-kpi : zone conforme à style.json (commentBand inclus)`, JSON.stringify({ got: rk && rk.zone, want: { x: wantRk.x, y: wantRk.y, w: wantRk.w, h: rkH } }));
+
+        const kg = m['kpi-graphique'];
+        const orientOk = tc.style === 'institutionnel' ? kg && kg.z1 && kg.z2 && kg.z2.t >= kg.z1.b - 2 : kg && kg.z1 && kg.z2 && kg.z2.l >= kg.z1.r - 2;
+        check(!!kg && kg.hasKpi && kg.kpiUnboxed && kg.hasCanvas && kg.canvasInZone && !kg.zoneOverlap && !kg.commentOverlap && orientOk, `${gtag}kpi-graphique : KPI sans carte + canvas dans sa zone, orientation ${tc.style === 'institutionnel' ? 'empilée' : 'côte à côte'}, zéro chevauchement`, JSON.stringify(kg));
+
+        const tb = m.tableau;
+        const wantTb = sj.zones.tableau[0];
+        const tbH = wantTb.h - (sj.commentBand || 0);
+        check(!!tb && !tb.hasZoom && tb.cardUnboxed && tb.cells >= 20 && tb.minCellPx >= 24 && !tb.commentHit, `${gtag}tableau : rendu natif 1× (sans .kc-chart-zoom), sans carte bordée, cellules ≥ 24 px, zéro collision commentaire`, JSON.stringify(tb));
+        check(!!tb && !!tb.zone && Math.abs(tb.zone.l - wantTb.x) <= 2 && Math.abs(tb.zone.t - wantTb.y) <= 2 && Math.abs(tb.zone.w - wantTb.w) <= 2 && Math.abs(tb.zone.h - tbH) <= 2, `${gtag}tableau : zone conforme à style.json (commentBand inclus)`, JSON.stringify({ got: tb && tb.zone, want: { x: wantTb.x, y: wantTb.y, w: wantTb.w, h: tbH } }));
       });
     }
 

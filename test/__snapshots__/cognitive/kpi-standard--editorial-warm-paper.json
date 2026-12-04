@@ -1,0 +1,52 @@
+{
+  "_meta": {
+    "family": "00-kpi-card",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "kpi-standard",
+    "themeName": "editorial-warm-paper"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": [
+              "#1B6E4B",
+              "rgba(15, 23, 42, 0.06)"
+            ],
+            "borderWidth": 0,
+            "circumference": 260,
+            "cutout": "80%",
+            "data": [
+              100,
+              0
+            ],
+            "rotation": 230
+          }
+        ],
+        "labels": [
+          "Réalisé",
+          "Reste"
+        ]
+      },
+      "options": {
+        "animation": false,
+        "maintainAspectRatio": false,
+        "plugins": {
+          "legend": {
+            "display": false
+          },
+          "tooltip": {
+            "callbacks": {
+              "label": "[Function:label]"
+            },
+            "enabled": true
+          }
+        },
+        "responsive": true
+      },
+      "type": "doughnut"
+    },
+    "kind": "chart-config"
+  }
+}

@@ -1,0 +1,331 @@
+{
+  "_meta": {
+    "family": "07-hierarchie-reseau",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "dendrogram",
+    "themeName": "obsidian-okabe-dark"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": "#CBD5E1",
+            "borderColor": "#CBD5E1",
+            "borderDash": [],
+            "borderWidth": 2,
+            "data": [
+              {
+                "x": 0,
+                "y": 1
+              },
+              {
+                "x": 14,
+                "y": 1
+              },
+              {
+                "x": 14,
+                "y": 2
+              },
+              {
+                "x": 0,
+                "y": 2
+              },
+              {
+                "x": 14,
+                "y": 2
+              },
+              {
+                "x": 14,
+                "y": 1.5
+              },
+              {
+                "x": 32,
+                "y": 1.5
+              },
+              {
+                "x": 32,
+                "y": 3.5
+              },
+              {
+                "x": 18,
+                "y": 3.5
+              },
+              {
+                "x": 18,
+                "y": 3
+              },
+              {
+                "x": 0,
+                "y": 3
+              },
+              {
+                "x": 18,
+                "y": 3
+              },
+              {
+                "x": 18,
+                "y": 4
+              },
+              {
+                "x": 0,
+                "y": 4
+              }
+            ],
+            "fill": false,
+            "label": "Cluster B2C Grand Public",
+            "pointHitRadius": 12,
+            "pointHoverRadius": 6,
+            "pointRadius": 0,
+            "showLine": true,
+            "stepped": false,
+            "tension": 0
+          },
+          {
+            "backgroundColor": "#56B4E9",
+            "borderColor": "#56B4E9",
+            "borderDash": [],
+            "borderWidth": 3,
+            "data": [
+              {
+                "x": 0,
+                "y": 5
+              },
+              {
+                "x": 22,
+                "y": 5
+              },
+              {
+                "x": 22,
+                "y": 6
+              },
+              {
+                "x": 0,
+                "y": 6
+              }
+            ],
+            "fill": false,
+            "label": "Cluster B2B Professionnel (Cible Focale)",
+            "pointHitRadius": 12,
+            "pointHoverRadius": 6,
+            "pointRadius": 0,
+            "showLine": true,
+            "stepped": false,
+            "tension": 0
+          },
+          {
+            "backgroundColor": "#CBD5E1",
+            "borderColor": "#CBD5E1",
+            "borderDash": [],
+            "borderWidth": 2,
+            "data": [
+              {
+                "x": 32,
+                "y": 2.5
+              },
+              {
+                "x": 65,
+                "y": 2.5
+              },
+              {
+                "x": 65,
+                "y": 5.5
+              },
+              {
+                "x": 22,
+                "y": 5.5
+              }
+            ],
+            "fill": false,
+            "label": "Jonction Hiérarchique Principale",
+            "pointHitRadius": 12,
+            "pointHoverRadius": 6,
+            "pointRadius": 0,
+            "showLine": true,
+            "stepped": false,
+            "tension": 0
+          },
+          {
+            "backgroundColor": "#F0F4F8",
+            "borderColor": "#F0F4F8",
+            "borderDash": [
+              4,
+              4
+            ],
+            "borderWidth": 2,
+            "data": [
+              {
+                "x": 40,
+                "y": 0.5
+              },
+              {
+                "x": 40,
+                "y": 6.5
+              }
+            ],
+            "fill": false,
+            "label": "Seuil de Partition (K=2)",
+            "pointHitRadius": 12,
+            "pointHoverRadius": 6,
+            "pointRadius": 0,
+            "showLine": true,
+            "stepped": false,
+            "tension": 0
+          }
+        ]
+      },
+      "options": {
+        "animation": false,
+        "barPercentage": 0.9,
+        "categoryPercentage": 0.8,
+        "elements": {
+          "bar": {
+            "borderRadius": 4
+          },
+          "line": {
+            "borderWidth": 2,
+            "tension": 0
+          },
+          "point": {
+            "hitRadius": 10,
+            "hoverRadius": 6,
+            "radius": 4
+          }
+        },
+        "hover": {
+          "animationDuration": 100,
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "interaction": {
+          "axis": "xy",
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "layout": {
+          "padding": {
+            "bottom": 16,
+            "left": 16,
+            "right": 20,
+            "top": 20
+          }
+        },
+        "maintainAspectRatio": false,
+        "plugins": {
+          "legend": {
+            "align": "end",
+            "display": false,
+            "labels": {
+              "boxWidth": 8,
+              "color": "#F0F4F8",
+              "font": {
+                "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "usePointStyle": true
+            },
+            "position": "top"
+          },
+          "tooltip": {
+            "animation": false,
+            "backgroundColor": "#26303D",
+            "bodyColor": "#F0F4F8",
+            "bodyFont": {
+              "family": "'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+              "size": 12,
+              "weight": "400"
+            },
+            "borderColor": "#475569",
+            "borderWidth": 1,
+            "boxPadding": 6,
+            "callbacks": {
+              "label": "[Function:label]",
+              "title": "[Function:title]"
+            },
+            "cornerRadius": 6,
+            "enabled": true,
+            "padding": {
+              "bottom": 10,
+              "left": 14,
+              "right": 14,
+              "top": 10
+            },
+            "titleColor": "#F0F4F8",
+            "titleFont": {
+              "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            },
+            "usePointStyle": true
+          }
+        },
+        "responsive": true,
+        "scales": {
+          "x": {
+            "beginAtZero": true,
+            "border": {
+              "display": false
+            },
+            "grid": {
+              "color": "rgba(240, 244, 248, 0.08)",
+              "drawBorder": false,
+              "lineWidth": 1
+            },
+            "min": 0,
+            "ticks": {
+              "color": "#CBD5E1",
+              "font": {
+                "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "padding": 6
+            },
+            "title": {
+              "color": "#CBD5E1",
+              "display": true,
+              "font": {
+                "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11,
+                "weight": "500"
+              },
+              "text": "Distance de Dissimilarité (Indice de Ward / Hauteur)"
+            },
+            "type": "linear"
+          },
+          "y": {
+            "border": {
+              "display": false
+            },
+            "grid": {
+              "display": false,
+              "drawBorder": false
+            },
+            "max": 6.8,
+            "min": 0.2,
+            "ticks": {
+              "callback": "[Function:callback]",
+              "color": "#F0F4F8",
+              "font": {
+                "family": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11,
+                "weight": "500"
+              },
+              "padding": 8,
+              "stepSize": 1
+            },
+            "type": "linear"
+          }
+        },
+        "themeName": "obsidian-okabe-dark"
+      },
+      "plugins": [
+        {
+          "afterDatasetsDraw": "[Function:afterDatasetsDraw]",
+          "id": "dendroCutoffLabel"
+        }
+      ],
+      "type": "line"
+    },
+    "kind": "chart-config"
+  }
+}

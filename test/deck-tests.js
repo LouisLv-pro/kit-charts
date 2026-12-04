@@ -326,12 +326,40 @@ const gabaritsOnDisk = () => {
     return [];
   }
 };
-const SPEC_GABARITS = ['chiffre-cle', 'comparaison', 'conclusion', 'couverture', 'graphique', 'graphique-commentaire', 'intercalaire', 'resume', 'sommaire'];
-/** Les trois styles de la spec diaporama-styles.md § 1 et leur mode. */
-const STYLE_IDS = ['editorial', 'institutionnel', 'projection'];
-const STYLE_MODE = { editorial: 'clair', institutionnel: 'clair', projection: 'sombre' };
+const SPEC_GABARITS = [
+  'chiffre-cle',
+  'comparaison',
+  'conclusion',
+  'couverture',
+  'graphique',
+  'graphique-commentaire',
+  'intercalaire',
+  'kpi-graphique',
+  'rangee-kpi',
+  'resume',
+  'sommaire',
+  'tableau'
+];
+/** Les six styles de la spec diaporama-styles.md § 1 et leur mode. */
+const STYLE_IDS = ['editorial', 'institutionnel', 'lisible', 'observatoire', 'projection', 'suisse'];
+const STYLE_MODE = {
+  editorial: 'clair',
+  institutionnel: 'clair',
+  lisible: 'clair',
+  observatoire: 'sombre',
+  projection: 'sombre',
+  suisse: 'clair'
+};
 const STYLES_DIR = path.join(GABARITS_DIR, '_styles');
-const PROOF_GABARITS = ['graphique', 'graphique-commentaire', 'comparaison', 'chiffre-cle'];
+const PROOF_GABARITS = [
+  'graphique',
+  'graphique-commentaire',
+  'comparaison',
+  'chiffre-cle',
+  'rangee-kpi',
+  'kpi-graphique',
+  'tableau'
+];
 const COMPLET_EXPECTED =['couverture', 'resume', 'intercalaire', 'graphique', 'graphique-commentaire', 'intercalaire', 'comparaison', 'chiffre-cle', 'conclusion', 'intercalaire', 'graphique'];
 
 const completJson = runDeckSpawn(COMPLET_FILE, { json: true });
@@ -354,7 +382,7 @@ const completHtml = readHtml(completJson.out);
       DECK_MAX_CHARTS: 'ERROR', DECK_GABARIT_UNKNOWN: 'ERROR', DECK_GABARIT_MISMATCH: 'ERROR', DECK_COMPARISON_INCOMPATIBLE: 'ERROR',
       DECK_THEME_BRAND_MISMATCH: 'ERROR', DECK_CONCLUSION_LIMIT: 'ERROR', DECK_TITLE_TOO_LONG: null, DECK_COMMENT_TOO_LONG: null,
       DECK_ACTION_TOO_LONG: 'WARNING', DECK_KEY_LIMIT: 'WARNING', DECK_KEY_IN_APPENDIX: 'WARNING', DECK_NO_CONCLUSION: 'WARNING',
-      DECK_SECTION_EMPTY: 'WARNING', DECK_SECTION_TOO_LONG: 'WARNING', DECK_DENSE_STREAK: 'WARNING', DECK_SAME_MEASURE_SEQUENCE: 'WARNING',
+      DECK_SECTION_EMPTY: 'WARNING', DECK_SECTION_TOO_LONG: 'WARNING', DECK_DENSE_STREAK: 'WARNING', DECK_TEMPLATE_MONOTONY: 'WARNING', DECK_SAME_MEASURE_SEQUENCE: 'WARNING',
       DECK_MEASURE_INCONSISTENT: 'WARNING', BRAND_SCHEMA: 'ERROR', BRAND_CONTRAST: 'ERROR', BRAND_LOGO_MISSING: 'ERROR',
       BRAND_LOGO_FORMAT: 'ERROR', BRAND_LOGO_SMALL: 'WARNING', BRAND_SVG_UNSAFE: 'WARNING', BRAND_SEMANTIC_CLASH: 'WARNING',
       // Spec diaporama-styles.md § 2 et § 4.
@@ -406,6 +434,19 @@ const completHtml = readHtml(completJson.out);
     check(heavyOf('graphique', 'line-chart', data(4, 4)) === true, '4 séries : lourde');
     check(heavyOf('comparaison', 'bar-chart-vertical', data(3, 1)) === true, 'gabarit comparaison : lourde');
     check(heavyOf('graphique', 'kpi-standard', { value: 1 }) === false, 'carte KPI : pas lourde');
+    const multiSlide = (gabarit, templates, fds) => ({
+      gabarit,
+      structure: false,
+      templates,
+      families: templates.map(fam),
+      specs: templates.map((t, i) => ({ targetTemplateId: t, formattedData: fds[i] }))
+    });
+    check(VD.isHeavy(multiSlide('rangee-kpi', ['kpi-standard', 'kpi-standard', 'kpi-standard'], [{ value: 1 }, { value: 2 }, { value: 3 }]), registry) === false, 'gabarit rangee-kpi (3 KPI) : pas lourde');
+    check(VD.isHeavy(multiSlide('kpi-graphique', ['kpi-standard', 'bar-chart-vertical'], [{ value: 1 }, data(5, 1)]), registry) === false, 'gabarit kpi-graphique avec graphique léger : pas lourde');
+    check(VD.isHeavy(multiSlide('kpi-graphique', ['kpi-standard', 'bar-chart-horizontal'], [{ value: 1 }, data(8, 1)]), registry) === true, 'gabarit kpi-graphique avec >7 catégories : lourde');
+    check(VD.isHeavy(multiSlide('kpi-graphique', ['kpi-standard', 'line-chart'], [{ value: 1 }, data(4, 4)]), registry) === true, 'gabarit kpi-graphique avec >3 séries : lourde');
+    check(VD.isHeavy(multiSlide('kpi-graphique', ['kpi-standard', 'waterfall-chart'], [{ value: 1 }, data(4, 1)]), registry) === true, 'gabarit kpi-graphique avec famille 06 : lourde');
+    check(heavyOf('tableau', 'table-kpi-scorecard', { columns: [], rows: [] }) === true, 'gabarit tableau (famille 09) : lourde');
     const wrongFamily = registry.templates
       .filter(t => /^(0[6-9])-/.test(t.family) !== VD.isHeavy(slide('graphique', t.id, data(3, 1)), registry) && !/^00-/.test(t.family))
       .map(t => t.id);
@@ -727,6 +768,94 @@ const completHtml = readHtml(completJson.out);
     check(cardTitle === 'kpi-1', 'chiffre-cle sans measure : la carte est titrée par l\'id de l\'analyse (comme une légende par défaut)', JSON.stringify(cardTitle));
   });
 
+  // Mutation : rangee-kpi, kpi-graphique ou tableau mal auto-sélectionné, KPI non remis en slot 0
+  // quand inversé, tableau zoomé en scale(2) ou hauteur /2, rétrocompatibilité 2 KPI cassée, ou
+  // plafond DECK_MAX_CHARTS (>2 non-KPI / >4 KPI) contourné.
+  await section('§ Gabarits : rangee-kpi, kpi-graphique et tableau (auto-sélection, DOM, erreurs)', async () => {
+    const dir = freshDir('nouveaux-gabarits');
+    for (let i = 1; i <= 5; i++) {
+      fs.writeFileSync(
+        path.join(dir, `kpi-${i}.json`),
+        JSON.stringify({ title: `Indicateur ${i}`, value: 100 * i, unit: 'k€', delta: 4.5 * i, deltaLabel: 'vs M-1' })
+      );
+    }
+    fs.writeFileSync(path.join(dir, 'ventes.csv'), 'mois,ca\nJan,100\nFev,120\nMar,140\nAvr,160\n');
+    fs.writeFileSync(path.join(dir, 'ventes-2.csv'), 'mois,ca\nJan,90\nFev,110\nMar,130\nAvr,150\n');
+    const tblDefault = require(path.join(ROOT, 'template/09-tableaux-dataviz/table-kpi-scorecard/template.js')).DEFAULT_DATA;
+    fs.writeFileSync(path.join(dir, 'scorecard.json'), JSON.stringify(tblDefault));
+
+    const deck = {
+      title: 'Nouveaux gabarits',
+      data: dir,
+      sections: [
+        sec('Synthèse', [
+          { analyses: ['kpi-1', 'kpi-2', 'kpi-3'], title: 'Trois indicateurs progressent ensemble', polarity: 'HIGHER_IS_BETTER', comment: 'Trio équilibré.' },
+          { analyses: ['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4'], title: 'Quatre indicateurs clés tiennent leurs cibles', polarity: ['HIGHER_IS_BETTER', 'LOWER_IS_BETTER', 'HIGHER_IS_BETTER', 'HIGHER_IS_BETTER'] },
+          { analyses: ['kpi-1', 'kpi-2'], gabarit: 'rangee-kpi', title: 'Deux indicateurs en rangée explicite', polarity: 'HIGHER_IS_BETTER' },
+          { analyses: ['kpi-1', 'kpi-2'], title: 'Deux indicateurs en comparaison par défaut', polarity: 'HIGHER_IS_BETTER' },
+          { analyses: ['kpi-1', 'ventes'], title: 'Le chiffre clé ouvre la tendance des ventes', polarity: 'HIGHER_IS_BETTER', comment: 'Ancrage puis détail.' }
+        ]),
+        sec('Détail', [
+          { analyses: ['ventes', 'kpi-1'], title: 'Ordre inversé remis en KPI puis graphique', polarity: ['HIGHER_IS_BETTER', 'LOWER_IS_BETTER'], captions: ['Ventes', 'Indicateur'] },
+          { analysis: 'scorecard', title: 'Le tableau de bord consolide les cibles', polarity: 'HIGHER_IS_BETTER', template: 'table-kpi-scorecard', comment: 'Lecture par lignes.' }
+        ])
+      ],
+      conclusion: ['Poursuivre le déploiement']
+    };
+    const run = await runDeck(writeDeck(deck, 'nouveaux-gab'), { json: true });
+    check(run.r.code === 0, 'deck couvrant rangee-kpi, kpi-graphique et tableau compile (exit 0)', clip(run.r.out, 300));
+    if (run.r.code === 0) {
+      const res = readResolu(run.out);
+      const html = readHtml(run.out);
+      const secs = slideSections(html);
+      const byTitle = t => (res && res.slides ? res.slides.find(s => s.title === t) : null);
+      const secOf = n => secs.find(s => s.n === n);
+
+      const s3 = byTitle('Trois indicateurs progressent ensemble');
+      const s4 = byTitle('Quatre indicateurs clés tiennent leurs cibles');
+      const s2r = byTitle('Deux indicateurs en rangée explicite');
+      const s2c = byTitle('Deux indicateurs en comparaison par défaut');
+      const skg = byTitle('Le chiffre clé ouvre la tendance des ventes');
+      const srev = byTitle('Ordre inversé remis en KPI puis graphique');
+      const stab = byTitle('Le tableau de bord consolide les cibles');
+
+      check(!!s3 && s3.gabarit === 'rangee-kpi' && s3.templates.length === 3, '3 analyses KPI : auto-sélection en rangee-kpi', s3 && s3.gabarit);
+      check(!!s4 && s4.gabarit === 'rangee-kpi' && s4.templates.length === 4, '4 analyses KPI : auto-sélection en rangee-kpi', s4 && s4.gabarit);
+      check(!!s2r && s2r.gabarit === 'rangee-kpi' && !!s2c && s2c.gabarit === 'comparaison', '2 analyses KPI : comparaison par défaut (rétrocompatible), rangee-kpi si imposé', `${s2c && s2c.gabarit} / ${s2r && s2r.gabarit}`);
+      check(!!skg && skg.gabarit === 'kpi-graphique' && same(skg.analyses, ['kpi-1', 'ventes']), 'KPI + graphique : auto-sélection en kpi-graphique', skg && `${skg.gabarit} ${JSON.stringify(skg.analyses)}`);
+      check(!!srev && srev.gabarit === 'kpi-graphique' && same(srev.analyses, ['kpi-1', 'ventes']) && srev.templates[0] === 'kpi-standard', 'graphique + KPI inversé : réordonné en slot 0 KPI et slot 1 graphique', srev && `${srev.gabarit} ${JSON.stringify(srev.analyses)} ${JSON.stringify(srev.templates)}`);
+      check(!!stab && stab.gabarit === 'tableau', 'analyse famille 09 : auto-sélection en tableau', stab && stab.gabarit);
+      check(!!stab && stab.specs[0].layout.height >= 400, 'tableau : hauteur native (zone.h, non divisée par 2)', stab && String(stab.specs[0].layout.height));
+
+      const html3 = secOf(s3.n);
+      const html4 = secOf(s4.n);
+      const htmlKg = secOf(skg.n);
+      const htmlTab = secOf(stab.n);
+      check(!!html3 && html3.inner.includes('kc-slide-chart--kpi-row') && html3.inner.includes('data-kc-kpi-count="3"') && (html3.inner.match(/kc-kpi-slot/g) || []).length === 3 && html3.inner.includes('kc-panel'), 'rangee-kpi (3) : conteneur grille, data-kc-kpi-count="3", 3 slots et .kc-panel');
+      check(!!html4 && html4.inner.includes('data-kc-kpi-count="4"') && (html4.inner.match(/kc-kpi-slot/g) || []).length === 4, 'rangee-kpi (4) : data-kc-kpi-count="4" et 4 slots');
+      check(!!htmlKg && htmlKg.inner.includes('kc-slide-chart--1 kc-kpi-hero') && htmlKg.inner.includes('kc-slide-chart--2') && htmlKg.inner.includes('kc-panel'), 'kpi-graphique : slots .kc-kpi-hero + .kc-slide-chart--2 et .kc-panel');
+      check(!!htmlTab && htmlTab.inner.includes('kc-slide-chart--native') && !htmlTab.inner.includes('kc-chart-zoom') && htmlTab.inner.includes('kc-panel'), 'tableau : rendu natif .kc-slide-chart--native sans .kc-chart-zoom et avec .kc-panel');
+    }
+
+    // Rejets bloquants : >4 KPI, 2 KPI + 1 graphique, gabarits incompatibles.
+    /** @type {Array<[string, any, string]>} */
+    const rejects = [
+      ['5 cartes KPI (>4)', { analyses: ['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4', 'kpi-5'], title: 'Cinq indicateurs', polarity: 'HIGHER_IS_BETTER' }, 'DECK_MAX_CHARTS'],
+      ['2 KPI + 1 graphique (3 analyses non KPI)', { analyses: ['kpi-1', 'kpi-2', 'ventes'], title: 'Mix interdit à trois', polarity: 'HIGHER_IS_BETTER' }, 'DECK_MAX_CHARTS'],
+      ['KPI + graphique avec gabarit comparaison imposé', { analyses: ['kpi-1', 'ventes'], gabarit: 'comparaison', title: 'Comparaison hétérogène', polarity: 'HIGHER_IS_BETTER' }, 'DECK_COMPARISON_INCOMPATIBLE'],
+      ['2 graphiques avec gabarit kpi-graphique imposé', { analyses: ['ventes', 'ventes-2'], gabarit: 'kpi-graphique', title: 'Sans KPI', polarity: 'HIGHER_IS_BETTER' }, 'DECK_GABARIT_MISMATCH'],
+      ['3 KPI avec gabarit comparaison imposé', { analyses: ['kpi-1', 'kpi-2', 'kpi-3'], gabarit: 'comparaison', title: 'Trois KPI en comparaison', polarity: 'HIGHER_IS_BETTER' }, 'DECK_GABARIT_MISMATCH'],
+      ['1 KPI avec gabarit rangee-kpi imposé', { analysis: 'kpi-1', gabarit: 'rangee-kpi', title: 'Un seul KPI en rangée', polarity: 'HIGHER_IS_BETTER' }, 'DECK_GABARIT_MISMATCH']
+    ];
+    const badRejects = [];
+    for (const [label, slide, wantRule] of rejects) {
+      const r = await runDeck(writeDeck({ title: 'Rejet', data: dir, sections: [sec('Test', [slide])], conclusion: ['Agir'] }, 'rejet'));
+      const found = issues(r.r.out).filter(i => i.severity === 'erreur').map(i => i.ruleId);
+      if (r.r.code !== 1 || !found.includes(wantRule)) badRejects.push(`${label} : exit ${r.r.code}, erreurs ${found.join(',') || 'aucune'} (attendu ${wantRule})`);
+    }
+    check(!badRejects.length, `${rejects.length} cas de rejet (DECK_MAX_CHARTS, DECK_COMPARISON_INCOMPATIBLE, DECK_GABARIT_MISMATCH)`, named(badRejects));
+  });
+
   // Mutation : un gabarit, le CSS commun ou le moteur écrit une variable du thème (--kc-*) ou des
   // graphiques (--chart-*), que les graphiques hériteraient sans alerte (spec § 7).
   await section('§ Gabarits : aucune variable --kc-* ou --chart-* écrite', () => {
@@ -1001,33 +1130,47 @@ const completHtml = readHtml(completJson.out);
     // Comparaison de templates.
     const cmpErr = o => withSlide(Object.assign({ lists: [], deux: true }, err, o));
     add('DECK_COMPARISON_INCOMPATIBLE', 'violation', 'deux ponts (famille 06)', mk([sec('Ventes', [pair('pont-1', 'pont-2', { template: 'waterfall-chart' })])]), cmpErr({ lists: ['waterfall-chart'] }));
-    add('DECK_COMPARISON_INCOMPATIBLE', 'violation', 'une carte KPI et des barres', mk([sec('Ventes', [pair('kpi-1', 'legere-1', { template: ['kpi-standard', 'bar-chart-vertical'] })])]), cmpErr({ lists: ['kpi-standard'] }));
+    add('DECK_COMPARISON_INCOMPATIBLE', 'violation', 'deux graphiques de formes différentes (barres et courbe)', mk([sec('Ventes', [pair('legere-1', 'courbe-1', { template: ['bar-chart-vertical', 'line-chart'] })])]), cmpErr({ lists: ['bar-chart-vertical'] }));
+    add('DECK_COMPARISON_INCOMPATIBLE', 'violation', 'une carte KPI et des barres forcées en comparaison', mk([sec('Ventes', [pair('kpi-1', 'legere-1', { gabarit: 'comparaison', template: ['kpi-standard', 'bar-chart-vertical'] })])]), cmpErr({ lists: ['kpi-standard'] }));
     add('DECK_COMPARISON_INCOMPATIBLE', 'violation', 'seconde analyse illisible avec le template de la première', mk([sec('Ventes', [pair('legere-1', 'texte-seul', { template: 'bar-chart-vertical' })])]), cmpErr());
     add('DECK_COMPARISON_INCOMPATIBLE', 'respect', 'deux barres', mk([sec('Ventes', [pair('legere-1', 'legere-2')])]));
     add('DECK_COMPARISON_INCOMPATIBLE', 'respect', 'deux cartes KPI', mk([sec('Ventes', [pair('kpi-1', 'kpi-2', { template: 'kpi-standard' })])]));
+    add('DECK_COMPARISON_INCOMPATIBLE', 'respect', 'une carte KPI et des barres (auto-routées en kpi-graphique)', mk([sec('Ventes', [pair('kpi-1', 'legere-1', { template: ['kpi-standard', 'bar-chart-vertical'] })])]));
 
     // Thème et marque.
     const brandDark = path.join(FIX, 'marques/sombre/marque.json');
     const brandLight = path.join(FIX, 'marques/claire/marque.json');
     add('DECK_THEME_BRAND_MISMATCH', 'violation', 'marque sombre et thème colorbrewer-accessible', mk(two([light(1)], [light(2)]), { brand: brandDark, theme: 'colorbrewer-accessible' }), err);
+    add('DECK_THEME_BRAND_MISMATCH', 'violation', 'marque sombre et thème editorial-warm-paper', mk(two([light(1)], [light(2)]), { brand: brandDark, theme: 'editorial-warm-paper' }), err);
     add('DECK_THEME_BRAND_MISMATCH', 'violation', 'marque claire et thème nord-cognitive-dark', mk(two([light(1)], [light(2)]), { brand: brandLight, theme: 'nord-cognitive-dark' }), err);
+    add('DECK_THEME_BRAND_MISMATCH', 'violation', 'marque claire et thème obsidian-okabe-dark', mk(two([light(1)], [light(2)]), { brand: brandLight, theme: 'obsidian-okabe-dark' }), err);
     add('DECK_THEME_BRAND_MISMATCH', 'respect', 'marque sombre sans theme', mk(two([light(1)], [light(2)]), { brand: brandDark }));
+    add('DECK_THEME_BRAND_MISMATCH', 'respect', 'marque sombre avec obsidian-okabe-dark', mk(two([light(1)], [light(2)]), { brand: brandDark, theme: 'obsidian-okabe-dark' }));
+    add('DECK_THEME_BRAND_MISMATCH', 'respect', 'marque claire avec editorial-warm-paper', mk(two([light(1)], [light(2)]), { brand: brandLight, theme: 'editorial-warm-paper' }));
     add('DECK_THEME_BRAND_MISMATCH', 'respect', 'marque claire sans theme', mk(two([light(1)], [light(2)]), { brand: brandLight }));
     add('DECK_THEME_BRAND_MISMATCH', 'respect', 'sans marque avec nord-cognitive-dark', mk(two([light(1)], [light(2)]), { theme: 'nord-cognitive-dark' }));
+    add('DECK_THEME_BRAND_MISMATCH', 'respect', 'sans marque avec obsidian-okabe-dark', mk(two([light(1)], [light(2)]), { theme: 'obsidian-okabe-dark' }));
 
     // Style (spec diaporama-styles § 2). Mutation : style jamais comparé à la liste, mode du style
     // ignoré, ou message sans les styles du bon mode.
+    const LIGHT_STYLES = STYLE_IDS.filter(id => STYLE_MODE[id] === 'clair');
+    const DARK_STYLES = STYLE_IDS.filter(id => STYLE_MODE[id] === 'sombre');
     const styled = over => mk(two([light(1)], [light(2)]), over);
     add('DECK_STYLE_UNKNOWN', 'violation', 'style inconnu, les styles sont listés', styled({ style: 'neon' }), Object.assign({ lists: STYLE_IDS, path: 'style' }, err));
     add('DECK_STYLE_UNKNOWN', 'violation', 'style en chemin (jamais lu comme fichier)', styled({ style: '../../etc/passwd' }), Object.assign({ lists: STYLE_IDS }, err));
     add('DECK_STYLE_UNKNOWN', 'violation', 'style inconnu et données absentes : le style est comparé avant toute lecture de fichier', styled({ style: 'neon', data: path.join(tmp, 'nexiste-pas') }), Object.assign({ lists: STYLE_IDS }, err));
-    STYLE_IDS.forEach(id => add('DECK_STYLE_UNKNOWN', 'respect', `style ${id}`, styled({ style: id, theme: id === 'projection' ? 'nord-cognitive-dark' : undefined })));
+    STYLE_IDS.forEach(id => add('DECK_STYLE_UNKNOWN', 'respect', `style ${id}`, styled({ style: id, theme: STYLE_MODE[id] === 'sombre' ? 'nord-cognitive-dark' : undefined })));
     add('DECK_STYLE_UNKNOWN', 'respect', 'style absent', baseDeck());
     add('DECK_UNKNOWN_FIELD', 'respect', 'style est un champ connu du diaporama', styled({ style: 'editorial' }));
-    add('DECK_STYLE_THEME_MISMATCH', 'violation', 'projection (sombre) avec le thème clair colorbrewer-accessible', styled({ style: 'projection', theme: 'colorbrewer-accessible' }), Object.assign({ lists: ['editorial', 'institutionnel'], text: [/thème/i] }, err));
-    add('DECK_STYLE_THEME_MISMATCH', 'violation', 'editorial (clair) avec le thème sombre nord-cognitive-dark', styled({ style: 'editorial', theme: 'nord-cognitive-dark' }), Object.assign({ lists: ['projection'], text: [/thème/i] }, err));
-    add('DECK_STYLE_THEME_MISMATCH', 'violation', 'institutionnel (clair) avec le thème sombre nord-cognitive-dark', styled({ style: 'institutionnel', theme: 'nord-cognitive-dark' }), Object.assign({ lists: ['projection'] }, err));
-    add('DECK_STYLE_THEME_MISMATCH', 'violation', 'projection avec une marque claire (thème clair par défaut)', styled({ style: 'projection', brand: brandLight }), Object.assign({ lists: ['editorial', 'institutionnel'] }, err));
+    add('DECK_STYLE_THEME_MISMATCH', 'violation', 'projection (sombre) avec le thème clair colorbrewer-accessible', styled({ style: 'projection', theme: 'colorbrewer-accessible' }), Object.assign({ lists: LIGHT_STYLES, text: [/thème/i] }, err));
+    add('DECK_STYLE_THEME_MISMATCH', 'violation', 'observatoire (sombre) avec le thème clair editorial-warm-paper', styled({ style: 'observatoire', theme: 'editorial-warm-paper' }), Object.assign({ lists: LIGHT_STYLES, text: [/thème/i] }, err));
+    add('DECK_STYLE_THEME_MISMATCH', 'violation', 'editorial (clair) avec le thème sombre nord-cognitive-dark', styled({ style: 'editorial', theme: 'nord-cognitive-dark' }), Object.assign({ lists: DARK_STYLES, text: [/thème/i] }, err));
+    add('DECK_STYLE_THEME_MISMATCH', 'violation', 'suisse (clair) avec le thème sombre obsidian-okabe-dark', styled({ style: 'suisse', theme: 'obsidian-okabe-dark' }), Object.assign({ lists: DARK_STYLES, text: [/thème/i] }, err));
+    add('DECK_STYLE_THEME_MISMATCH', 'violation', 'institutionnel (clair) avec le thème sombre nord-cognitive-dark', styled({ style: 'institutionnel', theme: 'nord-cognitive-dark' }), Object.assign({ lists: DARK_STYLES }, err));
+    add('DECK_STYLE_THEME_MISMATCH', 'violation', 'projection avec une marque claire (thème clair par défaut)', styled({ style: 'projection', brand: brandLight }), Object.assign({ lists: LIGHT_STYLES }, err));
+    add('DECK_STYLE_THEME_MISMATCH', 'respect', 'observatoire avec obsidian-okabe-dark', styled({ style: 'observatoire', theme: 'obsidian-okabe-dark' }));
+    add('DECK_STYLE_THEME_MISMATCH', 'respect', 'suisse avec editorial-warm-paper', styled({ style: 'suisse', theme: 'editorial-warm-paper' }));
+    add('DECK_STYLE_THEME_MISMATCH', 'respect', 'lisible avec editorial-warm-paper', styled({ style: 'lisible', theme: 'editorial-warm-paper' }));
     add('DECK_STYLE_THEME_MISMATCH', 'violation', 'editorial avec une marque sombre (thème sombre par défaut)', styled({ style: 'editorial', brand: brandDark }), Object.assign({ lists: ['projection'] }, err));
     add('DECK_STYLE_THEME_MISMATCH', 'respect', 'projection avec nord-cognitive-dark', styled({ style: 'projection', theme: 'nord-cognitive-dark' }));
     add('DECK_STYLE_THEME_MISMATCH', 'respect', 'projection sans theme ni marque (le thème sombre est choisi)', styled({ style: 'projection' }));
@@ -1080,6 +1223,13 @@ const completHtml = readHtml(completJson.out);
     add('DECK_DENSE_STREAK', 'respect', 'trois lourdes coupées par un intercalaire', mk(two([heavy(1), heavy(2)], [heavy(3), light(1)])));
     add('DECK_DENSE_STREAK', 'respect', 'deux lourdes, une légère, une lourde', mk([sec('Ventes', [heavy(1), heavy(2), light(1), heavy(3)])]));
     add('DECK_DENSE_STREAK', 'respect', 'deux lourdes, une carte KPI, une lourde', mk([sec('Ventes', [heavy(1), heavy(2), kpi(1), heavy(3)])]));
+
+    // Monotonie de template (hors même measure).
+    add('DECK_TEMPLATE_MONOTONY', 'violation', 'trois diapositives voisines de même template', mk([sec('Ventes', [light(1), light(2), light(3)])]), withSlide({ text: [/bar-chart-vertical/, /intent/i] }));
+    add('DECK_TEMPLATE_MONOTONY', 'violation', 'même template sur 4 preuves sur 6 (>=50 %) malgré intercalaires', mk(two([light(1), light(2), kpi(1)], [light(3), light(4), kpi(2)])), { slide: false, text: [/bar-chart-vertical/, /67 %/] });
+    add('DECK_TEMPLATE_MONOTONY', 'respect', 'deux preuves identiques puis un autre template', mk([sec('Ventes', [light(1), light(2), kpi(1), heavy(1)])]));
+    add('DECK_TEMPLATE_MONOTONY', 'respect', 'trois preuves voisines partageant la même measure explicite', mk([sec('Ventes', [light(1, { measure: 'CA' }), light(2, { measure: 'CA' }), light(3, { measure: 'CA' })])]));
+    add('DECK_TEMPLATE_MONOTONY', 'respect', 'trois preuves identiques coupées par un intercalaire (<50 %)', mk(two([light(1), light(2), kpi(1), heavy(1)], [light(3), kpi(2), heavy(2)])));
 
     // Mesures.
     const meas = (a, b) => mk([sec('Ventes', [light(1, a), light(2, b)])]);
@@ -1479,7 +1629,7 @@ const completHtml = readHtml(completJson.out);
     const missingFields = fields.filter(f => !has(f));
     check(fields.length > 0 && !missingFields.length, `describe-deck cite chaque champ de DECK_FIELDS et SLIDE_FIELDS (${fields.length})`, named(missingFields) || 'validate-deck.js absent');
     const disk = gabaritsOnDisk();
-    check(same(disk, SPEC_GABARITS), 'gabarits/*/gabarit.json : les 9 gabarits de la phase 1', `sur disque : ${disk.join(', ') || 'aucun'}`);
+    check(same(disk, SPEC_GABARITS), `gabarits/*/gabarit.json : les ${SPEC_GABARITS.length} gabarits`, `sur disque : ${disk.join(', ') || 'aucun'}`);
     const missingGab = disk.filter(g => !has(g));
     check(disk.length > 0 && !missingGab.length, 'describe-deck cite chaque gabarit de gabarits/*/gabarit.json', named(missingGab) || 'aucun gabarit sur disque');
     const limLine = lines.find(l => /^Limites : /.test(l)) || '';
@@ -1598,7 +1748,12 @@ const completHtml = readHtml(completJson.out);
       ['deck projection sans marque ni theme : le thème sombre est choisi', { style: 'projection' }, 'projection', 'nord-cognitive-dark'],
       ['marque claire de style institutionnel, deck sans style : la marque gagne sur le défaut', { brand: marqueInstitutionnel }, 'institutionnel', 'colorbrewer-accessible'],
       ['marque institutionnel, deck editorial : le deck gagne', { brand: marqueInstitutionnel, style: 'editorial' }, 'editorial', 'colorbrewer-accessible'],
-      ['marque editorial, deck institutionnel : le deck gagne', { brand: marqueEditorial, style: 'institutionnel' }, 'institutionnel', 'colorbrewer-accessible']
+      ['marque editorial, deck institutionnel : le deck gagne', { brand: marqueEditorial, style: 'institutionnel' }, 'institutionnel', 'colorbrewer-accessible'],
+      ['deck suisse avec editorial-warm-paper', { style: 'suisse', theme: 'editorial-warm-paper' }, 'suisse', 'editorial-warm-paper'],
+      ['deck lisible avec editorial-warm-paper', { style: 'lisible', theme: 'editorial-warm-paper' }, 'lisible', 'editorial-warm-paper'],
+      ['deck observatoire avec obsidian-okabe-dark', { style: 'observatoire', theme: 'obsidian-okabe-dark' }, 'observatoire', 'obsidian-okabe-dark'],
+      ['deck observatoire sans marque ni theme : thème sombre par défaut', { style: 'observatoire' }, 'observatoire', 'nord-cognitive-dark'],
+      ['marque sombre avec observatoire et obsidian-okabe-dark', { brand: brandSombre, style: 'observatoire', theme: 'obsidian-okabe-dark' }, 'observatoire', 'obsidian-okabe-dark']
     ];
     const bad = { code: [], json: [], resolu: [], line: [], attr: [], theme: [] };
     for (const [name, over, style, theme] of combos) {
@@ -1628,10 +1783,11 @@ const completHtml = readHtml(completJson.out);
   await section('§ Styles : messages des règles de style (deck et brand check)', async () => {
     const unknown = await runDeck(completWith({ style: 'neon' }, 'style-inconnu'));
     const rule = issues(unknown.r.out).find(i => i.ruleId === 'DECK_STYLE_UNKNOWN');
-    check(unknown.r.code === 1 && !!rule && STYLE_IDS.every(id => rule.line.includes(id)), 'DECK_STYLE_UNKNOWN : exit 1, message qui liste les trois styles', clip(unknown.r.out, 240));
+    check(unknown.r.code === 1 && !!rule && STYLE_IDS.every(id => rule.line.includes(id)), `DECK_STYLE_UNKNOWN : exit 1, message qui liste les ${STYLE_IDS.length} styles`, clip(unknown.r.out, 240));
     const mism = await runDeck(completWith({ style: 'projection', theme: 'colorbrewer-accessible' }, 'style-mode'));
     const m = issues(mism.r.out).find(i => i.ruleId === 'DECK_STYLE_THEME_MISMATCH');
-    check(mism.r.code === 1 && !!m && /editorial/.test(m.line) && /institutionnel/.test(m.line) && /colorbrewer-accessible/.test(m.line), 'DECK_STYLE_THEME_MISMATCH : cite les styles clairs et le thème en cause', clip(mism.r.out, 300));
+    const lightIds = STYLE_IDS.filter(id => STYLE_MODE[id] === 'clair');
+    check(mism.r.code === 1 && !!m && lightIds.every(id => m.line.includes(id)) && /colorbrewer-accessible/.test(m.line), 'DECK_STYLE_THEME_MISMATCH : cite les styles clairs et le thème en cause', clip(mism.r.out, 300));
     const badBrand = brandCopy('claire', { style: 'projection' });
     const viaDeck = await runDeck(completWith({ brand: badBrand }, 'marque-style'));
     check(viaDeck.r.code === 1 && issues(viaDeck.r.out).some(i => i.ruleId === 'BRAND_STYLE'), 'deck avec une marque claire de style projection : exit 1, BRAND_STYLE cité', clip(viaDeck.r.out, 240));
@@ -1649,8 +1805,15 @@ const completHtml = readHtml(completJson.out);
   // en moins, une couleur écrite en dur dans style.css, chartZones qui subsiste, POLICES.md absent.
   await section('§ Styles : catalogue (style.json complet, polices WOFF2 de 300 ko au plus, aucune couleur en dur)', () => {
     const onDisk = fs.existsSync(STYLES_DIR) ? fs.readdirSync(STYLES_DIR, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort() : [];
-    check(same(onDisk, [...STYLE_IDS].sort()), 'gabarits/_styles/ contient exactement un dossier par style : editorial, institutionnel, projection', `sur disque : ${onDisk.join(', ') || 'aucun'}`);
-    const DEFAULT_FONTS = { editorial: ['Newsreader', 'IBM Plex Sans'], institutionnel: ['Hanken Grotesk', 'Hanken Grotesk'], projection: ['Barlow Semi Condensed', 'Barlow'] };
+    check(same(onDisk, [...STYLE_IDS].sort()), `gabarits/_styles/ contient exactement un dossier par style : ${STYLE_IDS.join(', ')}`, `sur disque : ${onDisk.join(', ') || 'aucun'}`);
+    const DEFAULT_FONTS = {
+      editorial: ['Newsreader', 'IBM Plex Sans'],
+      institutionnel: ['Hanken Grotesk', 'Hanken Grotesk'],
+      lisible: ['Atkinson Hyperlegible Next', 'Atkinson Hyperlegible Next'],
+      observatoire: ['Space Grotesk', 'Inter'],
+      projection: ['Barlow Semi Condensed', 'Barlow'],
+      suisse: ['Instrument Sans', 'IBM Plex Sans']
+    };
     const charts = {};
     PROOF_GABARITS.forEach(g => {
       const j = readJson(path.join(GABARITS_DIR, g, 'gabarit.json'));
@@ -1671,6 +1834,7 @@ const completHtml = readHtml(completJson.out);
         if (!str(s.usage)) bad.json.push(`${id} : usage absent`);
         if (s.mode !== STYLE_MODE[id]) bad.json.push(`${id} : mode = ${JSON.stringify(s.mode)} au lieu de ${STYLE_MODE[id]}`);
         if (s.solid !== undefined && !(s.solid === 'accent' || /^#[0-9A-Fa-f]{6}$/.test(String(s.solid)))) bad.json.push(`${id} : solid = ${JSON.stringify(s.solid)}`);
+        if (id === 'lisible' && s.minContrast !== 7) bad.json.push(`lisible : minContrast = ${JSON.stringify(s.minContrast)} au lieu de 7`);
         const f = s.fonts || {};
         ['heading', 'body'].forEach((role, i) => {
           if (!f[role] || !str(f[role].family) || !str(f[role].fallback)) bad.json.push(`${id} : fonts.${role} sans family ou fallback`);
@@ -1695,8 +1859,9 @@ const completHtml = readHtml(completJson.out);
         const zones = s.zones || {};
         PROOF_GABARITS.forEach(g => {
           const z = zones[g];
+          const expectedZones = Array.isArray(charts[g]) ? 1 : charts[g];
           if (!Array.isArray(z) || z.length === 0) return bad.zones.push(`${id} : zones.${g} absentes`);
-          if (z.length !== charts[g]) bad.zones.push(`${id} : zones.${g} compte ${z.length} zone(s), gabarit.json.charts = ${charts[g]}`);
+          if (z.length !== expectedZones) bad.zones.push(`${id} : zones.${g} compte ${z.length} zone(s), attendu ${expectedZones}`);
           z.forEach((r, i) => {
             const ok = r && ['x', 'y', 'w', 'h'].every(k => Number.isFinite(r[k])) && r.w > 0 && r.h > 0 && r.x >= 0 && r.y >= 0 && r.x + r.w <= 1920 && r.y + r.h <= 1080;
             if (!ok) bad.zones.push(`${id} : zones.${g}[${i}] = ${JSON.stringify(r)} (x, y, w, h dans 1920×1080)`);
@@ -1711,9 +1876,9 @@ const completHtml = readHtml(completJson.out);
         if (hard.length) bad.css.push(`${id} : ${[...new Set(hard)].join(' ')}`);
       }
     });
-    check(!bad.json.length, 'style.json de chaque style : id, name, usage, mode, solid, polices par défaut de la spec', named(bad.json));
+    check(!bad.json.length, 'style.json de chaque style : id, name, usage, mode, solid, minContrast, polices par défaut de la spec', named(bad.json));
     check(!bad.fonts.length, 'polices de chaque style : fichiers présents, WOFF2 (signature wOF2), 300 ko au plus par style', named(bad.fonts));
-    check(!bad.zones.length, 'zones de chaque style : les 4 gabarits de preuve, autant de zones que gabarit.json.charts, x y w h dans 1920×1080', named(bad.zones));
+    check(!bad.zones.length, `zones de chaque style : les ${PROOF_GABARITS.length} gabarits de preuve, nombre de zones cohérent, x y w h dans 1920×1080`, named(bad.zones));
     check(!bad.css.length, 'style.css de chaque style : aucune couleur en dur (ni #hex, ni rgb(, ni hsl( hors commentaires)', named(bad.css));
     const withZones = gabaritsOnDisk().filter(g => 'chartZones' in (readJson(path.join(GABARITS_DIR, g, 'gabarit.json')) || {}));
     check(gabaritsOnDisk().length === SPEC_GABARITS.length && !withZones.length, 'chartZones disparaît de chaque gabarit.json (les zones viennent des styles)', named(withZones));
@@ -1724,17 +1889,31 @@ const completHtml = readHtml(completJson.out);
   });
 
   // Mutation : les polices du style ne sont pas intégrées en base64 (ou sont demandées à Google), la
-  // pile ne met pas la police de la marque devant celle du style, une variable --ds-* se trompe de source.
-  await section('§ Styles : page (@font-face intégrées, pile de polices, variables --ds-*)', async () => {
-    /** @type {any[][]} style, marque */
-    const variants = [['editorial', 'claire'], ['editorial', null], ['institutionnel', 'claire'], ['institutionnel', null], ['projection', 'sombre'], ['projection', null]];
-    const bad = { run: [], faces: [], weight: [], stack: [], vars: [] };
+  // pile ne met pas la police de la marque devant celle du style, une variable --ds-* se trompe de source,
+  // ou minContrast: 7 sur lisible n'atteint pas WCAG AAA 7:1.
+  await section('§ Styles : page (@font-face intégrées, pile de polices, variables --ds-*, AAA lisible)', async () => {
+    /** @type {any[][]} style, marque, thème optionnel */
+    const variants = [
+      ['editorial', 'claire', undefined],
+      ['editorial', null, undefined],
+      ['institutionnel', 'claire', undefined],
+      ['institutionnel', null, undefined],
+      ['suisse', 'claire', 'editorial-warm-paper'],
+      ['suisse', null, 'editorial-warm-paper'],
+      ['lisible', 'claire', 'editorial-warm-paper'],
+      ['lisible', null, undefined],
+      ['observatoire', 'sombre', 'obsidian-okabe-dark'],
+      ['observatoire', null, 'obsidian-okabe-dark'],
+      ['projection', 'sombre', undefined],
+      ['projection', null, undefined]
+    ];
+    const bad = { run: [], faces: [], weight: [], stack: [], vars: [], aaa: [] };
     const fix = (c, bg) => (getContrastRatio(c, bg) >= 4.5 ? c : BRAND && BRAND.suggestContrastVariant ? BRAND.suggestContrastVariant(c, bg) : '#??????');
     /** @type {Array<[string, string, any]>} */
     const pages = [];
-    for (const [id, kind] of variants) {
-      const name = `${id} ${kind ? 'avec marque ' + kind : 'sans marque'}`;
-      const run = await runDeck(completWith({ style: id, brand: kind ? path.join(FIX, 'marques', kind, 'marque.json') : undefined }, 'page-style'), { args: ['--offline'] });
+    for (const [id, kind, theme] of variants) {
+      const name = `${id} ${kind ? 'avec marque ' + kind : 'sans marque'}${theme ? ` (${theme})` : ''}`;
+      const run = await runDeck(completWith({ style: id, theme, brand: kind ? path.join(FIX, 'marques', kind, 'marque.json') : undefined }, 'page-style'), { args: ['--offline'] });
       if (run.r.code !== 0) { bad.run.push(`${name} : exit ${run.r.code} ${clip(run.r.out, 100)}`); continue; }
       pages.push([name, readHtml(run.out), { id, kind, resolu: readResolu(run.out) }]);
     }
@@ -1784,15 +1963,37 @@ const completHtml = readHtml(completJson.out);
       const accent = brand ? C.accent || C.primary : theme.emphasis.focal;
       const title = brand ? (getContrastRatio(C.primary, theme.bg) >= 4.5 ? C.primary : C.text) : theme.textPrimary;
       const solid = brand ? C.primary : s.solid === 'accent' ? accent : s.solid;
-      const want = { paper, ink, title, accent, 'accent-text': fix(brand ? C.primary : accent, paper) };
-      if (solid) {
-        want.solid = solid;
-        want['on-solid'] = getContrastRatio('#FFFFFF', solid) >= 4.5 ? '#FFFFFF' : '#000000';
+      const minC = typeof s.minContrast === 'number' ? s.minContrast : 4.5;
+      const panelHex = (dsValues(html, 'panel')[0] || '').toUpperCase();
+      if (minC > 4.5) {
+        // Style WCAG AAA (lisible, minContrast: 7) : chaque couleur de texte calculée atteint >= 7:1.
+        /** @type {Array<[string, string]>} */
+        const pairs = [
+          ['ink', paper],
+          ['ink-soft', paper],
+          ['accent-text', paper],
+          ['title', theme.bg],
+          ['proof-muted', theme.bg],
+          ['panel-ink', panelHex],
+          ['panel-muted', panelHex],
+          ['panel-title', panelHex]
+        ];
+        pairs.forEach(([k, bg]) => {
+          const val = (dsValues(html, k)[0] || '').toUpperCase();
+          const ratio = val && bg ? getContrastRatio(val, bg) : 0;
+          if (ratio < minC) bad.aaa.push(`${name} : --ds-${k} (${val}) sur ${bg} = ${ratio.toFixed(2)}:1 (< ${minC}:1)`);
+        });
+      } else {
+        const want = { paper, ink, title, accent, 'accent-text': fix(brand ? C.primary : accent, paper) };
+        if (solid) {
+          want.solid = solid;
+          want['on-solid'] = getContrastRatio('#FFFFFF', solid) >= 4.5 ? '#FFFFFF' : '#000000';
+        }
+        Object.entries(want).forEach(([k, w]) => {
+          const got = [...new Set(dsValues(html, k).map(hexUp))];
+          if (!(got.length === 1 && got[0] === hexUp(w))) bad.vars.push(`${name} : --ds-${k} = ${got.join('/') || 'absente'} au lieu de ${hexUp(w)}`);
+        });
       }
-      Object.entries(want).forEach(([k, w]) => {
-        const got = [...new Set(dsValues(html, k).map(hexUp))];
-        if (!(got.length === 1 && got[0] === hexUp(w))) bad.vars.push(`${name} : --ds-${k} = ${got.join('/') || 'absente'} au lieu de ${hexUp(w)}`);
-      });
       // --ds-panel : fond du thème teinté à 6 % de son encre, à 1 près par canal (arrondi libre).
       const mix = [1, 3, 5].map(i => {
         const a = parseInt(theme.bg.slice(i, i + 2), 16);
@@ -1803,11 +2004,12 @@ const completHtml = readHtml(completJson.out);
       const near = panel.length > 0 && panel.every(p => /^#[0-9A-F]{6}$/.test(p) && [1, 3, 5].every((i, k) => Math.abs(parseInt(p.slice(i, i + 2), 16) - mix[k]) <= 1));
       if (!near) bad.vars.push(`${name} : --ds-panel = ${panel.join('/') || 'absente'} (attendu le fond du thème à 94 % et son encre à 6 %, soit ${mix.map(Math.round).join(',')})`);
     });
-    check(!bad.run.length, `${variants.length} pages compilées en --offline (une par style, avec et sans marque)`, named(bad.run));
+    check(!bad.run.length, `${variants.length} pages compilées en --offline (6 styles, avec et sans marque, nouveaux thèmes inclus)`, named(bad.run));
     check(!bad.faces.length, 'chaque page intègre les @font-face du style en data:font/woff2;base64 (identiques aux fichiers du dépôt), sans adresse de police distante, avec ou sans --offline', named(bad.faces));
     check(!bad.weight.length, 'polices intégrées : de 1 à 300 ko par diaporama', named(bad.weight));
     check(!bad.stack.length, 'pile de polices : marque puis style (titre et texte) ; sans marque, la police du style', named(bad.stack));
     check(!bad.vars.length, 'variables --ds-* : paper, ink, title, accent, accent-text, solid, on-solid et panel, valeurs exactes du § 3', named(bad.vars));
+    check(!bad.aaa.length, 'style lisible (minContrast: 7) : toutes les variables de texte atteignent WCAG AAA (>= 7:1)', named(bad.aaa));
   });
 
   // Mutation : fonts.files d'une marque ignoré (police jamais intégrée), ou intégré sans la graisse demandée.
@@ -1824,7 +2026,8 @@ const completHtml = readHtml(completJson.out);
   await section('§ Styles : describe-deck cite les styles', async () => {
     const r = await cliInProc(['describe-deck']);
     const lines = r.stdout.split('\n').filter(l => l.trim());
-    check(r.code === 0 && lines.includes('Styles : editorial, institutionnel (clairs) ; projection (sombre)'), 'describe-deck : la ligne « Styles : editorial, institutionnel (clairs) ; projection (sombre) »', clip(lines.filter(l => /^Styles/.test(l)).join('|') || 'absente'));
+    const wantStylesLine = 'Styles : editorial, institutionnel, lisible, suisse (clairs) ; observatoire, projection (sombres)';
+    check(r.code === 0 && lines.includes(wantStylesLine), `describe-deck : la ligne « ${wantStylesLine} »`, clip(lines.filter(l => /^Styles/.test(l)).join('|') || 'absente'));
     check(r.code === 0 && lines.length < 80 && lines.some(l => /^Styles/.test(l)), 'describe-deck : moins de 80 lignes, styles compris', `${lines.length} lignes`);
     const j = await cliInProc(['describe-deck', '--json']);
     let parsed = null;
@@ -1834,7 +2037,9 @@ const completHtml = readHtml(completJson.out);
       /* hors JSON */
     }
     const ids = parsed && parsed.styles ? (Array.isArray(parsed.styles) ? parsed.styles.map(x => (typeof x === 'string' ? x : x && x.id)) : Object.keys(parsed.styles)) : [];
-    check(!!parsed && same([...ids].sort(), [...STYLE_IDS].sort()), 'describe-deck --json : styles porte les trois ids', clip(JSON.stringify(parsed && parsed.styles)));
+    const gabIds = parsed && Array.isArray(parsed.gabarits) ? parsed.gabarits.map(x => x && x.id) : [];
+    check(!!parsed && same([...ids].sort(), [...STYLE_IDS].sort()), `describe-deck --json : styles porte les ${STYLE_IDS.length} ids`, clip(JSON.stringify(parsed && parsed.styles)));
+    check(!!parsed && same([...gabIds].sort(), [...SPEC_GABARITS].sort()), `describe-deck --json : gabarits porte les ${SPEC_GABARITS.length} ids`, clip(JSON.stringify(gabIds)));
   });
 
   // Mutation : la densité n'est pas classée (attribut absent ou hors 1 à 3), ou ne suit pas la longueur des textes.

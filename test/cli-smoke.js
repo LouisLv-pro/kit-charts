@@ -100,13 +100,24 @@ check(decked.status === 0 && fs.existsSync(deckPage) && fs.readFileSync(deckPage
   `deck depuis le paquet installé : diaporama écrit (exit ${decked.status}${decked.status ? ' : ' + (decked.stdout + decked.stderr).trim().split('\n').slice(0, 3).join(' | ') : ''})`);
 
 const skill = run(bin, ['install-skill'], project);
-check(skill.status === 0 && fs.existsSync(path.join(project, '.claude/skills/kit-charts/SKILL.md')) && fs.existsSync(path.join(project, '.claude/agents/dataviz.md')),
-  'install-skill copie le skill et l\'agent dans .claude/ du projet');
+check(skill.status === 0 && fs.existsSync(path.join(project, '.claude/skills/kit-charts/SKILL.md')) && fs.existsSync(path.join(project, '.claude/skills/kit-charts-setup/SKILL.md')) && fs.existsSync(path.join(project, '.claude/agents/dataviz.md')),
+  'install-skill copie les skills (kit-charts + kit-charts-setup) et l\'agent dans .claude/ du projet');
 const skillText = fs.existsSync(path.join(project, '.claude/skills/kit-charts/SKILL.md')) ? fs.readFileSync(path.join(project, '.claude/skills/kit-charts/SKILL.md'), 'utf8') : '';
 const brokenLinks = [...skillText.matchAll(/\]\((references\/[^)]+)\)/g)].map(m => m[1]).filter(rel => !fs.existsSync(path.join(project, '.claude/skills/kit-charts', rel)));
 check(skillText.length > 0 && brokenLinks.length === 0, `liens du skill installé résolus${brokenLinks.length ? ' | absents : ' + brokenLinks.join(', ') : ''}`);
+const setupText = fs.existsSync(path.join(project, '.claude/skills/kit-charts-setup/SKILL.md')) ? fs.readFileSync(path.join(project, '.claude/skills/kit-charts-setup/SKILL.md'), 'utf8') : '';
+const brokenSetupLinks = [...setupText.matchAll(/\]\((references\/[^)]+)\)/g)].map(m => m[1]).filter(rel => !fs.existsSync(path.join(project, '.claude/skills/kit-charts-setup', rel)));
+check(setupText.length > 0 && brokenSetupLinks.length === 0, `liens du skill kit-charts-setup résolus${brokenSetupLinks.length ? ' | absents : ' + brokenSetupLinks.join(', ') : ''}`);
 const again = run(bin, ['install-skill'], project);
 check(again.status === 2, 'install-skill refuse d\'écraser sans --force');
+const badTarget = run(bin, ['install-skill', '--target', 'inconnu'], project);
+check(badTarget.status === 2, 'install-skill rejette un --target inconnu (exit 2)');
+const agentsTarget = run(bin, ['install-skill', '--target', 'agents'], project);
+check(agentsTarget.status === 0 && fs.existsSync(path.join(project, '.agents/skills/kit-charts/SKILL.md')) && fs.existsSync(path.join(project, '.agents/skills/kit-charts-setup/SKILL.md')) && fs.existsSync(path.join(project, '.agents/agents/dataviz.md')),
+  'install-skill --target agents installe les skills et l\'agent dans .agents/');
+const allTarget = run(bin, ['install-skill', '--target', 'all', '--force'], project);
+check(allTarget.status === 0 && fs.existsSync(path.join(project, '.agents/skills/kit-charts/SKILL.md')) && fs.existsSync(path.join(project, '.claude/skills/kit-charts/SKILL.md')),
+  'install-skill --target all --force installe dans .agents/ et .claude/');
 
 fs.rmSync(work, { recursive: true, force: true });
 console.log(failures ? `\n❌ ${failures} échec(s)` : '\n✅ CLI conforme');

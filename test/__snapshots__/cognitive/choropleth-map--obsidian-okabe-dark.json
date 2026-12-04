@@ -1,0 +1,64 @@
+{
+  "_meta": {
+    "family": "08-geospatial-cartes",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "choropleth-map",
+    "themeName": "obsidian-okabe-dark"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "data": []
+          }
+        ]
+      },
+      "options": {
+        "animation": false,
+        "layout": {
+          "padding": {
+            "bottom": 0
+          }
+        },
+        "maintainAspectRatio": false,
+        "plugins": {
+          "legend": {
+            "display": false
+          },
+          "tooltip": {
+            "enabled": false
+          }
+        },
+        "responsive": true,
+        "scales": {
+          "x": {
+            "display": false,
+            "grid": {
+              "display": false
+            }
+          },
+          "y": {
+            "display": false,
+            "grid": {
+              "display": false
+            }
+          }
+        }
+      },
+      "plugins": [
+        {
+          "afterDraw": "[Function:afterDraw]",
+          "id": "choroplethVectorMap_dopf7"
+        },
+        {
+          "afterDraw": "[Function:afterDraw]",
+          "beforeLayout": "[Function:beforeLayout]",
+          "id": "choroplethClassLegend"
+        }
+      ],
+      "type": "scatter"
+    },
+    "kind": "chart-config"
+  }
+}

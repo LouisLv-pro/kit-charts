@@ -8,7 +8,15 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.KitChartsChrome = factory();
 })(globalThis, function () {
-  const PROOFS = ['graphique', 'graphique-commentaire', 'comparaison', 'chiffre-cle'];
+  const PROOFS = [
+    'graphique',
+    'graphique-commentaire',
+    'comparaison',
+    'chiffre-cle',
+    'rangee-kpi',
+    'kpi-graphique',
+    'tableau'
+  ];
 
   /**
    * @param {any} slide

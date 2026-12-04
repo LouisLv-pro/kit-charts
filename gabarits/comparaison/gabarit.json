@@ -11,7 +11,7 @@
     "04-correlation-relation",
     "05-evolution-temporelle"
   ],
-  "usage": "Deux graphiques de même forme côte à côte, par exemple deux années ou deux régions",
+  "usage": "Deux graphiques de même forme côte à côte pour deux périmètres ou segments distincts (2 dates sur mêmes entités : préférer 1 slope-chart ou dumbbell-chart)",
   "sources": ["compatibilité (Kosslyn)", "petits multiples (Tufte)"],
   "fondement": "fort"
 }

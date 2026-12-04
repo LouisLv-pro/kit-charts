@@ -1,0 +1,348 @@
+{
+  "_meta": {
+    "family": "05-evolution-temporelle",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "dual-axis-controlled",
+    "themeName": "editorial-warm-paper"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": "#0F5499",
+            "borderColor": "#0F5499",
+            "borderWidth": 2.5,
+            "data": [
+              5.2,
+              6.8,
+              10.5,
+              14.2,
+              18.6,
+              22.4,
+              25.1,
+              24.8,
+              20.3,
+              15.1,
+              9.8,
+              6
+            ],
+            "datalabels": {
+              "align": "top",
+              "anchor": "center",
+              "color": "#0F5499",
+              "display": false,
+              "font": {
+                "size": 10,
+                "weight": "600"
+              }
+            },
+            "label": "Température Moyenne (°C)",
+            "pointHoverRadius": 6,
+            "pointRadius": 4,
+            "tension": 0,
+            "yAxisID": "y"
+          },
+          {
+            "backgroundColor": "#B52B22",
+            "borderColor": "#B52B22",
+            "borderWidth": 2.5,
+            "data": [
+              850,
+              780,
+              620,
+              490,
+              420,
+              380,
+              410,
+              430,
+              470,
+              560,
+              720,
+              890
+            ],
+            "datalabels": {
+              "align": "bottom",
+              "anchor": "center",
+              "color": "#B52B22",
+              "display": false,
+              "font": {
+                "size": 10,
+                "weight": "600"
+              }
+            },
+            "label": "Consommation Électrique (GWh)",
+            "pointHoverRadius": 6,
+            "pointRadius": 4,
+            "tension": 0,
+            "yAxisID": "y1"
+          }
+        ],
+        "labels": [
+          "Jan",
+          "Fév",
+          "Mar",
+          "Avr",
+          "Mai",
+          "Juin",
+          "Juil",
+          "Août",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Déc"
+        ]
+      },
+      "options": {
+        "_kitChartsTokens": {
+          "axisColor": "#BFB5A6",
+          "bg": "#FAF7F2",
+          "border": "#E5DDD2",
+          "borderStrong": "#CFC4B4",
+          "divergent": {
+            "mid": "#FAF7F2",
+            "neg": "#B83227",
+            "pos": "#0F5499"
+          },
+          "emphasis": {
+            "anomaly": "#B83227",
+            "benchmark": "#1C1917",
+            "context": "#9C948A",
+            "focal": "#0F5499",
+            "forecastAlpha": 0.5
+          },
+          "fontFamily": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          "fontMono": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap",
+          "gridColor": "rgba(28, 25, 23, 0.07)",
+          "id": "10-editorial-warm-paper",
+          "isDark": false,
+          "label": "Editorial Warm Paper",
+          "name": "editorial-warm-paper",
+          "palette": [
+            "#0F5499",
+            "#B52B22",
+            "#16806B",
+            "#A67700",
+            "#632258",
+            "#4182B0",
+            "#6E4020",
+            "#736C65"
+          ],
+          "semantic": {
+            "info": "#0F5499",
+            "negative": "#B83227",
+            "neutral": "#6B6560",
+            "positive": "#1B6E4B",
+            "warning": "#A15C07"
+          },
+          "sequential": [
+            "#F2EBE1",
+            "#DDD0BE",
+            "#BBA68D",
+            "#927A62",
+            "#624C3C",
+            "#33241D"
+          ],
+          "status": {
+            "danger": "#B83227",
+            "info": "#0F5499",
+            "neutral": "#6B6560",
+            "success": "#1B6E4B",
+            "warning": "#A15C07"
+          },
+          "surface": "#F3EEE6",
+          "surfaceRaised": "#FFFFFF",
+          "textMuted": "#6B6560",
+          "textPrimary": "#1C1917",
+          "textSecondary": "#44403C",
+          "tooltipBg": "rgba(28, 25, 23, 0.94)",
+          "tooltipText": "#FAF7F2",
+          "zeroLine": "#44403C"
+        },
+        "animation": false,
+        "barPercentage": 0.9,
+        "categoryPercentage": 0.8,
+        "elements": {
+          "bar": {
+            "borderRadius": 4
+          },
+          "line": {
+            "borderWidth": 2,
+            "tension": 0
+          },
+          "point": {
+            "hitRadius": 10,
+            "hoverRadius": 6,
+            "radius": 4
+          }
+        },
+        "hover": {
+          "animationDuration": 0,
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "interaction": {
+          "intersect": false,
+          "mode": "index"
+        },
+        "layout": {
+          "padding": {
+            "bottom": 16,
+            "left": 16,
+            "right": 20,
+            "top": 20
+          }
+        },
+        "maintainAspectRatio": false,
+        "plugins": {
+          "datalabels": {
+            "color": "#1C1917",
+            "display": false,
+            "font": {
+              "family": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+              "size": 10,
+              "weight": "600"
+            },
+            "formatter": "[Function:formatter]",
+            "padding": 4,
+            "thresholdRatio": 0.05
+          },
+          "legend": {
+            "align": "center",
+            "display": true,
+            "labels": {
+              "boxWidth": 24,
+              "color": "#1C1917",
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "padding": 10,
+              "pointStyle": "line",
+              "usePointStyle": true
+            },
+            "position": "bottom"
+          },
+          "tooltip": {
+            "animation": false,
+            "backgroundColor": "rgba(28, 25, 23, 0.94)",
+            "bodyColor": "#FAF7F2",
+            "bodyFont": {
+              "family": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+              "size": 12,
+              "weight": "400"
+            },
+            "borderColor": "#CFC4B4",
+            "borderWidth": 0,
+            "boxPadding": 6,
+            "callbacks": {
+              "afterBody": "[Function:afterBody]",
+              "title": "[Function:title]"
+            },
+            "cornerRadius": 6,
+            "enabled": true,
+            "padding": {
+              "bottom": 10,
+              "left": 14,
+              "right": 14,
+              "top": 10
+            },
+            "titleColor": "#FAF7F2",
+            "titleFont": {
+              "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            },
+            "usePointStyle": true
+          }
+        },
+        "responsive": true,
+        "scales": {
+          "x": {
+            "border": {
+              "color": "#E5DDD2"
+            },
+            "grid": {
+              "color": "rgba(28, 25, 23, 0.07)"
+            },
+            "ticks": {
+              "color": "#44403C",
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "padding": 6
+            }
+          },
+          "y": {
+            "beginAtZero": true,
+            "grid": {
+              "color": "rgba(28, 25, 23, 0.07)"
+            },
+            "max": 30,
+            "min": 0,
+            "position": "left",
+            "ticks": {
+              "color": "#0f5499",
+              "font": {
+                "family": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+                "weight": "600"
+              },
+              "stepSize": 5
+            },
+            "title": {
+              "color": "#0f5499",
+              "display": true,
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 12,
+                "weight": "600"
+              },
+              "text": "Température Moyenne (°C)"
+            },
+            "type": "linear"
+          },
+          "y1": {
+            "beginAtZero": true,
+            "grid": {
+              "display": false
+            },
+            "max": 1200,
+            "min": 0,
+            "position": "right",
+            "ticks": {
+              "color": "#b52b22",
+              "font": {
+                "family": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+                "weight": "600"
+              },
+              "stepSize": 200
+            },
+            "title": {
+              "color": "#b52b22",
+              "display": true,
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 12,
+                "weight": "600"
+              },
+              "text": "Consommation Électrique (GWh)"
+            },
+            "type": "linear"
+          }
+        },
+        "showDataLabels": true,
+        "themeName": "editorial-warm-paper"
+      },
+      "plugins": [
+        {
+          "afterDatasetsDraw": "[Function:afterDatasetsDraw]",
+          "id": "kitChartsDualLastLabels"
+        }
+      ],
+      "type": "line"
+    },
+    "kind": "chart-config"
+  }
+}

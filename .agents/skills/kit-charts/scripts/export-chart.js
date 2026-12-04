@@ -387,10 +387,11 @@ function pageToSvgSource() {
 const DECK_PDF_CSS = `
   html, body { margin: 0 !important; padding: 0 !important; overflow: visible !important; height: auto !important; background: #fff !important; }
   .kc-deck { position: static !important; display: block !important; overflow: visible !important; width: ${DECK_WIDTH}px !important; height: auto !important; }
-  .kc-deck-bar, .kc-deck-list, .kc-deck-notes, .kc-deck-live { display: none !important; }
+  .kc-deck-bar, .kc-deck-list, .kc-deck-notes, .kc-deck-live, .kc-deck-inspector, .kc-deck-zoom-bar, .kc-deck-draft-banner, dialog, [popover] { display: none !important; }
   .kc-deck-stage { position: static !important; overflow: visible !important; width: ${DECK_WIDTH}px !important; height: auto !important; background: transparent !important; container-type: normal !important; }
   .kc-deck-scaler { position: static !important; transform: none !important; width: ${DECK_WIDTH}px !important; height: auto !important; }
   .kc-deck-scaler > .kc-slide { position: relative !important; inset: auto !important; width: ${DECK_WIDTH}px !important; height: ${DECK_HEIGHT}px !important; visibility: visible !important; page-break-after: always !important; break-after: page !important; }
+  .kc-deck-scaler > .kc-slide[data-kc-hidden="true"] { display: none !important; }
   .kc-deck-scaler > .kc-slide:last-child { page-break-after: auto !important; break-after: auto !important; }
 `.trim();
 
@@ -467,9 +468,21 @@ async function exportPageWithSession(cdp, htmlPath, opts = {}) {
     while (Date.now() < deadline) {
       statuses = await evaluate(`(function () {
         if (document.readyState !== 'complete') return null;
+        var stateEl = document.getElementById('kc-deck-state');
+        var editedDeck = false;
+        if (stateEl) {
+          try {
+            var st = JSON.parse(stateEl.textContent || '{}');
+            if (st && st.edited === true) {
+              editedDeck = true;
+              if (document.documentElement.getAttribute('data-kc-hydrated') !== 'true') return null;
+            }
+          } catch (e) {}
+        }
         var n = Array.prototype.slice.call(document.querySelectorAll('[data-kc-render]'));
         var page = document.querySelector('[data-kc-page]');
-        var expected = page ? Math.max(1, Number(page.getAttribute('data-kc-page'))) : 1;
+        var rawExpected = page ? Number(page.getAttribute('data-kc-page')) : 1;
+        var expected = editedDeck && page && rawExpected === 0 ? 0 : Math.max(1, rawExpected);
         return n.length >= expected ? n.map(function (x) { return [x.getAttribute('data-kc-render'), x.getAttribute('data-kc-error') || '']; }) : null;
       })()`).catch(() => null);
       if (statuses) break;
@@ -493,7 +506,9 @@ async function exportPageWithSession(cdp, htmlPath, opts = {}) {
     let height = initialHeight;
     let slideCount = 1;
     if (isDeck) {
-      slideCount = await evaluate("document.querySelectorAll('section[data-kc-slide]').length || 1");
+      slideCount = await evaluate(
+        'document.querySelectorAll(\'section[data-kc-slide]:not([data-kc-hidden="true"])\').length || 1'
+      );
       // Mode présentation : la diapositive courante occupe exactement 1920×1080 sans barre ni liste.
       await evaluate(`(function () {
         document.body.setAttribute('data-kc-mode', 'presentation');

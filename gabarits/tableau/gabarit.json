@@ -1,0 +1,10 @@
+{
+  "id": "tableau",
+  "name": "Tableau de données",
+  "charts": 1,
+  "comment": "permis",
+  "families": ["09-tableaux-dataviz"],
+  "usage": "Un tableau de données en rendu natif lisible, sans zoom, avec commentaire optionnel",
+  "sources": ["adéquation cognitive (Vessey 1991)", "typographie tabulaire (Few 2012)"],
+  "fondement": "fort"
+}

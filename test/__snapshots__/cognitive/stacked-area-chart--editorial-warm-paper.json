@@ -1,0 +1,219 @@
+{
+  "_meta": {
+    "family": "05-evolution-temporelle",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "stacked-area-chart",
+    "themeName": "editorial-warm-paper"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": "rgba(15, 84, 153, 0.65)",
+            "borderColor": "#0F5499",
+            "borderDash": [],
+            "borderWidth": 2,
+            "data": [
+              45,
+              55,
+              68,
+              85,
+              105,
+              130
+            ],
+            "fill": "origin",
+            "label": "Éolien",
+            "pointBackgroundColor": "#0F5499",
+            "pointBorderColor": "#FFFFFF",
+            "pointHoverRadius": 5,
+            "pointRadius": 0,
+            "pointStyle": "circle",
+            "tension": 0
+          },
+          {
+            "backgroundColor": "rgba(181, 43, 34, 0.65)",
+            "borderColor": "#B52B22",
+            "borderDash": [],
+            "borderWidth": 2,
+            "data": [
+              25,
+              38,
+              54,
+              75,
+              100,
+              135
+            ],
+            "fill": "-1",
+            "label": "Solaire",
+            "pointBackgroundColor": "#B52B22",
+            "pointBorderColor": "#FFFFFF",
+            "pointHoverRadius": 5,
+            "pointRadius": 0,
+            "pointStyle": "circle",
+            "tension": 0
+          },
+          {
+            "backgroundColor": "rgba(22, 128, 107, 0.65)",
+            "borderColor": "#16806B",
+            "borderDash": [],
+            "borderWidth": 2,
+            "data": [
+              60,
+              62,
+              58,
+              64,
+              60,
+              63
+            ],
+            "fill": "-1",
+            "label": "Hydroélectrique",
+            "pointBackgroundColor": "#16806B",
+            "pointBorderColor": "#9C948A",
+            "pointHoverRadius": 5,
+            "pointRadius": 0,
+            "pointStyle": "circle",
+            "tension": 0
+          }
+        ],
+        "labels": [
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024"
+        ]
+      },
+      "options": {
+        "animation": false,
+        "axis": "x",
+        "barPercentage": 0.9,
+        "categoryPercentage": 0.8,
+        "elements": {
+          "line": {
+            "borderWidth": 2,
+            "tension": 0
+          },
+          "point": {
+            "hitRadius": 12,
+            "hoverRadius": 6,
+            "radius": 3
+          }
+        },
+        "hitRadius": 12,
+        "hover": {
+          "animationDuration": 100,
+          "axis": "x",
+          "intersect": false,
+          "mode": "index"
+        },
+        "hoverRadius": 6,
+        "interaction": {
+          "axis": "x",
+          "intersect": false,
+          "mode": "index"
+        },
+        "layout": {
+          "padding": {
+            "bottom": 16,
+            "left": 16,
+            "right": 20,
+            "top": 20
+          }
+        },
+        "maintainAspectRatio": false,
+        "mode": "index",
+        "plugins": {
+          "legend": {
+            "align": "end",
+            "display": true,
+            "labels": {
+              "boxHeight": 8,
+              "boxWidth": 8,
+              "color": "#1C1917",
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 12,
+                "weight": "500"
+              },
+              "generateLabels": "[Function:generateLabels]",
+              "padding": 14,
+              "usePointStyle": true
+            },
+            "position": "top",
+            "reverse": true
+          },
+          "tooltip": {
+            "backgroundColor": "rgba(28, 25, 23, 0.94)",
+            "bodyColor": "#FAF7F2",
+            "bodyFont": {
+              "family": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+              "size": 12,
+              "weight": "500"
+            },
+            "borderColor": "#CFC4B4",
+            "borderWidth": 1,
+            "callbacks": {
+              "label": "[Function:label]"
+            },
+            "cornerRadius": 6,
+            "padding": 10,
+            "titleColor": "#FAF7F2",
+            "titleFont": {
+              "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            }
+          }
+        },
+        "responsive": true,
+        "scales": {
+          "x": {
+            "border": {
+              "display": false
+            },
+            "grid": {
+              "display": false,
+              "drawBorder": false
+            },
+            "stacked": true,
+            "ticks": {
+              "callback": "[Function:callback]",
+              "color": "#44403C",
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "padding": 6
+            }
+          },
+          "y": {
+            "beginAtZero": true,
+            "border": {
+              "display": false
+            },
+            "grid": {
+              "color": "rgba(28, 25, 23, 0.07)",
+              "drawBorder": false,
+              "lineWidth": 1
+            },
+            "stacked": true,
+            "ticks": {
+              "callback": "[Function:callback]",
+              "color": "#44403C",
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "padding": 8
+            }
+          }
+        },
+        "themeName": "editorial-warm-paper"
+      },
+      "type": "line"
+    },
+    "kind": "chart-config"
+  }
+}

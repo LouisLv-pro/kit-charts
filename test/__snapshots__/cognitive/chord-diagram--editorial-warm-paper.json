@@ -1,0 +1,126 @@
+{
+  "_meta": {
+    "family": "06-flux-processus",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "chord-diagram",
+    "themeName": "editorial-warm-paper"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": [
+              "#0F5499",
+              "#B52B22",
+              "#16806B",
+              "#A67700"
+            ],
+            "borderColor": "#F3EEE6",
+            "borderWidth": 3,
+            "data": [
+              55,
+              65,
+              52,
+              58
+            ],
+            "hoverOffset": 0,
+            "label": "Flux émis"
+          }
+        ],
+        "labels": [
+          "Région Nord (Focal)",
+          "Région Sud",
+          "Région Est",
+          "Région Ouest"
+        ]
+      },
+      "options": {
+        "animation": false,
+        "barPercentage": 0.9,
+        "categoryPercentage": 0.8,
+        "cutout": "90%",
+        "elements": {
+          "bar": {
+            "borderRadius": 4
+          },
+          "line": {
+            "borderWidth": 2,
+            "tension": 0
+          },
+          "point": {
+            "hitRadius": 10,
+            "hoverRadius": 6,
+            "radius": 4
+          }
+        },
+        "hover": {
+          "animationDuration": 0,
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "interaction": {
+          "axis": "x",
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "layout": {
+          "padding": {
+            "bottom": 36,
+            "left": 150,
+            "right": 150,
+            "top": 36
+          }
+        },
+        "maintainAspectRatio": false,
+        "plugins": {
+          "legend": {
+            "display": false
+          },
+          "tooltip": {
+            "backgroundColor": "rgba(28, 25, 23, 0.94)",
+            "bodyColor": "#FAF7F2",
+            "bodyFont": {
+              "family": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+              "size": 12,
+              "weight": "400"
+            },
+            "borderColor": "#CFC4B4",
+            "borderWidth": 1,
+            "callbacks": {
+              "label": "[Function:label]",
+              "title": "[Function:title]"
+            },
+            "cornerRadius": 6,
+            "padding": {
+              "bottom": 10,
+              "left": 14,
+              "right": 14,
+              "top": 10
+            },
+            "titleColor": "#FAF7F2",
+            "titleFont": {
+              "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            }
+          }
+        },
+        "responsive": true,
+        "rotation": 0,
+        "scales": {},
+        "themeName": "editorial-warm-paper"
+      },
+      "plugins": [
+        {
+          "afterDatasetsDraw": "[Function:afterDatasetsDraw]",
+          "beforeDatasetsDraw": "[Function:beforeDatasetsDraw]",
+          "beforeLayout": "[Function:beforeLayout]",
+          "id": "kitChartsChordRibbons"
+        }
+      ],
+      "type": "doughnut"
+    },
+    "kind": "chart-config"
+  }
+}

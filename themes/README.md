@@ -32,23 +32,27 @@ Le système visuel humain ne perçoit pas les variations de couleur de manière 
 | **Tufte Minimalist Executive** | [`06-tufte-minimalist-executive/`](./06-tufte-minimalist-executive) | Edward Tufte (Data-Ink) & Stephen Few | Direction financière, rapports exécutifs, minimalisme absolu | Light |
 | **Nord Cognitive Dark** | [`07-nord-cognitive-dark/`](./07-nord-cognitive-dark) | Ergonomie du mode sombre & Réduction de la fatigue oculaire | Monitoring 24/7, NOC, salles de contrôle, faible luminosité | Dark |
 | **Atkinson Hyperlegible** | [`08-atkinson-hyperlegible/`](./08-atkinson-hyperlegible) | Braille Institute of America & Applied Vision Science | Basse vision, accessibilité universelle maximale | High Contrast |
+| **Obsidian Okabe Dark** | [`09-obsidian-okabe-dark/`](./09-obsidian-okabe-dark) | Okabe-Ito CUD adapté sur ardoise neutre anti-halation (`#161B22`) | Diaporamas sombres (`observatoire`), dashboards sombres neutres CVD-safe | Dark |
+| **Editorial Warm Paper** | [`10-editorial-warm-paper/`](./10-editorial-warm-paper) | Presse analytique & réduction du stress visuel (Wilkins 2003, `#FAF7F2`) | Rapports économiques, études, diaporamas clairs (`editorial`, `suisse`), impression | Light |
 
 ---
 
 ## 🔬 Audit Empirique d'Uniformité Perceptive (CIEDE2000 — Sharma et al. 2005)
 
-Toutes les palettes sont validées par calcul mathématique standardisé dans l'espace colorimétrique **CIE $L^*a^*b^*$** avec la métrique **CIEDE2000 ($\Delta E_{00}$)** (`test/verify-palette-uniformity.mjs`) :
+Toutes les palettes sont validées par calcul mathématique standardisé dans l'espace colorimétrique **CIE $L^*a^*b^*$** avec la métrique **CIEDE2000 ($\Delta E_{00}$)** et simulation daltonisme **Machado et al. (2009)** (`node test/verify-palette-uniformity.js`) :
 
 | Thème Cognitif | Min $\Delta E_{00}$ Catégoriel | Moyenne $\Delta E_{00}$ Catégoriel | Min $\Delta E_{00}$ Séquentiel | Moyenne $\Delta E_{00}$ Séquentiel | Monotonie $L^*$ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **ColorBrewer Accessible** | 28.8 | 52.1 | 7.9 | 11.7 | **Monotone Strict (OUI)** |
-| **Viridis Perceptual** | 24.0 | 54.1 | 9.0 | 13.2 | **Monotone Strict (OUI)** |
-| **Paul Tol Scientific** | 31.7 | 46.9 | 5.3 | 10.5 | **Monotone Strict (OUI)** |
-| **Tableau 10 Stone** | 19.7 | 36.1 | 10.5 | 11.4 | **Monotone Strict (OUI)** |
-| **Okabe-Ito CUD** | 33.2 | 50.5 | 10.2 | 15.1 | **Monotone Strict (OUI)** |
-| **Tufte Minimalist Executive** | 3.9 *(gris)* | 27.8 | 7.7 | 17.6 | **Monotone Strict (OUI)** |
-| **Nord Cognitive Dark** | 11.1 | 20.2 | 6.9 | 13.6 | **Monotone Strict (OUI)** |
-| **Atkinson Hyperlegible** | 20.0 | 53.1 | 8.9 | 15.9 | **Monotone Strict (OUI)** |
+| **ColorBrewer Accessible** | 18.2 | 45.0 | 7.9 | 11.7 | **Monotone Strict (OUI)** |
+| **Viridis Perceptual** | 12.6 | 44.1 | 9.0 | 13.2 | **Monotone Strict (OUI)** |
+| **Paul Tol Scientific** | 20.5 | 41.3 | 5.3 | 10.5 | **Monotone Strict (OUI)** |
+| **Tableau 10 Stone** | 18.1 | 39.3 | 10.5 | 11.4 | **Monotone Strict (OUI)** |
+| **Okabe-Ito CUD** | 21.7 | 43.1 | 10.2 | 15.1 | **Monotone Strict (OUI)** |
+| **Tufte Minimalist Executive** | 3.9 *(gris)* | 36.3 | 7.7 | 17.6 | **Monotone Strict (OUI)** |
+| **Nord Cognitive Dark** | 11.1 | 31.7 | 6.9 | 13.6 | **Monotone Strict (OUI)** |
+| **Atkinson Hyperlegible** | 14.4 | 40.6 | 8.9 | 15.9 | **Monotone Strict (OUI)** |
+| **Obsidian Okabe Dark** | 15.9 *(Deut5: 11.0 / Prot5: 15.0)* | 41.2 | 10.1 | 12.0 | **Monotone Strict (OUI)** |
+| **Editorial Warm Paper** | 16.7 *(Deut5: 10.9 / Prot5: 13.9)* | 34.8 | 6.9 | 12.8 | **Monotone Strict (OUI)** |
 
 ---
 

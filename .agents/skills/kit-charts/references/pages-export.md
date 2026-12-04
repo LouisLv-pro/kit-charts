@@ -14,8 +14,14 @@ Crée chaque graphique avec `make`, puis écris `output/<page>/page.json` et com
   "charts": ["../ventes/spec.json", "../couts/spec.json"] }
 ```
 
-6 graphiques au plus, 1 à 3 colonnes, un seul thème (celui de la page). `layout.span: 2` dans
-la spec d'un graphique l'élargit.
+6 graphiques au plus, 1 à 3 colonnes, un seul thème (celui de la page). `layout.span` dans
+la spec d'un graphique l'élargit et reste prioritaire sur les presets.
+
+Presets sémantiques optionnels (`layout.preset`, grille 12 colonnes, repli 1 colonne sous `768px`) :
+- `uniform` (défaut) : grille uniforme `1` à `3` colonnes (`layout.columns`).
+- `kpi-band` : 2 à 4 cartes `00-kpi-card` en bandeau supérieur égal (`span 6`/`4`/`3`), puis graphiques en `span 12` (1 seul) ou `span 6` (2+).
+- `hero-detail` : premier graphique pleine largeur (`span 12`), suivants en 2 colonnes (`span 6`) dessous.
+- `focus-aside` : graphique principal à 67 % (`span 8`) + contexte/KPI à 33 % (`span 4`), suivants en `span 6`.
 
 ## Export
 

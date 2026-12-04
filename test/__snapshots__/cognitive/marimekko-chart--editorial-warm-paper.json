@@ -1,0 +1,692 @@
+{
+  "_meta": {
+    "family": "07-hierarchie-reseau",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "marimekko-chart",
+    "themeName": "editorial-warm-paper"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": "#0F5499",
+            "borderColor": "#0F5499",
+            "data": [
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "SUV (45%)",
+                "colWeightPct": "45.0",
+                "color": "#0F5499",
+                "growth": 34.2,
+                "h": 0.38,
+                "label": "SUV - Électrique",
+                "marketShare": "17.1",
+                "role": "focal",
+                "sub": "Électrique (BEV)",
+                "subIndex": 0,
+                "subSharePct": "38.0",
+                "v": 38,
+                "w": 0.45,
+                "x": 22.5,
+                "x0": 0,
+                "x1": 45,
+                "y": 19,
+                "y0": 0,
+                "y1": 38
+              },
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "Berlines & Compactes (35%)",
+                "colWeightPct": "35.0",
+                "color": "#0F5499",
+                "growth": 26.5,
+                "h": 0.45,
+                "label": "Berlines - Électrique",
+                "marketShare": "15.8",
+                "role": "focal",
+                "sub": "Électrique (BEV)",
+                "subIndex": 0,
+                "subSharePct": "45.0",
+                "v": 45,
+                "w": 0.35,
+                "x": 62.5,
+                "x0": 45,
+                "x1": 80,
+                "y": 22.5,
+                "y0": 0,
+                "y1": 45
+              },
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "Citadines (20%)",
+                "colWeightPct": "20.0",
+                "color": "#0F5499",
+                "growth": 41,
+                "h": 0.5,
+                "label": "Citadines - Électrique",
+                "marketShare": "10.0",
+                "role": "focal",
+                "sub": "Électrique (BEV)",
+                "subIndex": 0,
+                "subSharePct": "50.0",
+                "v": 50,
+                "w": 0.2,
+                "x": 90,
+                "x0": 80,
+                "x1": 100,
+                "y": 25,
+                "y0": 0,
+                "y1": 50
+              }
+            ],
+            "label": "Électrique (BEV)",
+            "pointHitRadius": 40,
+            "pointHoverRadius": 0,
+            "pointRadius": 0,
+            "pointStyle": "rect"
+          },
+          {
+            "backgroundColor": "#B52B22",
+            "borderColor": "#B52B22",
+            "data": [
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "SUV (45%)",
+                "colWeightPct": "45.0",
+                "color": "#B52B22",
+                "growth": 12,
+                "h": 0.42,
+                "label": "SUV - Hybride",
+                "marketShare": "18.9",
+                "role": "context",
+                "sub": "Hybride (HEV/PHEV)",
+                "subIndex": 1,
+                "subSharePct": "42.0",
+                "v": 42,
+                "w": 0.45,
+                "x": 22.5,
+                "x0": 0,
+                "x1": 45,
+                "y": 59,
+                "y0": 38,
+                "y1": 80
+              },
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "Berlines & Compactes (35%)",
+                "colWeightPct": "35.0",
+                "color": "#B52B22",
+                "growth": 8.4,
+                "h": 0.35,
+                "label": "Berlines - Hybride",
+                "marketShare": "12.2",
+                "role": "context",
+                "sub": "Hybride (HEV/PHEV)",
+                "subIndex": 1,
+                "subSharePct": "35.0",
+                "v": 35,
+                "w": 0.35,
+                "x": 62.5,
+                "x0": 45,
+                "x1": 80,
+                "y": 62.5,
+                "y0": 45,
+                "y1": 80
+              },
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "Citadines (20%)",
+                "colWeightPct": "20.0",
+                "color": "#B52B22",
+                "growth": 4.1,
+                "h": 0.25,
+                "label": "Citadines - Hybride",
+                "marketShare": "5.0",
+                "role": "context",
+                "sub": "Hybride (HEV/PHEV)",
+                "subIndex": 1,
+                "subSharePct": "25.0",
+                "v": 25,
+                "w": 0.2,
+                "x": 90,
+                "x0": 80,
+                "x1": 100,
+                "y": 62.5,
+                "y0": 50,
+                "y1": 75
+              }
+            ],
+            "label": "Hybride (HEV/PHEV)",
+            "pointHitRadius": 40,
+            "pointHoverRadius": 0,
+            "pointRadius": 0,
+            "pointStyle": "rect"
+          },
+          {
+            "backgroundColor": "#16806B",
+            "borderColor": "#16806B",
+            "data": [
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "SUV (45%)",
+                "colWeightPct": "45.0",
+                "color": "#16806B",
+                "growth": -18.5,
+                "h": 0.2,
+                "label": "SUV - Thermique",
+                "marketShare": "9.0",
+                "role": "context",
+                "sub": "Thermique Pur",
+                "subIndex": 2,
+                "subSharePct": "20.0",
+                "v": 20,
+                "w": 0.45,
+                "x": 22.5,
+                "x0": 0,
+                "x1": 45,
+                "y": 90,
+                "y0": 80,
+                "y1": 100
+              },
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "Berlines & Compactes (35%)",
+                "colWeightPct": "35.0",
+                "color": "#16806B",
+                "growth": -22.1,
+                "h": 0.2,
+                "label": "Berlines - Thermique",
+                "marketShare": "7.0",
+                "role": "context",
+                "sub": "Thermique Pur",
+                "subIndex": 2,
+                "subSharePct": "20.0",
+                "v": 20,
+                "w": 0.35,
+                "x": 62.5,
+                "x0": 45,
+                "x1": 80,
+                "y": 90,
+                "y0": 80,
+                "y1": 100
+              },
+              {
+                "borderColor": "#B83227",
+                "borderWidth": 3,
+                "col": "Citadines (20%)",
+                "colWeightPct": "20.0",
+                "color": "#16806B",
+                "growth": -28,
+                "h": 0.25,
+                "label": "Citadines - Thermique",
+                "marketShare": "5.0",
+                "role": "anomaly",
+                "sub": "Thermique Pur",
+                "subIndex": 2,
+                "subSharePct": "25.0",
+                "v": 25,
+                "w": 0.2,
+                "x": 90,
+                "x0": 80,
+                "x1": 100,
+                "y": 87.5,
+                "y0": 75,
+                "y1": 100
+              }
+            ],
+            "label": "Thermique Pur",
+            "pointHitRadius": 40,
+            "pointHoverRadius": 0,
+            "pointRadius": 0,
+            "pointStyle": "rect"
+          }
+        ]
+      },
+      "options": {
+        "animation": false,
+        "barPercentage": 0.9,
+        "categoryPercentage": 0.8,
+        "elements": {
+          "bar": {
+            "borderRadius": 4
+          },
+          "line": {
+            "borderWidth": 2,
+            "tension": 0
+          },
+          "point": {
+            "hitRadius": 10,
+            "hoverRadius": 6,
+            "radius": 4
+          }
+        },
+        "hover": {
+          "animationDuration": 0,
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "interaction": {
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "layout": {
+          "padding": {
+            "top": 40
+          }
+        },
+        "maintainAspectRatio": false,
+        "plugins": {
+          "legend": {
+            "display": true,
+            "labels": {
+              "boxHeight": 10,
+              "boxWidth": 10,
+              "color": "#1C1917",
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "pointStyle": "rect",
+              "usePointStyle": true
+            },
+            "position": "bottom"
+          },
+          "mekkoMeta": {
+            "items": [
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "SUV (45%)",
+                "colWeightPct": "45.0",
+                "color": "#0F5499",
+                "growth": 34.2,
+                "h": 0.38,
+                "label": "SUV - Électrique",
+                "marketShare": "17.1",
+                "role": "focal",
+                "sub": "Électrique (BEV)",
+                "subIndex": 0,
+                "subSharePct": "38.0",
+                "v": 38,
+                "w": 0.45,
+                "x": 22.5,
+                "x0": 0,
+                "x1": 45,
+                "y": 19,
+                "y0": 0,
+                "y1": 38
+              },
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "SUV (45%)",
+                "colWeightPct": "45.0",
+                "color": "#B52B22",
+                "growth": 12,
+                "h": 0.42,
+                "label": "SUV - Hybride",
+                "marketShare": "18.9",
+                "role": "context",
+                "sub": "Hybride (HEV/PHEV)",
+                "subIndex": 1,
+                "subSharePct": "42.0",
+                "v": 42,
+                "w": 0.45,
+                "x": 22.5,
+                "x0": 0,
+                "x1": 45,
+                "y": 59,
+                "y0": 38,
+                "y1": 80
+              },
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "SUV (45%)",
+                "colWeightPct": "45.0",
+                "color": "#16806B",
+                "growth": -18.5,
+                "h": 0.2,
+                "label": "SUV - Thermique",
+                "marketShare": "9.0",
+                "role": "context",
+                "sub": "Thermique Pur",
+                "subIndex": 2,
+                "subSharePct": "20.0",
+                "v": 20,
+                "w": 0.45,
+                "x": 22.5,
+                "x0": 0,
+                "x1": 45,
+                "y": 90,
+                "y0": 80,
+                "y1": 100
+              },
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "Berlines & Compactes (35%)",
+                "colWeightPct": "35.0",
+                "color": "#0F5499",
+                "growth": 26.5,
+                "h": 0.45,
+                "label": "Berlines - Électrique",
+                "marketShare": "15.8",
+                "role": "focal",
+                "sub": "Électrique (BEV)",
+                "subIndex": 0,
+                "subSharePct": "45.0",
+                "v": 45,
+                "w": 0.35,
+                "x": 62.5,
+                "x0": 45,
+                "x1": 80,
+                "y": 22.5,
+                "y0": 0,
+                "y1": 45
+              },
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "Berlines & Compactes (35%)",
+                "colWeightPct": "35.0",
+                "color": "#B52B22",
+                "growth": 8.4,
+                "h": 0.35,
+                "label": "Berlines - Hybride",
+                "marketShare": "12.2",
+                "role": "context",
+                "sub": "Hybride (HEV/PHEV)",
+                "subIndex": 1,
+                "subSharePct": "35.0",
+                "v": 35,
+                "w": 0.35,
+                "x": 62.5,
+                "x0": 45,
+                "x1": 80,
+                "y": 62.5,
+                "y0": 45,
+                "y1": 80
+              },
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "Berlines & Compactes (35%)",
+                "colWeightPct": "35.0",
+                "color": "#16806B",
+                "growth": -22.1,
+                "h": 0.2,
+                "label": "Berlines - Thermique",
+                "marketShare": "7.0",
+                "role": "context",
+                "sub": "Thermique Pur",
+                "subIndex": 2,
+                "subSharePct": "20.0",
+                "v": 20,
+                "w": 0.35,
+                "x": 62.5,
+                "x0": 45,
+                "x1": 80,
+                "y": 90,
+                "y0": 80,
+                "y1": 100
+              },
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "Citadines (20%)",
+                "colWeightPct": "20.0",
+                "color": "#0F5499",
+                "growth": 41,
+                "h": 0.5,
+                "label": "Citadines - Électrique",
+                "marketShare": "10.0",
+                "role": "focal",
+                "sub": "Électrique (BEV)",
+                "subIndex": 0,
+                "subSharePct": "50.0",
+                "v": 50,
+                "w": 0.2,
+                "x": 90,
+                "x0": 80,
+                "x1": 100,
+                "y": 25,
+                "y0": 0,
+                "y1": 50
+              },
+              {
+                "borderColor": "#FFFFFF",
+                "borderWidth": 2,
+                "col": "Citadines (20%)",
+                "colWeightPct": "20.0",
+                "color": "#B52B22",
+                "growth": 4.1,
+                "h": 0.25,
+                "label": "Citadines - Hybride",
+                "marketShare": "5.0",
+                "role": "context",
+                "sub": "Hybride (HEV/PHEV)",
+                "subIndex": 1,
+                "subSharePct": "25.0",
+                "v": 25,
+                "w": 0.2,
+                "x": 90,
+                "x0": 80,
+                "x1": 100,
+                "y": 62.5,
+                "y0": 50,
+                "y1": 75
+              },
+              {
+                "borderColor": "#B83227",
+                "borderWidth": 3,
+                "col": "Citadines (20%)",
+                "colWeightPct": "20.0",
+                "color": "#16806B",
+                "growth": -28,
+                "h": 0.25,
+                "label": "Citadines - Thermique",
+                "marketShare": "5.0",
+                "role": "anomaly",
+                "sub": "Thermique Pur",
+                "subIndex": 2,
+                "subSharePct": "25.0",
+                "v": 25,
+                "w": 0.2,
+                "x": 90,
+                "x0": 80,
+                "x1": 100,
+                "y": 87.5,
+                "y0": 75,
+                "y1": 100
+              }
+            ],
+            "showLabels": true,
+            "tokens": {
+              "axisColor": "#BFB5A6",
+              "bg": "#FAF7F2",
+              "border": "#E5DDD2",
+              "borderStrong": "#CFC4B4",
+              "divergent": {
+                "mid": "#FAF7F2",
+                "neg": "#B83227",
+                "pos": "#0F5499"
+              },
+              "emphasis": {
+                "anomaly": "#B83227",
+                "benchmark": "#1C1917",
+                "context": "#9C948A",
+                "focal": "#0F5499",
+                "forecastAlpha": 0.5
+              },
+              "fontFamily": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "fontMono": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+              "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap",
+              "gridColor": "rgba(28, 25, 23, 0.07)",
+              "id": "10-editorial-warm-paper",
+              "isDark": false,
+              "label": "Editorial Warm Paper",
+              "name": "editorial-warm-paper",
+              "palette": [
+                "#0F5499",
+                "#B52B22",
+                "#16806B",
+                "#A67700",
+                "#632258",
+                "#4182B0",
+                "#6E4020",
+                "#736C65"
+              ],
+              "semantic": {
+                "info": "#0F5499",
+                "negative": "#B83227",
+                "neutral": "#6B6560",
+                "positive": "#1B6E4B",
+                "warning": "#A15C07"
+              },
+              "sequential": [
+                "#F2EBE1",
+                "#DDD0BE",
+                "#BBA68D",
+                "#927A62",
+                "#624C3C",
+                "#33241D"
+              ],
+              "status": {
+                "danger": "#B83227",
+                "info": "#0F5499",
+                "neutral": "#6B6560",
+                "success": "#1B6E4B",
+                "warning": "#A15C07"
+              },
+              "surface": "#F3EEE6",
+              "surfaceRaised": "#FFFFFF",
+              "textMuted": "#6B6560",
+              "textPrimary": "#1C1917",
+              "textSecondary": "#44403C",
+              "tooltipBg": "rgba(28, 25, 23, 0.94)",
+              "tooltipText": "#FAF7F2",
+              "zeroLine": "#44403C"
+            }
+          },
+          "tooltip": {
+            "animation": false,
+            "backgroundColor": "rgba(28, 25, 23, 0.94)",
+            "bodyColor": "#FAF7F2",
+            "bodyFont": {
+              "family": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+              "size": 12,
+              "weight": "400"
+            },
+            "borderColor": "#CFC4B4",
+            "borderWidth": 1,
+            "boxPadding": 6,
+            "callbacks": {
+              "label": "[Function:label]",
+              "title": "[Function:title]"
+            },
+            "cornerRadius": 6,
+            "enabled": true,
+            "padding": {
+              "bottom": 10,
+              "left": 14,
+              "right": 14,
+              "top": 10
+            },
+            "titleColor": "#FAF7F2",
+            "titleFont": {
+              "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            },
+            "usePointStyle": true
+          }
+        },
+        "responsive": true,
+        "scales": {
+          "x": {
+            "border": {
+              "display": false
+            },
+            "grid": {
+              "display": false
+            },
+            "max": 100,
+            "min": 0,
+            "ticks": {
+              "callback": "[Function:callback]",
+              "color": "#44403C",
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "stepSize": 25
+            },
+            "title": {
+              "color": "#44403C",
+              "display": true,
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "text": "Part cumulée des segments de marché (largeur)"
+            },
+            "type": "linear"
+          },
+          "y": {
+            "beginAtZero": true,
+            "border": {
+              "display": false
+            },
+            "grid": {
+              "display": false
+            },
+            "max": 100,
+            "min": 0,
+            "ticks": {
+              "callback": "[Function:callback]",
+              "color": "#44403C",
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "stepSize": 25
+            },
+            "title": {
+              "color": "#44403C",
+              "display": true,
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11
+              },
+              "text": "Part de chaque motorisation dans le segment (hauteur)"
+            },
+            "type": "linear"
+          }
+        },
+        "themeName": "editorial-warm-paper"
+      },
+      "plugins": [
+        {
+          "id": "kcCompactResize",
+          "resize": "[Function:resize]"
+        },
+        {
+          "beforeDatasetsDraw": "[Function:beforeDatasetsDraw]",
+          "id": "mekkoRectsPlugin"
+        }
+      ],
+      "type": "scatter"
+    },
+    "kind": "chart-config"
+  }
+}

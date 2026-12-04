@@ -1,0 +1,387 @@
+{
+  "_meta": {
+    "family": "07-hierarchie-reseau",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "arc-diagram",
+    "themeName": "editorial-warm-paper"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": [
+              "rgba(156, 148, 138, 0.4)",
+              "rgba(156, 148, 138, 0.4)",
+              "rgba(156, 148, 138, 0.4)",
+              "rgba(156, 148, 138, 0.4)",
+              "rgba(156, 148, 138, 0.4)",
+              "#0F5499",
+              "#B83227"
+            ],
+            "borderColor": [
+              "#9C948A",
+              "#9C948A",
+              "#9C948A",
+              "#9C948A",
+              "#9C948A",
+              "#0F5499",
+              "#B83227"
+            ],
+            "borderWidth": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              2
+            ],
+            "data": [
+              {
+                "borderColor": "#9C948A",
+                "borderWidth": 1,
+                "color": "rgba(156, 148, 138, 0.4)",
+                "id": "node-0",
+                "label": "1. Ingestion",
+                "r": 8,
+                "role": "context",
+                "x": 1,
+                "y": 0
+              },
+              {
+                "borderColor": "#9C948A",
+                "borderWidth": 1,
+                "color": "rgba(156, 148, 138, 0.4)",
+                "id": "node-1",
+                "label": "2. Validation",
+                "r": 8,
+                "role": "context",
+                "x": 2,
+                "y": 0
+              },
+              {
+                "borderColor": "#9C948A",
+                "borderWidth": 1,
+                "color": "rgba(156, 148, 138, 0.4)",
+                "id": "node-2",
+                "label": "3. Dédoublonnage",
+                "r": 8,
+                "role": "context",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "borderColor": "#9C948A",
+                "borderWidth": 1,
+                "color": "rgba(156, 148, 138, 0.4)",
+                "id": "node-3",
+                "label": "4. Enrichissement",
+                "r": 8,
+                "role": "context",
+                "x": 4,
+                "y": 0
+              },
+              {
+                "borderColor": "#9C948A",
+                "borderWidth": 1,
+                "color": "rgba(156, 148, 138, 0.4)",
+                "id": "node-4",
+                "label": "5. Feature Store",
+                "r": 8,
+                "role": "context",
+                "x": 5,
+                "y": 0
+              },
+              {
+                "borderColor": "#0F5499",
+                "borderWidth": 2,
+                "color": "#0F5499",
+                "id": "node-5",
+                "label": "6. Inférence IA",
+                "r": 12,
+                "role": "focal",
+                "x": 6,
+                "y": 0
+              },
+              {
+                "borderColor": "#B83227",
+                "borderWidth": 2,
+                "color": "#B83227",
+                "id": "node-6",
+                "label": "7. Alerting / Dispatch",
+                "r": 10,
+                "role": "anomaly",
+                "x": 7,
+                "y": 0
+              }
+            ],
+            "label": "Étapes du Pipeline",
+            "pointHitRadius": 14,
+            "pointHoverRadius": "[Function:pointHoverRadius]",
+            "pointRadius": "[Function:pointRadius]"
+          }
+        ],
+        "links": [
+          {
+            "label": "Flux Brut",
+            "source": 0,
+            "target": 1,
+            "value": 8
+          },
+          {
+            "label": "Données Conformes",
+            "source": 1,
+            "target": 2,
+            "value": 7
+          },
+          {
+            "label": "Rejet / Erreur Schéma",
+            "role": "anomaly",
+            "source": 1,
+            "target": 6,
+            "value": 2
+          },
+          {
+            "label": "Flux Unique",
+            "source": 2,
+            "target": 3,
+            "value": 6
+          },
+          {
+            "label": "Archivage Froid",
+            "source": 0,
+            "target": 4,
+            "value": 4
+          },
+          {
+            "label": "Vecteurs Calculés",
+            "role": "focal",
+            "source": 3,
+            "target": 5,
+            "value": 6
+          },
+          {
+            "label": "Features Historiques",
+            "source": 4,
+            "target": 5,
+            "value": 3
+          },
+          {
+            "label": "Détections Anomalies",
+            "role": "focal",
+            "source": 5,
+            "target": 6,
+            "value": 5
+          }
+        ]
+      },
+      "options": {
+        "animation": false,
+        "barPercentage": 0.9,
+        "categoryPercentage": 0.8,
+        "elements": {
+          "bar": {
+            "borderRadius": 4
+          },
+          "line": {
+            "borderWidth": 2,
+            "tension": 0
+          },
+          "point": {
+            "hitRadius": 10,
+            "hoverRadius": 6,
+            "radius": 4
+          }
+        },
+        "hover": {
+          "animationDuration": 100,
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "interaction": {
+          "axis": "xy",
+          "intersect": false,
+          "mode": "nearest"
+        },
+        "layout": {
+          "padding": {
+            "bottom": 16,
+            "left": 16,
+            "right": 20,
+            "top": 20
+          }
+        },
+        "maintainAspectRatio": false,
+        "plugins": {
+          "arcMeta": {
+            "isDark": false,
+            "palette": [
+              "#0F5499",
+              "#B52B22",
+              "#16806B",
+              "#A67700",
+              "#632258",
+              "#4182B0",
+              "#6E4020",
+              "#736C65"
+            ],
+            "tokens": {
+              "axisColor": "#BFB5A6",
+              "bg": "#FAF7F2",
+              "border": "#E5DDD2",
+              "borderStrong": "#CFC4B4",
+              "divergent": {
+                "mid": "#FAF7F2",
+                "neg": "#B83227",
+                "pos": "#0F5499"
+              },
+              "emphasis": {
+                "anomaly": "#B83227",
+                "benchmark": "#1C1917",
+                "context": "#9C948A",
+                "focal": "#0F5499",
+                "forecastAlpha": 0.5
+              },
+              "fontFamily": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "fontMono": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+              "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap",
+              "gridColor": "rgba(28, 25, 23, 0.07)",
+              "id": "10-editorial-warm-paper",
+              "isDark": false,
+              "label": "Editorial Warm Paper",
+              "name": "editorial-warm-paper",
+              "palette": [
+                "#0F5499",
+                "#B52B22",
+                "#16806B",
+                "#A67700",
+                "#632258",
+                "#4182B0",
+                "#6E4020",
+                "#736C65"
+              ],
+              "semantic": {
+                "info": "#0F5499",
+                "negative": "#B83227",
+                "neutral": "#6B6560",
+                "positive": "#1B6E4B",
+                "warning": "#A15C07"
+              },
+              "sequential": [
+                "#F2EBE1",
+                "#DDD0BE",
+                "#BBA68D",
+                "#927A62",
+                "#624C3C",
+                "#33241D"
+              ],
+              "status": {
+                "danger": "#B83227",
+                "info": "#0F5499",
+                "neutral": "#6B6560",
+                "success": "#1B6E4B",
+                "warning": "#A15C07"
+              },
+              "surface": "#F3EEE6",
+              "surfaceRaised": "#FFFFFF",
+              "textMuted": "#6B6560",
+              "textPrimary": "#1C1917",
+              "textSecondary": "#44403C",
+              "tooltipBg": "rgba(28, 25, 23, 0.94)",
+              "tooltipText": "#FAF7F2",
+              "zeroLine": "#44403C"
+            }
+          },
+          "legend": {
+            "display": false
+          },
+          "tooltip": {
+            "animation": false,
+            "backgroundColor": "rgba(28, 25, 23, 0.94)",
+            "bodyColor": "#FAF7F2",
+            "bodyFont": {
+              "family": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+              "size": 12,
+              "weight": "400"
+            },
+            "borderColor": "#CFC4B4",
+            "borderWidth": 1,
+            "boxPadding": 6,
+            "callbacks": {
+              "label": "[Function:label]",
+              "title": "[Function:title]"
+            },
+            "cornerRadius": 6,
+            "enabled": true,
+            "padding": {
+              "bottom": 10,
+              "left": 14,
+              "right": 14,
+              "top": 10
+            },
+            "titleColor": "#FAF7F2",
+            "titleFont": {
+              "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            },
+            "usePointStyle": true
+          }
+        },
+        "responsive": true,
+        "scales": {
+          "x": {
+            "afterBuildTicks": "[Function:afterBuildTicks]",
+            "border": {
+              "color": "#CFC4B4",
+              "width": 1.5
+            },
+            "grid": {
+              "display": false,
+              "drawBorder": false
+            },
+            "max": 7.8,
+            "min": 0.19999999999999996,
+            "ticks": {
+              "autoSkip": false,
+              "callback": "[Function:callback]",
+              "color": "#1C1917",
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 11,
+                "weight": "600"
+              },
+              "padding": 10,
+              "stepSize": 1
+            }
+          },
+          "y": {
+            "border": {
+              "display": false
+            },
+            "grid": {
+              "display": false,
+              "drawBorder": false
+            },
+            "max": 6,
+            "min": -0.5,
+            "ticks": {
+              "color": "#44403C",
+              "display": false
+            }
+          }
+        },
+        "themeName": "editorial-warm-paper"
+      },
+      "plugins": [
+        {
+          "beforeDatasetsDraw": "[Function:beforeDatasetsDraw]",
+          "id": "arcDiagramLinksPlugin"
+        }
+      ],
+      "type": "scatter"
+    },
+    "kind": "chart-config"
+  }
+}

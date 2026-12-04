@@ -1,0 +1,45 @@
+{
+  "id": "observatoire",
+  "name": "Observatoire",
+  "usage": "Revues produit, data et engineering sur écran sombre : surfaces calmes, filet lumineux, sans intercalaire en aplat saturé",
+  "mode": "sombre",
+  "fonts": {
+    "heading": {
+      "family": "Space Grotesk",
+      "fallback": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    },
+    "body": {
+      "family": "Inter",
+      "fallback": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    },
+    "files": [
+      {
+        "family": "Space Grotesk",
+        "file": "polices/space-grotesk-latin-wght-normal.woff2",
+        "weight": "300 700"
+      },
+      {
+        "family": "Inter",
+        "file": "polices/inter-latin-wght-normal.woff2",
+        "weight": "100 900"
+      }
+    ]
+  },
+  "commentBand": 132,
+  "chart": { "minFontPx": 24 },
+  "zones": {
+    "graphique": [{ "x": 108, "y": 268, "w": 1704, "h": 684 }],
+    "graphique-commentaire": [{ "x": 108, "y": 268, "w": 1168, "h": 684 }],
+    "comparaison": [
+      { "x": 108, "y": 392, "w": 824, "h": 560 },
+      { "x": 988, "y": 392, "w": 824, "h": 560 }
+    ],
+    "chiffre-cle": [{ "x": 108, "y": 292, "w": 1168, "h": 520 }],
+    "rangee-kpi": [{ "x": 108, "y": 268, "w": 1704, "h": 684 }],
+    "kpi-graphique": [
+      { "x": 108, "y": 268, "w": 492, "h": 684 },
+      { "x": 648, "y": 268, "w": 1164, "h": 684 }
+    ],
+    "tableau": [{ "x": 108, "y": 268, "w": 1704, "h": 684 }]
+  }
+}

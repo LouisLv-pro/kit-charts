@@ -20,7 +20,7 @@ const GABARITS_DIR = path.join(ROOT_DIR, 'gabarits');
 const themeTokens = require(path.join(ROOT_DIR, 'themes/theme-tokens.js'));
 const { buildSpec, slugify, loadSource } = require('./make-chart.js');
 const { prepareChart, assemblePage } = require('./compile-chart.js');
-const { escapeHtml, loadRegistry, getTemplateEntry } = require('./shared.js');
+const { escapeHtml, loadRegistry, getTemplateEntry, readPackageFileCached } = require('./shared.js');
 const { validateChartSpec, LENGTH_ENCODED_TEMPLATES } = require('./validate-chart.js');
 const VD = require('./validate-deck.js');
 const { resolveAnalyses, rowsToKpiObject, resolveUserPath } = require('./deck-data.js');
@@ -30,6 +30,8 @@ const { INTENTS } = require('./recommend-template.js');
 
 const DARK_THEME = 'nord-cognitive-dark';
 const KPI_FAMILY = '00-kpi-card';
+const TABLE_FAMILY = '09-tableaux-dataviz';
+const KPI_CHART_FAMILY = /^0[1-6]-/;
 const { COMPARABLE_FAMILY } = VD;
 const STACKED = new Set(['stacked-bar-chart']);
 /** Templates dont l'axe de valeur est déjà ramené à 0-100 % : pas d'échelle commune en valeurs brutes. */
@@ -78,6 +80,134 @@ const staticAssetCache = new Map();
 function readGabaritAsset(rel) {
   if (!staticAssetCache.has(rel)) staticAssetCache.set(rel, fs.readFileSync(path.join(GABARITS_DIR, rel), 'utf8'));
   return /** @type {string} */ (staticAssetCache.get(rel));
+}
+
+/** @param {string} rel @returns {string | null} */
+function readOptionalGabaritAsset(rel) {
+  const full = path.join(GABARITS_DIR, rel);
+  if (!fs.existsSync(full)) return null;
+  return readGabaritAsset(rel);
+}
+
+const ENGINE_MODULES = [
+  'deck-model.js',
+  'deck-storage.js',
+  'deck-render.js',
+  'sheet-parse.js',
+  'editor-checks.js',
+  'editor-appearance.js',
+  'editor-gallery.js',
+  'editor-sheet.js',
+  'editor-fragments.js',
+  'editor-stage.js',
+  'editor-filmstrip.js',
+  'editor-inspector.js',
+  'present.js',
+  'moteur.js'
+];
+
+const LS = String.fromCharCode(0x2028);
+const LINE_SEPARATORS = new RegExp(`[${LS}${String.fromCharCode(0x2029)}]`, 'g');
+/** JSON compact et sûr pour <script type="application/json"> (<, >, U+2028, U+2029 échappés). @param {any} value */
+function compactScriptJson(value) {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(LINE_SEPARATORS, c => (c === LS ? '\\u2028' : '\\u2029'));
+}
+
+/** @type {string | null} */
+let deckCatalogJsonCache = null;
+/** Catalogue statique des 12 gabarits et 73 templates (JSON pré-sérialisé, mis en cache). */
+function getDeckCatalogJson() {
+  if (deckCatalogJsonCache !== null) return deckCatalogJsonCache;
+  const gabarits = [...loadGabarits().values()].map(g => g.meta);
+  const registry = loadRegistry();
+  const templates = (registry.templates || []).map((/** @type {any} */ t) => {
+    const htmlTemplate = readPackageFileCached(t.paths.html);
+    const jsContent = readPackageFileCached(t.paths.js);
+    return {
+      id: t.id,
+      family: t.family,
+      name: t.name,
+      description: t.description,
+      dataRequirements: t.dataRequirements,
+      supportedFeatures: t.supportedFeatures,
+      htmlTemplate,
+      isCard: /function\s+renderCard\b/.test(jsContent),
+      isTable: htmlTemplate.includes('{{TABLE_ID}}')
+    };
+  });
+  deckCatalogJsonCache = compactScriptJson({ gabarits, templates });
+  return deckCatalogJsonCache;
+}
+
+/** État canonique embarqué dans <script id="kc-deck-state" type="application/json">. @param {any} ctx */
+function buildDeckState(ctx) {
+  const { plan, deck, themeName, style, brand, logo, logoDataUri, single } = ctx;
+  const serializedBrand = brand
+    ? {
+        name: brand.name,
+        isDark: Boolean(brand.isDark),
+        style: brand.style || null,
+        colors: clone(brand.colors),
+        fonts: clone(brand.fonts),
+        footer: brand.footer || null,
+        fontFaces: (brand.fontFiles || []).map((/** @type {any} */ f) => ({
+          family: f.family,
+          weight: f.weight,
+          format: f.format,
+          dataUri: `data:${DS.FONT_MIME[f.format] || 'font/woff2'};base64,${f.bytes.toString('base64')}`
+        }))
+      }
+    : null;
+  return {
+    version: 1,
+    id: slugify(deck.title.trim(), 'diaporama'),
+    edited: false,
+    title: deck.title.trim(),
+    subtitle: text(deck.subtitle),
+    author: text(deck.author),
+    date: text(deck.date),
+    theme: themeName,
+    style: style.id,
+    brand: serializedBrand,
+    logoDataUri: logoDataUri || null,
+    logoLightDataUri: (logo && logo.light) || null,
+    logoDarkDataUri: (logo && logo.dark) || null,
+    singleSection: single || null,
+    slides: plan.map((/** @type {any} */ e) => ({
+      id: `s-${e.n}`,
+      gabarit: e.gabarit,
+      structure: Boolean(e.structure),
+      hidden: false,
+      section: e.section ? e.section.title : null,
+      sectionTitle: e.sectionTitle || null,
+      appendix: Boolean(e.appendix),
+      key: Boolean(e.key),
+      title: e.title,
+      subtitle: e.structure ? (e.gabarit === 'couverture' ? text(deck.subtitle) : null) : text(e.src && e.src.subtitle),
+      measure: e.measure || null,
+      comment: e.comment || null,
+      notes: e.structure ? '' : (e.src && typeof e.src.notes === 'string' ? e.src.notes : ''),
+      partLabel: e.partLabel || null,
+      items: Array.isArray(e.items) ? e.items.slice() : [],
+      actions: Array.isArray(e.actions) ? e.actions.slice() : [],
+      captions: Array.isArray(e.captions) ? e.captions.slice() : [],
+      charts: (e.specs || []).map((/** @type {any} */ sp, /** @type {number} */ i) => ({
+        templateId: sp.targetTemplateId,
+        spec: clone(sp),
+        polarity: (e.polarities && e.polarities[i]) || (sp.colorStrategy && sp.colorStrategy.metricPolarity) || null,
+        focus: sp.cognitiveFeatures && sp.cognitiveFeatures.focus !== undefined ? sp.cognitiveFeatures.focus : null,
+        showDataLabels: sp.cognitiveFeatures ? sp.cognitiveFeatures.showDataLabels : undefined,
+        footnote: (sp.layout && sp.layout.footnote) || '',
+        valueAxisMax:
+          sp.cognitiveFeatures && sp.cognitiveFeatures.valueAxis && typeof sp.cognitiveFeatures.valueAxis.max === 'number'
+            ? sp.cognitiveFeatures.valueAxis.max
+            : null
+      }))
+    }))
+  };
 }
 
 /** Référence d'une diapositive pour un message (format du § 6). @param {any} e */
@@ -212,6 +342,16 @@ function chartOptions(entry, i, analyses, themeName, templateOverride) {
   };
 }
 
+/** @param {number | number[]} charts @param {number} n */
+function chartsAccepts(charts, n) {
+  return Array.isArray(charts) ? n >= charts[0] && n <= charts[1] : charts === n;
+}
+
+/** @param {number | number[]} charts */
+function chartsLabel(charts) {
+  return Array.isArray(charts) ? `${charts[0]} à ${charts[1]}` : String(charts);
+}
+
 /**
  * Construit les graphiques d'une preuve et choisit son gabarit (§ 3 et § 4).
  * @returns {{errors: any[], notes: string[]}}
@@ -223,15 +363,18 @@ function buildProof(entry, ctx) {
   /** @type {string[]} */
   const notes = [];
   const s = entry.src;
-  const ids = entry.analyses;
-  if (ids.length > 2) return { errors, notes }; // DECK_MAX_CHARTS : émise par validatePlan
+  let ids = entry.analyses.slice();
+  let order = ids.map((_, i) => i);
+  if (ids.length > 4) return { errors, notes }; // DECK_MAX_CHARTS : émise par validatePlan
   const mismatch = (msg, fix) => errors.push(issue('DECK_GABARIT_MISMATCH', 'ERROR', entry, msg, fix));
 
   const imposed = typeof s.gabarit === 'string' ? gabarits.get(s.gabarit) : null;
   if (imposed) {
     const m = imposed.meta;
     if (m.charts === 0) return mismatch(`Le gabarit « ${m.id} » est une diapositive de structure, ajoutée par le CLI`, 'retirer « gabarit » : le CLI ajoute lui-même la structure'), { errors, notes };
-    if (m.charts !== ids.length) return mismatch(`Le gabarit « ${m.id} » porte ${m.charts} graphique(s), la diapositive cite ${ids.length} analyse(s)`, `retirer « gabarit », ou citer ${m.charts} analyse(s)`), { errors, notes };
+    if (ids.length <= 2 && !chartsAccepts(m.charts, ids.length)) {
+      return mismatch(`Le gabarit « ${m.id} » porte ${chartsLabel(m.charts)} graphique(s), la diapositive cite ${ids.length} analyse(s)`, `retirer « gabarit », ou citer ${chartsLabel(m.charts)} analyse(s)`), { errors, notes };
+    }
     if (entry.comment && m.comment === 'interdit') return mismatch(`Le gabarit « ${m.id} » n'accepte pas de commentaire`, 'retirer « comment » (le mettre dans « notes »), ou choisir graphique-commentaire'), { errors, notes };
     if (!entry.comment && m.comment === 'requis') return mismatch(`Le gabarit « ${m.id} » demande un commentaire`, 'écrire « comment », ou retirer « gabarit »'), { errors, notes };
   }
@@ -249,9 +392,30 @@ function buildProof(entry, ctx) {
   }
   const t0 = built[0].spec.targetTemplateId;
   const f0 = familyOf(t0);
+  let isKpiGraphique = false;
 
-  if (ids.length === 2) {
+  if (ids.length >= 3) {
+    if (f0 !== KPI_FAMILY) return { errors, notes }; // DECK_MAX_CHARTS : émise par validatePlan
+    for (let i = 1; i < ids.length; i++) {
+      let bi;
+      try {
+        bi = buildSpec(chartOptions(entry, i, analyses, themeName));
+      } catch (err) {
+        buildError(ids[i], err);
+        return { errors, notes };
+      }
+      if (familyOf(bi.spec.targetTemplateId) !== KPI_FAMILY) return { errors, notes }; // DECK_MAX_CHARTS
+      built.push(bi);
+    }
+    entry.families = built.map(b => familyOf(b.spec.targetTemplateId));
+    if (imposed && !chartsAccepts(imposed.meta.charts, ids.length)) {
+      const m = imposed.meta;
+      mismatch(`Le gabarit « ${m.id} » porte ${chartsLabel(m.charts)} graphique(s), la diapositive cite ${ids.length} analyse(s)`, `retirer « gabarit », ou citer ${chartsLabel(m.charts)} analyse(s)`);
+      return { errors, notes };
+    }
+  } else if (ids.length === 2) {
     const wanted = pick(s.template, 1);
+    const scalarTemplate = typeof s.template === 'string';
     const incompatible = (t1, why) =>
       errors.push(
         issue(
@@ -262,57 +426,104 @@ function buildProof(entry, ctx) {
           `faire deux diapositives : une pour ${ids[0]}, une pour ${ids[1]}`
         )
       );
-    if (wanted && wanted !== t0) {
-      incompatible(wanted, 'une comparaison montre deux graphiques de même forme');
-      return { errors, notes };
+    let b1Free = null;
+    if (!scalarTemplate && (f0 === KPI_FAMILY || KPI_CHART_FAMILY.test(String(f0)))) {
+      try {
+        b1Free = buildSpec(chartOptions(entry, 1, analyses, themeName));
+      } catch {
+        b1Free = null;
+      }
     }
-    if (!(f0 === KPI_FAMILY || COMPARABLE_FAMILY.test(String(f0)))) {
-      incompatible(t0, `la famille ${f0} ne se compare pas côte à côte (familles 01 à 05, ou deux cartes KPI)`);
+    const t1Free = b1Free ? b1Free.spec.targetTemplateId : null;
+    const f1Free = t1Free ? familyOf(t1Free) : null;
+    const isPairKpiChart =
+      Boolean(b1Free) &&
+      ((f0 === KPI_FAMILY && KPI_CHART_FAMILY.test(String(f1Free))) ||
+        (KPI_CHART_FAMILY.test(String(f0)) && f1Free === KPI_FAMILY));
+    if (isPairKpiChart) {
+      if (imposed && imposed.meta.id === 'comparaison') {
+        incompatible(t1Free, 'une comparaison montre deux graphiques de même forme');
+        return { errors, notes };
+      }
+      if (f1Free === KPI_FAMILY) {
+        built.unshift(b1Free);
+        order = [1, 0];
+        ids = [ids[1], ids[0]];
+        entry.analyses = ids;
+        entry.polarities = [entry.polarities[1], entry.polarities[0]];
+      } else {
+        built.push(b1Free);
+      }
+      isKpiGraphique = true;
+    } else if (imposed && imposed.meta.id === 'rangee-kpi' && f0 === KPI_FAMILY && f1Free === KPI_FAMILY) {
+      built.push(b1Free);
+    } else if (imposed && imposed.meta.id === 'kpi-graphique') {
+      mismatch(
+        'Le gabarit « kpi-graphique » demande une carte KPI (00-kpi-card) et un graphique (familles 01 à 06)',
+        'retirer « gabarit », ou associer une carte KPI et un graphique des familles 01 à 06'
+      );
       return { errors, notes };
-    }
-    try {
-      built.push(buildSpec(chartOptions(entry, 1, analyses, themeName, t0)));
-    } catch (err) {
-      incompatible(t0, `la seconde analyse ne se lit pas avec ce template (${String(err && err.message ? err.message : err).replace(/\s+/g, ' ')})`);
-      return { errors, notes };
+    } else {
+      if (wanted && wanted !== t0) {
+        incompatible(wanted, 'une comparaison montre deux graphiques de même forme');
+        return { errors, notes };
+      }
+      if (!(f0 === KPI_FAMILY || COMPARABLE_FAMILY.test(String(f0)))) {
+        incompatible(t0, `la famille ${f0} ne se compare pas côte à côte (familles 01 à 05, ou deux cartes KPI)`);
+        return { errors, notes };
+      }
+      try {
+        built.push(buildSpec(chartOptions(entry, 1, analyses, themeName, t0)));
+      } catch (err) {
+        incompatible(t0, `la seconde analyse ne se lit pas avec ce template (${String(err && err.message ? err.message : err).replace(/\s+/g, ' ')})`);
+        return { errors, notes };
+      }
     }
   }
 
   // Choix du gabarit : la première règle qui s'applique gagne.
   let gabarit;
   if (imposed) gabarit = imposed.meta.id;
+  else if (ids.length >= 3) gabarit = 'rangee-kpi';
+  else if (isKpiGraphique) gabarit = 'kpi-graphique';
   else if (ids.length === 2) gabarit = 'comparaison';
   else if (f0 === KPI_FAMILY) gabarit = 'chiffre-cle';
+  else if (f0 === TABLE_FAMILY) gabarit = 'tableau';
   else if (entry.comment) gabarit = 'graphique-commentaire';
   else gabarit = 'graphique';
   const meta = gabarits.get(gabarit).meta;
   if (imposed && Array.isArray(meta.families) && meta.families.length) {
-    const outside = built.map(b => familyOf(b.spec.targetTemplateId)).filter(f => !meta.families.includes(f));
-    if (outside.length) {
-      mismatch(`Le gabarit « ${gabarit} » n'accepte pas la famille ${outside[0]} (${t0})`, `retirer « gabarit », ou choisir un template des familles ${meta.families.join(', ')}`);
+    const bad = built.find(b => !meta.families.includes(familyOf(b.spec.targetTemplateId)));
+    if (bad) {
+      const badTpl = bad.spec.targetTemplateId;
+      mismatch(`Le gabarit « ${gabarit} » n'accepte pas la famille ${familyOf(badTpl)} (${badTpl})`, `retirer « gabarit », ou choisir un template des familles ${meta.families.join(', ')}`);
       return { errors, notes };
     }
   }
   entry.gabarit = gabarit;
 
-  const captions = ids.map((id, i) => text(pick(s.captions, i)) || id);
+  const captions = ids.map((id, i) => text(pick(s.captions, order[i])) || id);
   built.forEach((b, i) => {
     const spec = b.spec;
     // La zone du graphique vient du style : le graphique est dessiné à sa taille, sans marge de carte.
     const zone = DS.zoneFor(style, gabarit, i, Boolean(entry.comment));
-    // Carte KPI : titrée par la mesure, sinon par sa légende en comparaison, sinon par l'id de
+    // Carte KPI : titrée par la mesure, sinon par sa légende en comparaison/rangée, sinon par l'id de
     // l'analyse. Jamais par le titre-constat, déjà écrit en tête de la diapositive (spec § 4).
     const fd = spec.formattedData;
     if (familyOf(spec.targetTemplateId) === KPI_FAMILY && fd && typeof fd === 'object' && fd.title === spec.layout.title) {
-      fd.title = entry.measure || (gabarit === 'comparaison' ? captions[i] : ids[i]);
+      if (gabarit === 'rangee-kpi') fd.title = captions[i];
+      else fd.title = entry.measure || (gabarit === 'comparaison' ? captions[i] : ids[i]);
     }
-    spec.layout.height = DS.chartHeight(zone, Boolean(spec.layout.footnote));
+    spec.layout.height =
+      gabarit === 'tableau'
+        ? Math.max(200, Math.round(zone.h - (spec.layout.footnote ? 32 : 0)))
+        : DS.chartHeight(zone, Boolean(spec.layout.footnote));
     spec.layout.containerId = `diapo-${entry.n}-graphique-${i + 1}`;
     spec.layout.canvasId = `diapo-${entry.n}-canvas-${i + 1}`;
   });
 
-  // Échelle commune : même mesure écrite, même template, encodage par longueur.
-  if (built.length === 2) {
+  // Échelle commune : même mesure écrite, même template, encodage par longueur (comparaison seule).
+  if (gabarit === 'comparaison' && built.length === 2) {
     const [a, b] = built.map(x => x.spec);
     const same = a.targetTemplateId === b.targetTemplateId && LENGTH_ENCODED_TEMPLATES.has(a.targetTemplateId);
     const normalized = NORMALIZED_AXIS.has(a.targetTemplateId);
@@ -407,11 +618,27 @@ ${sections.join('\n')}
     <div class="kc-deck-live" aria-live="polite" data-kc-live></div>
   </div>`;
 
-  const extraCss = `\n${readGabaritAsset('_commun/diaporama.css')}\n${readGabaritAsset('_moteur/moteur.css')}
-    .kc-deck-section { margin: 12px 18px 0; font-size: 0.8rem; font-weight: 600; color: var(--kc-text-muted, #64748b); }
-${DS.styleCss(style, tokens, brand)}`;
-  // Après les graphiques : le moteur du diaporama.
-  const afterInit = 'if (window.KitChartsDeck) window.KitChartsDeck.init();';
+  const presentCss = readOptionalGabaritAsset('_moteur/present.css');
+  const extraCss = `\n${readGabaritAsset('_commun/diaporama.css')}\n${readGabaritAsset('_moteur/moteur.css')}${presentCss ? `\n${presentCss}` : ''}
+    .kc-deck-section { margin: 12px 18px 0; font-size: 0.8rem; font-weight: 600; color: var(--kc-text-muted, #64748b); }`;
+  const activeStyleCss = DS.styleCss(style, tokens, brand);
+
+  const deckState = buildDeckState(ctx);
+  const headTags = [
+    `  <script id="kc-deck-state" type="application/json">\n${compactScriptJson(deckState)}\n  </script>`,
+    `  <script id="kc-deck-catalog" type="application/json">\n${getDeckCatalogJson()}\n  </script>`,
+    `  <script id="kc-styles-catalog" type="application/json">\n${compactScriptJson(DS.stylesCatalogPayload(style.id))}\n  </script>`
+  ];
+
+  const gabaritScripts = [
+    readGabaritAsset('_commun/chrome.js').replace(/<img\b/g, '\\x3cimg'),
+    ...[...gabarits.keys()].map(id => readGabaritAsset(`${id}/gabarit.js`))
+  ];
+  const engineScripts = ENGINE_MODULES.map(f => readOptionalGabaritAsset(`_moteur/${f}`)).filter(Boolean);
+
+  // Après les graphiques : capture du source SSR puis démarrage du moteur du diaporama.
+  const afterInit =
+    'if (window.KitChartsDeckStorage) window.KitChartsDeckStorage.captureSource(); if (window.KitChartsDeck) window.KitChartsDeck.init();';
   // Les graphiques attendent les polices intégrées (sinon leurs textes seraient mesurés avec la
   // police de repli) et sont réglés pour la diapositive par le script du style, sans toucher aux
   // templates ni à leurs snapshots.
@@ -422,8 +649,13 @@ ${DS.styleCss(style, tokens, brand)}`;
     bodyHtml,
     offline,
     extraCss,
+    activeStyleCss,
+    headTags,
     shell: 'diaporama',
-    extraScripts: [DS.browserScript(style, themeName), readGabaritAsset('_moteur/moteur.js')],
+    allThemes: true,
+    includeAllTemplates: true,
+    htmlAttrs: 'data-kc-standalone="true"',
+    extraScripts: [DS.browserScript(style, themeName), ...gabaritScripts, .../** @type {string[]} */ (engineScripts)],
     afterInit,
     ready: DS.FONTS_READY
   });
@@ -631,7 +863,7 @@ async function compileDeck(deck, bytes, o) {
 
   // 8. Page et écriture atomique : dossier temporaire voisin, puis renommage.
   const logoDataUri = (tokens.isDark ? logo.dark || logo.light : logo.light || logo.dark) || null;
-  const html = renderPage({ plan, deck, tokens, themeName, style, brand, logoDataUri, offline: o.offline, single });
+  const html = renderPage({ plan, deck, tokens, themeName, style, brand, logo, logoDataUri, offline: o.offline, single });
   const resolu = {
     version: 1,
     source: { deck: o.deckPath, data: resolveUserPath(deck.data.trim(), deckDir), brand: brandPath },
@@ -781,10 +1013,10 @@ function runDescribeDeck(args) {
     return 0;
   }
   // Sortie courte : l'agent la relit à chaque appel suivant (coût en tokens). Le détail : --json.
-  const SHORT = { data: 'dossier, ou fichier à colonne analysis', brand: 'marque.json', sections: '[{ title*, slides* }] ; une seule : aucun intercalaire', conclusion: '1 à 3 actions', analyses: '2 ids : comparaison', title: 'constat', subtitle: 'unité', key: 'fil rouge', columns: '{ label, value, series, x, y, r }' };
+  const SHORT = { data: 'dossier, ou fichier à colonne analysis', brand: 'marque.json', sections: '[{ title*, slides* }] ; une seule : aucun intercalaire', conclusion: '1 à 3 actions', analyses: '2 ids (comparaison ou KPI+graphique) ou 3-4 KPI', title: 'constat', subtitle: 'unité', key: 'fil rouge', columns: '{ label, value, series, x, y, r }' };
   const list = (fields, skipShort = []) => fields.map(f => `${f.name}${f.required ? '*' : ''}${SHORT[f.name] && !skipShort.includes(f.name) ? ` (${SHORT[f.name]})` : ''}`).join(', ');
   const structure = gabarits.filter(g => g.charts === 0).map(g => g.id);
-  const proofs = gabarits.filter(g => g.charts > 0).map(g => g.id);
+  const proofs = gabarits.filter(g => Array.isArray(g.charts) || g.charts > 0).map(g => g.id);
   const L = VD.DENSE_LIMITS;
   const lines = [
     DECK_USAGE.replace('Usage : ', ''),
@@ -792,7 +1024,7 @@ function runDescribeDeck(args) {
     `Preuve : ${list(VD.SLIDE_FIELDS).replace('analysis*, analyses*', 'analysis* ou analyses*')}`,
     `Gabarits : ${proofs.join(', ')} (choisis seuls) ; ${structure.join(', ')} (ajoutés)`,
     `Styles : ${DS.stylesLine()}`,
-    `Limites : titre ≤90 car (erreur >140), comment ≤30 mots (erreur >60), action ≤15 mots (max 3), key ≤3, ≤5 preuves/section, ≤${L.streak} lourdes de suite (>${L.categories} cat, >${L.series} séries, comparaison, fam 06-09), même measure consécutive → analyses:[a,b], même template/polarité par measure ; max 2 graphiques/diapo. Règles complètes : --json.`
+    `Limites : titre ≤90 car (erreur >140), comment ≤30 mots (erreur >60), action ≤15 mots (max 3), key ≤3, ≤5 preuves/section, ≤${L.streak} lourdes de suite (>${L.categories} cat, >${L.series} séries, comparaison, fam 06-09), ≤2 même template de suite (<50 % du corps), même measure consécutive → analyses:[a,b], même template/polarité par measure ; max 2 graphiques/diapo (ou 4 KPI). Règles complètes : --json.`
   ];
   console.log(lines.join('\n'));
   return 0;

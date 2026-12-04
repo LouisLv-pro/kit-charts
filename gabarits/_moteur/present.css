@@ -1,0 +1,1062 @@
+/* Mode présentation complet : panneau notes/chronomètre, relevé de réunion,
+   fenêtre orateur, vue d'ensemble, écran noir/blanc, zoom x2, pointeur laser,
+   indicateur et modales natives (<dialog>).
+   Lit les variables du thème en lecture seule ; ne définit que des variables --present-*. */
+
+:root {
+  --present-black: #000;
+  --present-white: #fff;
+  --present-panel-bg: #111827;
+  --present-panel-surface: #1e293b;
+  --present-panel-border: #334155;
+  --present-panel-text: #f8fafc;
+  --present-panel-muted: #cbd5e1;
+  --present-focus-dark: #93c5fd;
+  --present-veil: rgba(0, 0, 0, 0.72);
+  --present-z-overlay: 40;
+  --present-z-grid: 45;
+  --present-z-black: 50;
+  --present-z-help: 60;
+  --present-z-laser: 70;
+  --present-z-indicator: 80;
+  --present-panel-width: 380px;
+  --present-panel-max: 42vw;
+  --present-speaker-side-width: 480px;
+  --present-speaker-side-max: 46vw;
+  --present-speaker-next-height: 32%;
+  --present-help-width: 960px;
+  --present-help-col: 250px;
+  --present-cell-min: 240px;
+  --present-laser-color: #ef4444;
+  --present-laser-size: 16px;
+  --present-laser-halo: rgba(239, 68, 68, 0.45);
+  --present-warning-fg: #78350f;
+  --present-warning-bg: #fef3c7;
+  --present-warning-border: #f59e0b;
+  --present-late-fg: #7f1d1d;
+  --present-late-bg: #fee2e2;
+  --present-late-border: #ef4444;
+  --present-paused-fg: #0c4a6e;
+  --present-paused-bg: #e0f2fe;
+  --present-paused-border: #38bdf8;
+  --present-action-bg: #1d4ed8;
+  --present-action-fg: #ffffff;
+  --present-action-border: #60a5fa;
+  --present-notes-font: 1.125rem;
+  --present-duration: 0ms;
+  --present-zoom-duration: 0ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --present-duration: 150ms;
+    --present-zoom-duration: 240ms;
+  }
+}
+
+/* Disposition en mode présentation : scène 16:9 à gauche, panneau latéral optionnel à droite. */
+body[data-kc-mode='presentation'] .kc-deck {
+  display: flex;
+  flex-direction: row;
+  background: var(--present-black);
+  color: var(--present-panel-text);
+}
+
+body[data-kc-mode='presentation'] .kc-deck-bar,
+body[data-kc-mode='presentation'] .kc-deck-list,
+body[data-kc-mode='presentation'] .kc-deck-notes,
+body[data-kc-mode='presentation'] .kc-deck-inspector {
+  display: none;
+}
+
+body[data-kc-mode='presentation'] .kc-deck-stage {
+  position: relative;
+  inset: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  width: auto;
+  height: 100%;
+  background: var(--present-black);
+  cursor: pointer;
+}
+
+body[data-kc-mode='presentation'] .kc-deck.kc-present--idle,
+body[data-kc-mode='presentation'] .kc-deck.kc-present--idle * {
+  cursor: none;
+}
+
+body[data-kc-mode='presentation'] .kc-deck.kc-present--zoom-armed .kc-deck-stage {
+  cursor: zoom-in;
+}
+
+body[data-kc-mode='presentation'] .kc-deck.kc-present--zoomed .kc-deck-stage {
+  cursor: zoom-out;
+}
+
+body[data-kc-mode='presentation'] .kc-deck.kc-present--zoom-transition .kc-deck-scaler {
+  transition: transform var(--present-zoom-duration) ease-in-out;
+}
+
+body[data-kc-mode='presentation'] .kc-deck.kc-present--laser .kc-deck-stage,
+body[data-kc-mode='presentation'] .kc-deck.kc-present--laser .kc-deck-stage * {
+  cursor: none;
+}
+
+.kc-present-side[hidden],
+.kc-present-notes[hidden],
+.kc-present-minutes[hidden],
+.kc-present-planned[hidden],
+.kc-present-paused[hidden],
+.kc-present-clock-badge[hidden],
+.kc-present-warning[hidden],
+.kc-present-grid[hidden],
+.kc-present-black[hidden],
+.kc-present-help[hidden],
+.kc-present-laser[hidden],
+.kc-present-speaker-screen[hidden],
+.kc-present-next-empty[hidden],
+.kc-present-next-frame[hidden],
+.kc-present-progress[hidden] {
+  display: none;
+}
+
+/* Miniature fidèle 1920x1080 mise à l'échelle par --present-thumb-scale */
+.kc-present-thumb-frame {
+  display: block;
+  position: relative;
+  flex: none;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.kc-present-thumb-frame > .kc-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  visibility: visible;
+  transform-origin: 0 0;
+  transform: scale(var(--present-thumb-scale, 0.15));
+  pointer-events: none;
+}
+
+/* Pointeur laser */
+.kc-present-laser {
+  position: fixed;
+  z-index: var(--present-z-laser);
+  width: var(--present-laser-size);
+  height: var(--present-laser-size);
+  border-radius: 9999px;
+  background: var(--present-laser-color);
+  box-shadow:
+    0 0 0 2px var(--present-white),
+    0 0 0 8px var(--present-laser-halo);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Panneau latéral droit (Notes + Relevé) */
+.kc-present-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: min(var(--present-panel-width), var(--present-panel-max));
+  min-height: 0;
+  background: var(--present-panel-bg);
+  color: var(--present-panel-text);
+  border-left: 1px solid var(--present-panel-border);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  z-index: var(--present-z-overlay);
+}
+
+.kc-present-notes {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.kc-present-notes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.kc-present-now,
+.kc-present-position {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--present-panel-muted);
+}
+
+.kc-present-clock-row {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.kc-present-clock {
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--present-panel-text);
+}
+
+.kc-present-clock--warning {
+  color: var(--present-warning-fg);
+  background: var(--present-warning-bg);
+  border-color: var(--present-warning-border);
+}
+
+.kc-present-clock--late {
+  color: var(--present-late-fg);
+  background: var(--present-late-bg);
+  border-color: var(--present-late-border);
+}
+
+.kc-present-paused,
+.kc-present-clock-badge,
+.kc-present-warning {
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.kc-present-paused {
+  color: var(--present-paused-fg);
+  background: var(--present-paused-bg);
+  border-color: var(--present-paused-border);
+}
+
+.kc-present-clock-badge--warning,
+.kc-present-warning {
+  color: var(--present-warning-fg);
+  background: var(--present-warning-bg);
+  border-color: var(--present-warning-border);
+}
+
+.kc-present-clock-badge--late {
+  color: var(--present-late-fg);
+  background: var(--present-late-bg);
+  border-color: var(--present-late-border);
+}
+
+.kc-present-planned {
+  display: flex;
+  flex: 1 0 100%;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kc-present-planned-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.875rem;
+  color: var(--present-panel-muted);
+}
+
+.kc-present-label {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--present-panel-muted);
+}
+
+.kc-present-notes-text {
+  margin: 0;
+  font-size: var(--present-notes-font);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--present-panel-text);
+}
+
+.kc-present-notes-text--empty {
+  color: var(--present-panel-muted);
+}
+
+[data-kc-notes-size='1'] {
+  --present-notes-font: 0.9375rem;
+}
+
+[data-kc-notes-size='2'] {
+  --present-notes-font: 1.0625rem;
+}
+
+[data-kc-notes-size='3'] {
+  --present-notes-font: 1.1875rem;
+}
+
+[data-kc-notes-size='4'] {
+  --present-notes-font: 1.375rem;
+}
+
+[data-kc-notes-size='5'] {
+  --present-notes-font: 1.625rem;
+}
+
+.kc-present-next-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kc-present-next {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--present-panel-border);
+  border-radius: 6px;
+  background: var(--present-black);
+  pointer-events: none;
+}
+
+.kc-present-next-empty {
+  margin: 0;
+  padding: 20px 16px;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--present-panel-muted);
+}
+
+/* Panneau du relevé de réunion */
+.kc-present-minutes {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 20px;
+  border-top: 1px solid var(--present-panel-border);
+}
+
+.kc-present-notes[hidden] + .kc-present-minutes {
+  border-top: 0;
+}
+
+.kc-present-minutes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kc-present-minutes-head .kc-present-label {
+  margin: 0;
+}
+
+.kc-present-minutes-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kc-present-input {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-block-size: 36px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--present-panel-text);
+  background: var(--present-panel-surface);
+  border: 1px solid var(--present-panel-border);
+  border-radius: 6px;
+}
+
+.kc-present-input::placeholder {
+  color: var(--present-panel-muted);
+}
+
+.kc-present-input:focus-visible {
+  outline: 2px solid var(--present-focus-dark);
+  outline-offset: 2px;
+}
+
+.kc-present-button {
+  flex: none;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--present-panel-text);
+  background: var(--present-panel-surface);
+  border: 1px solid var(--present-panel-border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.kc-present-button:focus-visible {
+  outline: 2px solid var(--present-focus-dark);
+  outline-offset: 2px;
+}
+
+.kc-present-button:active {
+  transform: translateY(1px);
+}
+
+@media (hover: hover) {
+  .kc-present-button:hover {
+    background: var(--present-panel-border);
+  }
+}
+
+.kc-present-button--action {
+  background: var(--present-action-bg);
+  color: var(--present-action-fg);
+  border-color: var(--present-action-border);
+}
+
+.kc-present-minutes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.kc-present-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 10px;
+  background: var(--present-panel-surface);
+  border: 1px solid var(--present-panel-border);
+  border-radius: 6px;
+}
+
+.kc-present-badge {
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--present-panel-text);
+  border: 1px solid var(--present-panel-border);
+  border-radius: 9999px;
+}
+
+.kc-present-badge--action {
+  background: var(--present-action-bg);
+  color: var(--present-action-fg);
+  border-color: var(--present-action-border);
+}
+
+.kc-present-entry-meta {
+  flex: 1 1 auto;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--present-panel-muted);
+}
+
+.kc-present-entry-text {
+  order: 1;
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Écran noir ou blanc */
+.kc-present-black {
+  position: absolute;
+  inset: 0;
+  z-index: var(--present-z-black);
+  background: var(--present-black);
+}
+
+.kc-present-black--white {
+  background: var(--present-white);
+}
+
+/* Aide raccourcis en présentation */
+.kc-present-help {
+  position: absolute;
+  inset: 0;
+  z-index: var(--present-z-help);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--present-veil);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+.kc-present-help-panel {
+  width: 100%;
+  max-width: var(--present-help-width);
+  max-height: 100%;
+  padding: 28px;
+  overflow-y: auto;
+  background: var(--present-panel-bg);
+  color: var(--present-panel-text);
+  border: 1px solid var(--present-panel-border);
+  border-radius: 10px;
+}
+
+.kc-present-help-title {
+  margin: 0 0 20px;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.kc-present-help-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--present-help-col), 1fr));
+  gap: 20px;
+}
+
+.kc-present-help-heading {
+  margin: 0 0 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--present-panel-muted);
+}
+
+.kc-present-help-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.kc-present-help-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.kc-present-help-label {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.kc-present-key {
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--present-panel-surface);
+  color: var(--present-panel-text);
+  border: 1px solid var(--present-panel-border);
+  border-radius: 4px;
+}
+
+/* Indicateur discret et barre de progression */
+.kc-present-indicator {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  left: 0;
+  z-index: var(--present-z-indicator);
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin-inline: auto;
+  padding: 6px 16px;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  color: var(--present-panel-text);
+  background: var(--present-veil);
+  border: 1px solid var(--present-panel-border);
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--present-duration) ease-out;
+}
+
+.kc-present-indicator--visible {
+  opacity: 1;
+}
+
+.kc-present-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--present-z-indicator);
+  height: 4px;
+  pointer-events: none;
+}
+
+.kc-present-progress-bar {
+  width: 0;
+  height: 100%;
+  background: var(--kc-focal, #38bdf8);
+}
+
+.kc-present-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Vue d'ensemble grille (en présentation) */
+.kc-present-grid {
+  position: absolute;
+  inset: 0;
+  z-index: var(--present-z-grid);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--present-cell-min), 1fr));
+  align-content: start;
+  gap: 20px;
+  padding: 36px;
+  overflow-y: auto;
+  background: var(--present-black);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+.kc-present-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  font: inherit;
+  color: var(--present-panel-text);
+  text-align: left;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.kc-present-cell:focus-visible {
+  border-color: var(--present-focus-dark);
+  outline: 2px solid var(--present-focus-dark);
+  outline-offset: 2px;
+}
+
+.kc-present-cell[aria-current='true'] {
+  border-color: var(--kc-focal, #38bdf8);
+}
+
+@media (hover: hover) {
+  .kc-present-cell:hover {
+    background: var(--present-panel-surface);
+  }
+}
+
+.kc-present-cell-box {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 4px;
+  border: 1px solid var(--present-panel-border);
+  background: var(--present-black);
+  pointer-events: none;
+}
+
+.kc-present-cell-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--present-panel-muted);
+}
+
+.kc-present-cell-number {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--present-panel-text);
+}
+
+.kc-present-cell-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kc-present-cell-hidden {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--present-panel-surface);
+  border: 1px solid var(--present-panel-border);
+}
+
+/* Fenêtre orateur (second écran) */
+.kc-present-speaker {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  background: var(--present-black);
+  color: var(--present-panel-text);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  outline: none;
+}
+
+.kc-present-speaker-left {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.kc-present-speaker-area {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px;
+}
+
+.kc-present-speaker-frame {
+  cursor: pointer;
+  pointer-events: auto;
+  outline: 1px solid var(--present-panel-border);
+}
+
+.kc-present-speaker-screen {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--present-warning-border);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--present-warning-fg);
+  background: var(--present-warning-bg);
+}
+
+.kc-present-speaker .kc-present-side {
+  width: min(var(--present-speaker-side-width), var(--present-speaker-side-max));
+}
+
+.kc-present-speaker .kc-present-next-section {
+  flex: 0 0 var(--present-speaker-next-height);
+  gap: 6px;
+  min-height: 0;
+  padding: 12px 20px 16px;
+}
+
+.kc-present-speaker .kc-present-next-section .kc-present-label {
+  margin: 0;
+}
+
+.kc-present-speaker .kc-present-next {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  overflow: visible;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+}
+
+.kc-present-speaker .kc-present-next-frame {
+  outline: 1px solid var(--present-panel-border);
+}
+
+.kc-present-speaker .kc-present-notes {
+  overflow: hidden;
+}
+
+.kc-present-speaker .kc-present-notes-text {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Modales natives <dialog> (Relevé, Aide, Vue d'ensemble hors présentation) */
+.kc-present-dialog {
+  margin: auto;
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--kc-border-strong, #cbd5e1);
+  border-radius: 12px;
+  background: var(--kc-bg, #ffffff);
+  color: var(--kc-text-primary, #0f172a);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  overscroll-behavior: contain;
+  overflow: hidden;
+}
+
+.kc-present-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.kc-present-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.56);
+  overscroll-behavior: contain;
+}
+
+.kc-present-dialog--wide {
+  width: min(1040px, calc(100vw - 32px));
+}
+
+.kc-present-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--kc-border, #e2e8f0);
+}
+
+.kc-present-dialog-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.kc-present-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.kc-present-dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--kc-border, #e2e8f0);
+}
+
+.kc-present-dialog-status {
+  margin: 0 auto 0 0;
+  font-size: 0.875rem;
+  color: var(--kc-text-muted, #64748b);
+}
+
+.kc-present-dialog-btn {
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--kc-text-primary, #0f172a);
+  background: var(--kc-bg-card, #f8fafc);
+  border: 1px solid var(--kc-border-strong, #cbd5e1);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.kc-present-dialog-btn:focus-visible {
+  outline: 3px solid var(--kc-text-primary, #0f172a);
+  outline-offset: 2px;
+}
+
+.kc-present-dialog-btn:active {
+  transform: translateY(1px);
+}
+
+@media (hover: hover) {
+  .kc-present-dialog-btn:hover {
+    background: var(--kc-border, #e2e8f0);
+  }
+}
+
+.kc-present-dialog-btn--primary {
+  background: var(--kc-focal, #2b8cbe);
+  border-color: var(--kc-focal, #2b8cbe);
+  color: var(--present-white);
+}
+
+.kc-present-dialog-btn--danger {
+  border-color: var(--kc-negative, #c62828);
+  color: var(--kc-negative, #c62828);
+}
+
+.kc-present-dialog-btn--danger[data-confirm='true'] {
+  background: var(--kc-negative, #c62828);
+  color: var(--present-white);
+}
+
+.kc-present-dialog-btn[hidden] {
+  display: none;
+}
+
+/* Contenu spécifique modale Relevé */
+.kc-present-dialog-empty {
+  margin: 0;
+  color: var(--kc-text-muted, #64748b);
+}
+
+.kc-present-minutes-section + .kc-present-minutes-section {
+  margin-top: 20px;
+}
+
+.kc-present-minutes-subtitle {
+  margin: 0 0 10px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--kc-text-muted, #64748b);
+}
+
+.kc-present-minutes-dl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-present-minutes-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--kc-border, #e2e8f0);
+  border-radius: 8px;
+  background: var(--kc-bg-card, #f8fafc);
+}
+
+.kc-present-minutes-item-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.kc-present-minutes-item-meta {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--kc-text-muted, #64748b);
+}
+
+/* Aide dans <dialog> (mode éditeur) */
+.kc-present-dialog .kc-present-help-heading {
+  color: var(--kc-text-muted, #64748b);
+}
+
+.kc-present-dialog .kc-present-key {
+  background: var(--kc-bg-card, #f8fafc);
+  color: var(--kc-text-primary, #0f172a);
+  border-color: var(--kc-border-strong, #cbd5e1);
+}
+
+/* Grille dans <dialog> (mode éditeur) */
+.kc-present-dialog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.kc-present-dialog-grid .kc-present-cell {
+  color: var(--kc-text-primary, #0f172a);
+}
+
+.kc-present-dialog-grid .kc-present-cell-number {
+  color: var(--kc-text-primary, #0f172a);
+}
+
+.kc-present-dialog-grid .kc-present-cell-meta {
+  color: var(--kc-text-muted, #64748b);
+}
+
+.kc-present-dialog-grid .kc-present-cell-box {
+  border-color: var(--kc-border-strong, #cbd5e1);
+}
+
+.kc-present-dialog-grid .kc-present-cell-hidden {
+  background: var(--kc-bg-card, #f8fafc);
+  border-color: var(--kc-border-strong, #cbd5e1);
+  color: var(--kc-text-muted, #64748b);
+}
+
+@media (hover: hover) {
+  .kc-present-dialog-grid .kc-present-cell:hover {
+    background: var(--kc-bg-card, #f8fafc);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-present-button:active,
+  .kc-present-dialog-btn:active {
+    transform: none;
+  }
+}

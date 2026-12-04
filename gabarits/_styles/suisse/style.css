@@ -1,0 +1,345 @@
+/*
+ * Style Suisse : grille moderniste (Müller-Brockmann) et ratio Data-Ink maximal (Tufte).
+ * En-tête de preuve 2 colonnes (constat à gauche ~65 %, unité/métadonnées à droite ~32 %, filet
+ * fin dessous), zéro aplat plein, zone graphique haute (720 px), indices numérotés (01, 02…).
+ * Polices : Instrument Sans (titres) + IBM Plex Sans (texte, graphiques).
+ * Couleurs : variables du thème (kc) et du diaporama (ds) seulement, jamais en dur.
+ * Tailles : trois paliers selon la densité de la diapositive (data-kc-density 1, 2, 3).
+ * Position des graphiques : style.json (zones).
+ * Ordre du fichier : base, puis règles par gabarit, puis paliers de densité.
+ */
+
+/* === Base ============================================================================== */
+.kc-slide .kc-logo {
+  left: 1664px;
+  top: 48px;
+  width: 160px;
+  height: 56px;
+  object-position: right center;
+}
+
+.kc-slide .kc-footer {
+  left: 96px;
+  top: 1006px;
+  max-width: 1400px;
+}
+
+.kc-slide .kc-number {
+  right: 96px;
+  top: 1006px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Preuves : en-tête 2 colonnes (titre ~65 %, sous-titre ~32 %) au-dessus d'un filet fin */
+.kc-slide .kc-head {
+  left: 96px;
+  top: 48px;
+  display: grid;
+  grid-template-columns: 65fr 32fr;
+  column-gap: 48px;
+  align-items: start;
+  box-sizing: border-box;
+  width: 1728px;
+  padding-right: 208px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--kc-border-strong);
+}
+
+.kc-slide .kc-head [data-kc-role='title'] {
+  padding-bottom: 0.14em;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.kc-slide .kc-head [data-kc-role='note'] {
+  padding-top: 6px;
+  font-size: 22px;
+  line-height: 1.32;
+}
+
+/* Commentaire : colonne à droite du graphique, sous un filet d'accent net */
+.kc-slide .kc-comment {
+  left: 1344px;
+  top: 236px;
+  width: 480px;
+  padding-top: 18px;
+  border-top: 2px solid var(--ds-accent);
+  font-size: 28px;
+  line-height: 1.38;
+}
+
+/* Comparaison : une légende au-dessus de chaque graphique */
+.kc-slide .kc-compare-caption {
+  bottom: 752px;
+  width: 840px;
+  font-family: var(--ds-font-heading);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.28;
+}
+
+.kc-slide .kc-compare-caption--1 {
+  left: 96px;
+}
+
+.kc-slide .kc-compare-caption--2 {
+  left: 984px;
+}
+
+/* Structure : grille rigoureuse, zéro aplat plein, indices tabulaires 01 / 02 */
+.kc-slide .kc-struct {
+  left: 96px;
+  top: 136px;
+  width: 1728px;
+}
+
+.kc-slide .kc-struct [data-kc-role='title'] {
+  padding-bottom: 0.18em;
+  color: var(--ds-ink);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.kc-slide .kc-cover-subtitle {
+  max-width: 960px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 2px solid var(--ds-accent);
+  font-size: 34px;
+  line-height: 1.32;
+}
+
+.kc-slide .kc-cover-byline {
+  margin-top: 16px;
+  color: var(--ds-ink-soft);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kc-slide .kc-struct-list {
+  margin-top: 36px;
+  padding-left: 1.6em;
+  list-style-type: decimal-leading-zero;
+  font-size: 52px;
+}
+
+.kc-slide .kc-struct-list li {
+  margin-bottom: 0.34em;
+  padding-bottom: 0.2em;
+  padding-left: 0.3em;
+  border-bottom: 1px solid var(--kc-border);
+  font-family: var(--ds-font-heading);
+  font-size: inherit;
+  font-weight: 600;
+  line-height: 1.14;
+}
+
+.kc-slide .kc-struct-list li:last-child {
+  border-bottom: 0;
+}
+
+.kc-slide .kc-struct-list li::marker {
+  color: var(--ds-accent-text);
+  font-family: var(--ds-font-body);
+  font-size: 0.72em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.kc-slide .kc-struct-sub {
+  position: absolute;
+  left: 0;
+  top: -60px;
+  color: var(--ds-accent-text);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* === Par gabarit ======================================================================= */
+
+/* Comparaison, rangée KPI et tableau : le commentaire passe en bande inférieure */
+.kc-slide.kc-slide--comparaison .kc-comment,
+.kc-slide.kc-slide--rangee-kpi .kc-comment,
+.kc-slide.kc-slide--tableau .kc-comment {
+  left: 96px;
+  top: 864px;
+  width: 1728px;
+  padding-top: 12px;
+  border-top: 1px solid var(--kc-border);
+  font-size: 26px;
+}
+
+/* KPI + graphique : filet vertical dans la gouttière, commentaire optionnel sous le KPI */
+.kc-slide.kc-slide--kpi-graphique::before {
+  content: '';
+  position: absolute;
+  left: 600px;
+  top: 236px;
+  width: 1px;
+  height: 720px;
+  background-color: var(--kc-border-strong);
+}
+
+.kc-slide.kc-slide--kpi-graphique:has(.kc-comment) .kc-slide-chart--1 {
+  --zh: 400px;
+}
+
+.kc-slide.kc-slide--kpi-graphique .kc-comment {
+  left: 96px;
+  top: 676px;
+  width: 480px;
+  font-size: 26px;
+}
+
+/* Couverture : règle suisse supérieure, typographie sèche et précise */
+.kc-slide.kc-slide--couverture .kc-struct {
+  top: 260px;
+}
+
+.kc-slide.kc-slide--couverture .kc-struct::before {
+  content: '';
+  display: block;
+  width: 1728px;
+  height: 2px;
+  margin-bottom: 40px;
+  background-color: var(--ds-ink);
+}
+
+.kc-slide.kc-slide--couverture .kc-struct [data-kc-role='title'] {
+  max-width: 1320px;
+  font-size: 116px;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* Intercalaire : filet d'accent sans aplat plein */
+.kc-slide.kc-slide--intercalaire .kc-struct {
+  top: 320px;
+}
+
+.kc-slide.kc-slide--intercalaire .kc-struct::before {
+  content: '';
+  display: block;
+  width: 96px;
+  height: 4px;
+  margin-bottom: 28px;
+  background-color: var(--ds-accent);
+}
+
+.kc-slide.kc-slide--intercalaire .kc-struct [data-kc-role='text'] {
+  color: var(--ds-accent-text);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.kc-slide.kc-slide--intercalaire .kc-struct [data-kc-role='title'] {
+  max-width: 1520px;
+  margin-top: 20px;
+  font-size: 132px;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+/* Résumé */
+.kc-slide.kc-slide--resume .kc-struct-list {
+  margin-top: 64px;
+  margin-left: 48px;
+  font-size: 64px;
+}
+
+/* Conclusion : deux colonnes sous filets */
+.kc-slide.kc-slide--conclusion .kc-struct-cols {
+  gap: 80px;
+  margin-top: 100px;
+}
+
+.kc-slide.kc-slide--conclusion .kc-struct-col {
+  position: relative;
+  border-top: 2px solid var(--ds-ink);
+}
+
+.kc-slide.kc-slide--conclusion .kc-struct-col:last-child {
+  border-top-color: var(--ds-accent);
+}
+
+.kc-slide.kc-slide--conclusion .kc-struct-list {
+  margin-top: 32px;
+  font-size: 44px;
+}
+
+/* === Densité =========================================================================== */
+.kc-slide[data-kc-density='2'] .kc-head [data-kc-role='title'] {
+  font-size: 48px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-head [data-kc-role='title'] {
+  font-size: 44px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-head [data-kc-role='note'] {
+  font-size: 20px;
+}
+
+.kc-slide[data-kc-density='2'] .kc-comment {
+  font-size: 26px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-comment {
+  font-size: 24px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-cover-subtitle {
+  max-width: 1200px;
+  font-size: 30px;
+}
+
+.kc-slide[data-kc-density='2'] .kc-struct-list {
+  font-size: 40px;
+}
+
+.kc-slide[data-kc-density='3'] .kc-struct-list {
+  font-size: 32px;
+}
+
+.kc-slide.kc-slide--couverture[data-kc-density='2'] .kc-struct [data-kc-role='title'] {
+  font-size: 88px;
+}
+
+.kc-slide.kc-slide--couverture[data-kc-density='3'] .kc-struct [data-kc-role='title'] {
+  max-width: 1560px;
+  font-size: 68px;
+}
+
+.kc-slide.kc-slide--intercalaire[data-kc-density='2'] .kc-struct [data-kc-role='title'] {
+  font-size: 96px;
+}
+
+.kc-slide.kc-slide--intercalaire[data-kc-density='3'] .kc-struct [data-kc-role='title'] {
+  font-size: 68px;
+}
+
+.kc-slide.kc-slide--resume[data-kc-density='2'] .kc-struct-list {
+  font-size: 48px;
+}
+
+.kc-slide.kc-slide--resume[data-kc-density='3'] .kc-struct-list {
+  font-size: 38px;
+}
+
+.kc-slide.kc-slide--conclusion[data-kc-density='2'] .kc-struct-list {
+  font-size: 36px;
+}
+
+.kc-slide.kc-slide--conclusion[data-kc-density='3'] .kc-struct-list {
+  font-size: 28px;
+}

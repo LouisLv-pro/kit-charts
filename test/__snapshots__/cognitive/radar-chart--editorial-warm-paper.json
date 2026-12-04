@@ -1,0 +1,279 @@
+{
+  "_meta": {
+    "family": "01-comparaison",
+    "generator": "test/snapshot-configs.js",
+    "templateId": "radar-chart",
+    "themeName": "editorial-warm-paper"
+  },
+  "payload": {
+    "config": {
+      "data": {
+        "datasets": [
+          {
+            "backgroundColor": "rgba(15, 84, 153, 0.2)",
+            "borderColor": "#0F5499",
+            "borderDash": [],
+            "borderWidth": 2,
+            "data": [
+              85,
+              92,
+              90,
+              78,
+              88,
+              95
+            ],
+            "fill": true,
+            "label": "Plateforme A",
+            "pointBackgroundColor": "#0F5499",
+            "pointBorderColor": "#FAF7F2",
+            "pointBorderWidth": 1.5,
+            "pointHitRadius": 10,
+            "pointHoverRadius": 7,
+            "pointRadius": 4,
+            "pointStyle": "circle"
+          },
+          {
+            "backgroundColor": "rgba(181, 43, 34, 0.2)",
+            "borderColor": "#B52B22",
+            "borderDash": [
+              6,
+              4
+            ],
+            "borderWidth": 2,
+            "data": [
+              70,
+              80,
+              85,
+              92,
+              75,
+              80
+            ],
+            "fill": true,
+            "label": "Plateforme B",
+            "pointBackgroundColor": "#B52B22",
+            "pointBorderColor": "#FAF7F2",
+            "pointBorderWidth": 1.5,
+            "pointHitRadius": 10,
+            "pointHoverRadius": 7,
+            "pointRadius": 4,
+            "pointStyle": "rectRot"
+          }
+        ],
+        "labels": [
+          "Vitesse",
+          "Fiabilité",
+          "Sécurité",
+          "Scalabilité",
+          "Ergonomie",
+          "Documentation"
+        ]
+      },
+      "options": {
+        "_kitChartsTokens": {
+          "axisColor": "#BFB5A6",
+          "bg": "#FAF7F2",
+          "border": "#E5DDD2",
+          "borderStrong": "#CFC4B4",
+          "divergent": {
+            "mid": "#FAF7F2",
+            "neg": "#B83227",
+            "pos": "#0F5499"
+          },
+          "emphasis": {
+            "anomaly": "#B83227",
+            "benchmark": "#1C1917",
+            "context": "#9C948A",
+            "focal": "#0F5499",
+            "forecastAlpha": 0.5
+          },
+          "fontFamily": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          "fontMono": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap",
+          "gridColor": "rgba(28, 25, 23, 0.07)",
+          "id": "10-editorial-warm-paper",
+          "isDark": false,
+          "label": "Editorial Warm Paper",
+          "name": "editorial-warm-paper",
+          "palette": [
+            "#0F5499",
+            "#B52B22",
+            "#16806B",
+            "#A67700",
+            "#632258",
+            "#4182B0",
+            "#6E4020",
+            "#736C65"
+          ],
+          "semantic": {
+            "info": "#0F5499",
+            "negative": "#B83227",
+            "neutral": "#6B6560",
+            "positive": "#1B6E4B",
+            "warning": "#A15C07"
+          },
+          "sequential": [
+            "#F2EBE1",
+            "#DDD0BE",
+            "#BBA68D",
+            "#927A62",
+            "#624C3C",
+            "#33241D"
+          ],
+          "status": {
+            "danger": "#B83227",
+            "info": "#0F5499",
+            "neutral": "#6B6560",
+            "success": "#1B6E4B",
+            "warning": "#A15C07"
+          },
+          "surface": "#F3EEE6",
+          "surfaceRaised": "#FFFFFF",
+          "textMuted": "#6B6560",
+          "textPrimary": "#1C1917",
+          "textSecondary": "#44403C",
+          "tooltipBg": "rgba(28, 25, 23, 0.94)",
+          "tooltipText": "#FAF7F2",
+          "zeroLine": "#44403C"
+        },
+        "animation": false,
+        "barPercentage": 0.9,
+        "categoryPercentage": 0.8,
+        "elements": {
+          "bar": {
+            "borderRadius": 4
+          },
+          "line": {
+            "borderWidth": 2,
+            "tension": 0
+          },
+          "point": {
+            "hitRadius": 10,
+            "hoverRadius": 6,
+            "radius": 4
+          }
+        },
+        "hover": {
+          "animationDuration": 100,
+          "intersect": false,
+          "mode": "index"
+        },
+        "interaction": {
+          "intersect": false,
+          "mode": "index"
+        },
+        "layout": {
+          "padding": {
+            "bottom": 16,
+            "left": 16,
+            "right": 20,
+            "top": 20
+          }
+        },
+        "maintainAspectRatio": false,
+        "plugins": {
+          "datalabels": {
+            "display": "[Function:display]"
+          },
+          "legend": {
+            "align": "[Function:align]",
+            "display": true,
+            "labels": {
+              "boxHeight": 10,
+              "boxWidth": 10,
+              "color": "#1C1917",
+              "font": {
+                "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                "size": 10
+              },
+              "padding": 16,
+              "usePointStyle": true
+            },
+            "position": "[Function:position]"
+          },
+          "tooltip": {
+            "animation": {
+              "duration": 150,
+              "easing": "easeOutQuad"
+            },
+            "backgroundColor": "rgba(28, 25, 23, 0.94)",
+            "bodyColor": "#FAF7F2",
+            "bodyFont": {
+              "family": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+              "size": 12,
+              "weight": "400"
+            },
+            "borderColor": "#CFC4B4",
+            "borderWidth": 0,
+            "boxPadding": 6,
+            "callbacks": {
+              "label": "[Function:label]"
+            },
+            "cornerRadius": 6,
+            "enabled": true,
+            "padding": {
+              "bottom": 10,
+              "left": 14,
+              "right": 14,
+              "top": 10
+            },
+            "titleColor": "#FAF7F2",
+            "titleFont": {
+              "family": "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+              "size": 12,
+              "weight": "600"
+            },
+            "usePointStyle": true
+          }
+        },
+        "responsive": true,
+        "scales": {
+          "r": {
+            "angleLines": {
+              "color": "rgba(28, 25, 23, 0.07)",
+              "lineWidth": 1
+            },
+            "grid": {
+              "color": "rgba(28, 25, 23, 0.07)",
+              "lineWidth": 1
+            },
+            "max": 100,
+            "min": 0,
+            "pointLabels": {
+              "color": "#1C1917",
+              "font": "[Function:font]",
+              "padding": "[Function:padding]"
+            },
+            "suggestedMin": 0,
+            "ticks": {
+              "backdropColor": "transparent",
+              "color": "#6B6560",
+              "display": false,
+              "font": {
+                "family": "'IBM Plex Mono', Menlo, Monaco, Consolas, monospace",
+                "size": 9
+              },
+              "showLabelBackdrop": false,
+              "stepSize": 25
+            }
+          },
+          "x": {
+            "display": false
+          },
+          "y": {
+            "display": false
+          }
+        },
+        "showDataLabels": true,
+        "themeName": "editorial-warm-paper"
+      },
+      "plugins": [
+        {
+          "afterDatasetsDraw": "[Function:afterDatasetsDraw]",
+          "id": "kcRadarBadges"
+        }
+      ],
+      "type": "radar"
+    },
+    "kind": "chart-config"
+  }
+}
