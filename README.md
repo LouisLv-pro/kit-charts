@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="#en-action">En action</a> ·
+  <a href="#benchmark-du-coût-en-tokens">Coût &amp; benchmark</a> ·
   <a href="#démarrer">Démarrer</a> ·
   <a href="#les-73-templates-rangés-par-question">73 templates</a> ·
   <a href="#diaporamas-169-kit-charts-deck">Diaporamas 16:9</a> ·
@@ -94,7 +95,59 @@ L'agent unique `dataviz` ([`.agents/agents/dataviz.md`](.agents/agents/dataviz.m
 2. **Construire** — exécute `kit-charts make` (graphique) ou `kit-charts deck` (diaporama 16:9). Toute violation cognitive est bloquée avant écriture.
 3. **Auditer** — vérifie le contraste, `Y=0`, le tri, la présence de l'unité, la cohérence entre le titre-constat et les chiffres, puis le rendu réel dans Chrome headless (`check`).
 
-Sur les bancs d'essai du dépôt (`npm run bench`), `make` consomme **plus de 80 % de tokens en moins** que le parcours pas à pas (2 actions au lieu de 7). Pour actualiser un graphique le mois suivant, `kit-charts update output/<slug> --data nouveau.csv` conserve automatiquement le template, le thème, la polarité et les colonnes.
+Sur les bancs d'essai du dépôt (`npm run bench`), `make` consomme **84 % de tokens lus en moins** que le parcours pas à pas (2 actions au lieu de 7). Pour actualiser un graphique le mois suivant, `kit-charts update output/<slug> --data nouveau.csv` conserve automatiquement le template, le thème, la polarité et les colonnes.
+
+---
+
+## Benchmark du coût en tokens
+
+À chaque appel d'outil d'un agent IA, tout le contexte accumulé (skill, commandes, sorties précédentes) est relu par le modèle. Réduire le nombre d'aller-retours et la verbosité du CLI divise directement la facture de tokens et la latence — sans sacrifier aucune vérification cognitive.
+
+Les deux bancs d'essai du dépôt exécutent les vraies commandes CLI et font partie de `npm test` (`--assert`) afin d'empêcher toute régression de coût :
+
+### Synthèse des gains mesurés
+
+| Parcours mesuré | Avant (référence figée) | Avec `kit-charts` | Économie |
+| :--- | :---: | :---: | :---: |
+| **Graphiques (`make`) — 9 cas d'essai** | | | |
+| Appels d'outils par graphique | 7 appels | **2 appels** | **−71 %** |
+| Tokens lus cumulés *(total 9 cas)* | 358 033 | **57 158** | **−84 %** |
+| Tokens écrits par le modèle *(total 9 cas)* | 4 799 | **1 126** | **−77 %** |
+| Taille du skill chargé en contexte | 4 044 tokens | **1 982 tokens** | **−51 %** |
+| **Diaporamas 16:9 (`deck`) — 3 cas d'essai** | | | |
+| Appels d'outils *(total 3 cas)* | 22 appels | **11 appels** | **−50 %** |
+| Tokens lus cumulés *(parcours complet)* | 63 708 | **37 722** | **−40 %** *(jusqu'à −55 % au 1er jet)* |
+
+<details>
+<summary>Voir le détail par cas d'essai et la méthodologie</summary>
+
+**Graphiques** (`npm run bench` — `test/token-benchmark.js`, parcours pas à pas `recommend → describe → init-spec → spec → compile → validate → check` vs `make`) :
+
+| Cas d'essai | Appels | Tokens écrits | Tokens lus (cumul) | Gain |
+| :--- | :---: | :---: | :---: | :---: |
+| `axe-tronque-refuse` | 7 → 2 | 312 → 75 | 38 726 → 6 190 | **−84 %** |
+| `classement-satisfaction-agences-2023-2025` | 7 → 2 | 607 → 104 | 40 321 → 6 299 | **−84 %** |
+| `couts-cloud-polarite-inverse` | 7 → 2 | 465 → 108 | 39 100 → 6 292 | **−84 %** |
+| `delais-livraison-observations-brutes` | 7 → 2 | 866 → 298 | 41 323 → 6 887 | **−83 %** |
+| `kpi-mrr-avec-reference` | 7 → 2 | 252 → 76 | 37 432 → 6 205 | **−83 %** |
+| `neuf-regions-bascule-horizontal` | 7 → 2 | 462 → 127 | 40 037 → 6 367 | **−84 %** |
+| `parts-de-marche-trop-de-tranches` | 7 → 2 | 439 → 104 | 39 171 → 6 277 | **−84 %** |
+| `planning-migration-crm-taches` | 7 → 2 | 825 → 121 | 42 500 → 6 335 | **−85 %** |
+| `pont-ebit-variations-en-paires-chainees` | 7 → 2 | 571 → 113 | 39 423 → 6 306 | **−84 %** |
+| **Total (9 cas)** | **63 → 18** | **4 799 → 1 126** | **358 033 → 57 158** | **−84 %** |
+
+**Diaporamas 16:9** (`node test/deck-benchmark.js` — assemblage multi-appels figé vs `kit-charts deck`) :
+
+| Cas d'essai | Appels | Tokens lus (cumul) | Gain total | Gain 1er passage |
+| :--- | :---: | :---: | :---: | :---: |
+| `deck-bilan-dossier` *(dossier d'analyses)* | 8 → 3 | 23 198 → 10 270 | **−55 %** | **−55 %** |
+| `deck-enchainement-lourd` *(avec passe de correction)* | 8 → 5 | 23 445 → 17 619 | **−23 %** | **−55 %** |
+| `deck-csv-unique` *(CSV à colonne `analysis`)* | 6 → 3 | 17 065 → 9 833 | **−42 %** | **−42 %** |
+| **Total (3 cas)** | **22 → 11** | **63 708 → 37 722** | **−40 %** | — |
+
+*Méthodologie : 1 token estimé pour 3,5 caractères (français + JSON), prompt système et message utilisateur exclus car identiques dans les deux parcours, sorties CLI réelles mesurées contre les skills de référence figés dans `test/fixtures/benchmark/`. Reproductible localement via `npm run bench` et `node test/deck-benchmark.js`.*
+
+</details>
 
 ---
 
