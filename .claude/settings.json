@@ -1,5 +1,4 @@
 {
-  "autoCompactWindow": 1000000,
   "permissions": {
     "allow": [
       "Bash(npm test:*)",
@@ -79,8 +78,8 @@
     "typescript-lsp@claude-plugins-official": true,
     "context7@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true,
-    "security-guidance@claude-plugins-official": true,
     "chrome-devtools-mcp@claude-plugins-official": false,
     "vercel@claude-plugins-official": false
-  }
+  },
+  "autoCompactWindow": 1000000
 }
